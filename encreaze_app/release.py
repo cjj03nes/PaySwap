@@ -7,21 +7,38 @@ import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parents[2]   # t265u: the folder that holds this repo (and, locally, the sibling pbot-api)
-DEFAULT = BASE / "encreaze" / "release" / "MANIFEST-t227u.sha256"
-INCLUDE = [
-    ("encreaze", ["encreaze", "README.md", "pytest.ini", "requirements.lock.txt", "encreaze_app/*.py", "migrations/postgres/*.sql", "web/*.html", "web/static/*.*",
-                  "web/static/logos/*", "netlify.toml", "deploy/*", "deploy/.env.production.example", "tests/*.py", "tests/recorded/*"]),
-    ("pbot-api", ["pbot-api", "README.md", "pytest.ini", "pbot_api/*.py", "tests/*.py"]),
+REPO = Path(__file__).resolve().parents[1]
+_ENCREAZE_PATS = [
+    "encreaze", "README.md", "pytest.ini", "requirements.lock.txt", "encreaze_app/*.py", "migrations/postgres/*.sql",
+    "web/*.html", "web/static/*.*", "web/static/logos/*", "netlify.toml", "deploy/*", "deploy/.env.production.example",
+    "tests/*.py", "tests/recorded/*",
 ]
+_PBOT_API_PATS = ["pbot-api", "README.md", "pytest.ini", "pbot_api/*.py", "tests/*.py"]
+
+BASE = REPO.parent if (REPO.name == "encreaze" and (REPO.parent / "pbot-api").is_dir()) else REPO
+DEFAULT = REPO / "release" / "MANIFEST-t227u.sha256"
+INCLUDE = [
+    ("encreaze", _ENCREAZE_PATS),
+    ("pbot-api", _PBOT_API_PATS),
+]
+
+
+def _active_include() -> list[tuple[str, list[str]]]:
+    if (BASE / "encreaze").is_dir():
+        return INCLUDE
+    return [
+        (".", _ENCREAZE_PATS),
+        ("packages/pbot-api", _PBOT_API_PATS),
+    ]
 
 
 def files() -> list:
     """Every reviewed file the manifest covers (sorted)."""
     out = set()
-    for proj, pats in INCLUDE:
+    for proj, pats in _active_include():
+        root = BASE if proj == "." else (BASE / proj)
         for pat in pats:
-            out.update(p for p in (BASE / proj).glob(pat) if p.is_file())
+            out.update(p for p in root.glob(pat) if p.is_file())
     return sorted(out)
 
 

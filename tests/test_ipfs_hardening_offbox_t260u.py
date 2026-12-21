@@ -338,6 +338,8 @@ def test_step2_pinata_pin_and_status(tmp_path, mock_remote, monkeypatch):
 def test_step2_psa_pin(tmp_path, mock_remote, monkeypatch):
     if not _kubo_alive():
         pytest.skip("Local Kubo daemon not running")
+    if not Path(KUBO).is_file():
+        pytest.skip("local bin/ipfs binary not bundled in public export")
     monkeypatch.setenv("ENCREAZE_IPFS_REMOTE_PIN_URL", mock_remote.url)
     monkeypatch.setenv("ENCREAZE_IPFS_REMOTE_PIN_TOKEN", "test-psa-token")
     db = DB.Database(tmp_path / "t.db")
@@ -395,6 +397,8 @@ def _req(base, method, path, body=None, cookie=None):
 
 
 def test_http_l2_tracked_only_and_status(tmp_path):
+    if not Path(KUBO).is_file():
+        pytest.skip("local bin/ipfs binary not bundled in public export")
     from encreaze_app.accounts import AccountApps
     acct_dir = tmp_path / "accounts"
     acct_dir.mkdir(mode=0o700)

@@ -179,6 +179,8 @@ def _kubo_alive() -> bool:
 def test_live_kubo_public_and_encrypted_roundtrip(tmp_path):
     if not _kubo_alive():
         pytest.skip("Local Kubo daemon not running on 127.0.0.1:5001")
+    if not Path(_kubo_bin()).is_file():
+        pytest.skip("local bin/ipfs binary not bundled in public export")
 
     db = DB.Database(tmp_path / "live.db")
     store = IPFS.IpfsStore(db, key_dir=tmp_path / "keys")
@@ -252,6 +254,8 @@ def _req(base: str, method: str, path: str, body: dict | None = None, cookie: st
 
 
 def test_http_ipfs_rbac_scoping_and_strict_csp(tmp_path):
+    if not Path(_kubo_bin()).is_file():
+        pytest.skip("local bin/ipfs binary not bundled in public export")
     import socket
     from encreaze_app.accounts import AccountApps
     acct_dir = tmp_path / "accounts"
