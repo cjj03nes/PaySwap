@@ -28,6 +28,7 @@ from .company import CompanyError, CompanyLedger
 from . import visa_adapter as VISA  # t265u/t273u: Visa Developer mTLS adapter (NOT_CONNECTED by default)
 from . import mainnet as MN        # t273u: multi-factor mainnet arming gate + read-only RPC probes
 from . import live_trading as LT   # t273u: live trading controller + persistent emergency kill-switch
+from . import mainnet_executors as MEX  # t291u: real multi-chain mainnet swap & transfer executors
 from . import private_env as PE
 from .aggregators import ReadOnlyAggregators
 from . import migrations as MIG
@@ -370,6 +371,7 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
         out = {
             "mainnet": MN.mainnet_arm_status(data_dir=_live_data_dir),
             "live_trading": LT.live_trading_status(data_dir=_live_data_dir),
+            "executors": MEX.executors_status(),
             "visa": VISA.status(data_dir=_live_data_dir),
             "private_env": PE.private_env_status(),
         }
@@ -408,8 +410,63 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
     get_routes["/api/mainnet/readiness"] = _mainnet_readiness
     post_routes["/api/live/kill-switch"] = _live_kill_switch
     post_routes["/api/live/preflight"] = _live_preflight
+
+    def _me(fn):
+        try:
+            return fn()
+        except (MEX.MainnetExecutorError, LT.LiveTradingError, MN.MainnetError) as e:
+            raise SiteError(e.status, e.code, e.message, getattr(e, "extra", None)) from None
+
+    def _mainnet_quote(b, u):
+        require_owner(u)
+        return _me(lambda: MEX.quote_mainnet(b or {}))
+
+    def _mainnet_swap(b, u):
+        require_owner(u)
+        payload = dict(b or {})
+        addrs = auth.account_addresses(u)
+        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
+        keys = auth.unseal_account_keys(u) if want_sign else None
+        actor = acct_of(u) or "owner"
+        return _me(lambda: MEX.execute_mainnet_swap(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+
+    def _mainnet_transfer(b, u):
+        require_owner(u)
+        payload = dict(b or {})
+        addrs = auth.account_addresses(u)
+        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
+        keys = auth.unseal_account_keys(u) if want_sign else None
+        actor = acct_of(u) or "owner"
+        return _me(lambda: MEX.execute_mainnet_transfer(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+
+    post_routes["/api/mainnet/quote"] = _mainnet_quote
+    post_routes["/api/mainnet/swap"] = _mainnet_swap
+    post_routes["/api/mainnet/transfer"] = _mainnet_transfer
     get_routes["/api/company/ledger"] = lambda q, u: (require_owner(u), company.ledger())[1]
-    post_routes["/api/company/action"] = lambda b, u: (require_owner(u), company.action(b))[1]
+    def _company_action(b, u):
+        require_owner(u)
+        body = dict(b or {})
+        res = company.action(body)
+        if body.get("kind") == "transfer" and body.get("address_to") and body.get("execute_onchain"):
+            addrs = auth.account_addresses(u)
+            dry = bool(body.get("dry_run", True))
+            bcast = bool(body.get("broadcast", False)) and not dry
+            keys = auth.unseal_account_keys(u) if (bcast or body.get("sign")) and not body.get("noncustodial") else None
+            onchain = _me(lambda: MEX.execute_mainnet_transfer({
+                "chain": body.get("address_chain") or body.get("chain") or "solana",
+                "asset": body.get("asset") or body.get("address_asset") or "",
+                "amount": body.get("onchain_amount") or body.get("amount"),
+                "to_address": body.get("address_to"),
+                "from_address": body.get("from_address"),
+                "notional_usd": body.get("amount_usd") or 0,
+                "dry_run": dry,
+                "broadcast": bcast,
+                "noncustodial": bool(body.get("noncustodial", False)),
+            }, account_addresses=addrs, unsealed_keys=keys, actor=acct_of(u) or "owner", data_dir=_live_data_dir))
+            res = {**res, "onchain_execution": onchain}
+        return res
+
+    post_routes["/api/company/action"] = _company_action
     post_routes["/api/company/distribute-yield"] = lambda b, u: (require_owner(u), company.distribute_yield(b))[1]
 
     get_routes["/api/aggregators/quotes"] = lambda q, u: (A(u), aggs.summary())[1]

@@ -307,6 +307,26 @@ class Auth:
                 "cipher": "AES-256-GCM",
             }
 
+    def unseal_account_keys(self, email: str | None) -> dict | None:
+        """Internal in-memory unsealing of an account's AES-256-GCM encrypted key bundle for live signing.
+        NEVER return the output of this method in any HTTP response or log it."""
+        if not email:
+            return None
+        e = self.norm_email(email)
+        with self.lock:
+            d = self._load()
+            u = d["users"].get(e)
+            if not isinstance(u, dict):
+                return None
+            if not u.get("account_keys_zpe"):
+                aid = str(u.get("id") or e)
+                acct_addrs, acct_keys_zpe = generate_account_addresses(aid, self.zpe)
+                u["account_addresses"] = acct_addrs
+                u["account_keys_zpe"] = acct_keys_zpe
+                self._save(d)
+            aid = str(u.get("id") or e)
+            return self.zpe.decrypt_json(u["account_keys_zpe"], aad=f"encreaze:account_keys:{aid}")
+
     def account_id(self, email: str) -> str:
         """t205u: the account's own id (16 hex chars). Accounts created before t205u get one assigned once (the accounts file was empty when this shipped)."""
         hit = self._ids.get(email)

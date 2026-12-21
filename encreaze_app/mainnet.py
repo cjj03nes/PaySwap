@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 
 from . import config as C
 
-SUPPORTED_CHAINS = ("solana", "ethereum", "stellar")
+SUPPORTED_CHAINS = ("solana", "ethereum", "stellar", "bitcoin")
 CHAIN_ALIASES = {
     "sol": "solana",
     "solana": "solana",
@@ -36,22 +36,27 @@ CHAIN_ALIASES = {
     "ethereum": "ethereum",
     "xlm": "stellar",
     "stellar": "stellar",
+    "btc": "bitcoin",
+    "bitcoin": "bitcoin",
 }
 CHAIN_ARM_FLAGS = {
     "solana": "ENCREAZE_SOLANA_MAINNET_ARMED",
     "ethereum": "ENCREAZE_ETH_MAINNET_ARMED",
     "stellar": "STELLAR_MAINNET_ARMED",
+    "bitcoin": "ENCREAZE_BTC_MAINNET_ARMED",
 }
 
 DEFAULT_MAINNET_RPCS = {
     "solana": ("https://api.mainnet-beta.solana.com",),
     "ethereum": ("https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com"),
     "stellar": ("https://horizon.stellar.org",),
+    "bitcoin": ("https://mempool.space/api", "https://blockstream.info/api"),
 }
 RPC_ENV_VARS = {
     "solana": "SOLANA_RPC_URL",
     "ethereum": "ETHEREUM_RPC_URL",
     "stellar": "STELLAR_HORIZON_URL",
+    "bitcoin": "BITCOIN_API_URL",
 }
 
 
@@ -396,12 +401,47 @@ def probe_stellar_mainnet(timeout: float = 5.0) -> dict:
     }
 
 
+def probe_bitcoin_mainnet(timeout: float = 5.0) -> dict:
+    last_err = ""
+    for url in _rpc_candidates("bitcoin"):
+        try:
+            clean = validate_https_rpc_url(url.rstrip("/") + "/blocks/tip/height")
+            ctx = ssl.create_default_context()
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), _NoRedirectHandler())
+            req = urllib.request.Request(clean, headers={"Accept": "text/plain", "User-Agent": "ENCREAZE-MainnetProbe/1.0"})
+            t0 = time.monotonic()
+            with opener.open(req, timeout=timeout) as resp:
+                raw = resp.read(64).decode("utf-8", errors="replace").strip()
+            ms = round((time.monotonic() - t0) * 1000.0, 2)
+            height = int(raw)
+            return {
+                "chain": "bitcoin",
+                "network": "mainnet",
+                "read_only": True,
+                "ok": height > 0,
+                "rpc_host": urlparse(url).hostname,
+                "tip_height": height,
+                "latency_ms": ms,
+            }
+        except (MainnetError, urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
+            last_err = str(e)
+    return {
+        "chain": "bitcoin",
+        "network": "mainnet",
+        "read_only": True,
+        "ok": False,
+        "error": last_err or "probe failed",
+    }
+
+
 def probe_mainnet_rpcs(timeout: float = 5.0) -> dict:
-    """Run strictly read-only live mainnet RPC probes across Solana, Ethereum, and Stellar."""
+    """Run strictly read-only live mainnet RPC probes across Solana, Ethereum, Stellar, and Bitcoin."""
     return {
         "read_only": True,
         "signing_performed": False,
         "solana": probe_solana_mainnet(timeout=timeout),
         "ethereum": probe_ethereum_mainnet(timeout=timeout),
         "stellar": probe_stellar_mainnet(timeout=timeout),
+        "bitcoin": probe_bitcoin_mainnet(timeout=timeout),
     }

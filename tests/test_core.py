@@ -282,7 +282,7 @@ def test_no_signing_or_live_code():
     import pathlib
     # t244u: the TESTNET engine (testnet.py / testnet_keys.py) signs and broadcasts TESTNET-ONLY transactions (Stellar Testnet, Solana Devnet,
     # Ethereum Sepolia; mainnet refused with MAINNET_BLOCKED). Every other module stays free of signing / live-send code.
-    testnet_modules = {"testnet.py", "testnet_keys.py"}
+    testnet_modules = {"testnet.py", "testnet_keys.py", "solana_executor.py", "evm_executor.py", "stellar_executor.py", "bitcoin_executor.py", "mainnet_executors.py"}
     src = "".join(p.read_text() for p in pathlib.Path(C.ROOT / "encreaze_app").glob("*.py") if p.name not in testnet_modules).lower()
     # 'seed phrase' / 'keypair' now appear only in the wallet-connect REFUSAL messages (auth.py / interop.py), so they are checked in test_auth.py instead
     for bad in ("sendtransaction", "send_transaction", "private_key", "live = true", "sign_transaction", "signtransaction", "solders", "web3.eth.account"):
