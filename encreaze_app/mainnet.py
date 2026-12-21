@@ -8,6 +8,7 @@ CRITICAL SAFETY INVARIANT:
       3. Chain-specific arm flag (ENCREAZE_SOLANA_MAINNET_ARMED=1, ENCREAZE_ETH_MAINNET_ARMED=1, or STELLAR_MAINNET_ARMED=1)
       4. Emergency kill-switch is NOT engaged (kill_switch_active == False)
       5. Positive finite per-tx and daily USD notional caps configured (ENCREAZE_LIVE_MAX_TX_USD, ENCREAZE_LIVE_MAX_DAILY_USD)
+         OR explicit ENCREAZE_LIVE_CAPS_MODE=UNLIMITED (no maximums, no minimums)
   * Arming flags are read strictly from os.environ (never from encrypted private_env bundles).
   * This module contains ZERO signing or broadcast code; RPC probes are strictly read-only HTTPS requests with SSRF validation.
 """
@@ -87,6 +88,15 @@ def _parse_positive_usd(name: str) -> float | None:
     return round(val, 2)
 
 
+def _is_unlimited_caps() -> bool:
+    """Return True only when explicit UNLIMITED caps mode is set directly in os.environ."""
+    if os.environ.get("ENCREAZE_LIVE_CAPS_MODE", "").strip().upper() == "UNLIMITED":
+        return True
+    tx_raw = os.environ.get("ENCREAZE_LIVE_MAX_TX_USD", "").strip().upper()
+    daily_raw = os.environ.get("ENCREAZE_LIVE_MAX_DAILY_USD", "").strip().upper()
+    return tx_raw == "UNLIMITED" and daily_raw == "UNLIMITED"
+
+
 def _kill_switch_engaged(kill_switch_active: bool | None = None, data_dir: Path | None = None) -> bool:
     if kill_switch_active is not None:
         return bool(kill_switch_active)
@@ -100,13 +110,26 @@ def mainnet_arm_status(kill_switch_active: bool | None = None, data_dir: Path | 
     mode_live = (mode == "LIVE")
     global_arm = _env_flag_one("ENCREAZE_MAINNET_ARMED")
     ks_active = _kill_switch_engaged(kill_switch_active=kill_switch_active, data_dir=data_dir)
-    max_tx_usd = _parse_positive_usd("ENCREAZE_LIVE_MAX_TX_USD")
-    max_daily_usd = _parse_positive_usd("ENCREAZE_LIVE_MAX_DAILY_USD")
-    caps_ok = (
-        max_tx_usd is not None
-        and max_daily_usd is not None
-        and max_tx_usd <= max_daily_usd
-    )
+    unlimited_caps = _is_unlimited_caps()
+    min_tx_usd = None
+    if unlimited_caps:
+        max_tx_usd = None
+        max_daily_usd = None
+        caps_ok = True
+        caps_mode = "UNLIMITED"
+        no_maximums = True
+        no_minimums = True
+    else:
+        max_tx_usd = _parse_positive_usd("ENCREAZE_LIVE_MAX_TX_USD")
+        max_daily_usd = _parse_positive_usd("ENCREAZE_LIVE_MAX_DAILY_USD")
+        caps_ok = (
+            max_tx_usd is not None
+            and max_daily_usd is not None
+            and max_tx_usd <= max_daily_usd
+        )
+        caps_mode = "CAPPED" if caps_ok else "UNSET"
+        no_maximums = False
+        no_minimums = False
 
     global_missing: list[str] = []
     if not mode_live:
@@ -115,12 +138,13 @@ def mainnet_arm_status(kill_switch_active: bool | None = None, data_dir: Path | 
         global_missing.append("ENCREAZE_MAINNET_ARMED=1")
     if ks_active:
         global_missing.append("kill_switch_disengaged")
-    if max_tx_usd is None:
-        global_missing.append("ENCREAZE_LIVE_MAX_TX_USD>0")
-    if max_daily_usd is None:
-        global_missing.append("ENCREAZE_LIVE_MAX_DAILY_USD>0")
-    elif max_tx_usd is not None and max_tx_usd > max_daily_usd:
-        global_missing.append("ENCREAZE_LIVE_MAX_TX_USD<=ENCREAZE_LIVE_MAX_DAILY_USD")
+    if not unlimited_caps:
+        if max_tx_usd is None:
+            global_missing.append("ENCREAZE_LIVE_MAX_TX_USD>0")
+        if max_daily_usd is None:
+            global_missing.append("ENCREAZE_LIVE_MAX_DAILY_USD>0")
+        elif max_tx_usd is not None and max_tx_usd > max_daily_usd:
+            global_missing.append("ENCREAZE_LIVE_MAX_TX_USD<=ENCREAZE_LIVE_MAX_DAILY_USD")
 
     chains: dict[str, dict] = {}
     any_chain_armed = False
@@ -153,6 +177,10 @@ def mainnet_arm_status(kill_switch_active: bool | None = None, data_dir: Path | 
         "mainnet_armed_flag": global_arm,
         "kill_switch_active": ks_active,
         "caps_configured": caps_ok,
+        "caps_mode": caps_mode,
+        "no_maximums": no_maximums,
+        "no_minimums": no_minimums,
+        "min_tx_usd": min_tx_usd,
         "max_tx_usd": max_tx_usd,
         "max_daily_usd": max_daily_usd,
         "chains": chains,
@@ -174,7 +202,16 @@ def require_mainnet_armed(chain: str, kill_switch_active: bool | None = None, da
             f"Mainnet operations on {norm} are blocked (missing: {', '.join(missing)})",
             extra={"chain": norm, "missing_prerequisites": missing, "kill_switch_active": st["kill_switch_active"]},
         )
-    return {"chain": norm, "armed": True, "max_tx_usd": st["max_tx_usd"], "max_daily_usd": st["max_daily_usd"]}
+    return {
+        "chain": norm,
+        "armed": True,
+        "caps_mode": st["caps_mode"],
+        "no_maximums": st["no_maximums"],
+        "no_minimums": st["no_minimums"],
+        "min_tx_usd": st["min_tx_usd"],
+        "max_tx_usd": st["max_tx_usd"],
+        "max_daily_usd": st["max_daily_usd"],
+    }
 
 
 _FORBIDDEN_NETS = (

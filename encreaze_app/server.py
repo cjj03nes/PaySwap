@@ -218,7 +218,7 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
         "/api/ecosystem": lambda q, u: {"existing_ledgers": existing_ledgers(), "site_ledgers": A(u).verify(), "account": A(u).account},
         "/api/endpoints": lambda q, u: {"endpoints": A(u).endpoints(), "how_to_run": "./pbot-api serve --port <free port>   (from the pbot-api project folder; 127.0.0.1 only)"},
         "/api/health": lambda q, u: {
-            "status": "ok", "mode": C.MODE, "bind": C.BIND_HOST, "site": C.SITE,
+            "status": "ok", "mode": (os.environ.get("ENCREAZE_MODE", C.MODE) or C.MODE).strip().upper(), "bind": C.BIND_HOST, "site": C.SITE,
             "paper_actions_paused": bool(breaker.state().get("paused")),
             "ipfs_multi_tier": True,
             "subsystems": {

@@ -1,0 +1,5 @@
+# t276u (L-2): Exact PyPI pins for production PostgreSQL driver used by deploy/Dockerfile.
+# Fetched live from PyPI JSON API on 2026-12-21.
+psycopg==3.3.10
+psycopg-binary==3.3.10
+psycopg-pool==3.3.4

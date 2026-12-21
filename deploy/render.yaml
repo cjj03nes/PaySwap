@@ -88,6 +88,8 @@ services:
         sync: false
       - key: ENCREAZE_ETH_MAINNET_ARMED
         sync: false
+      - key: ENCREAZE_LIVE_CAPS_MODE
+        sync: false
       - key: ENCREAZE_LIVE_MAX_TX_USD
         sync: false
       - key: ENCREAZE_LIVE_MAX_DAILY_USD

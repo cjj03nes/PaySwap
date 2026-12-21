@@ -198,10 +198,12 @@ def disengage_kill_switch(actor: str, data_dir: Path | None = None) -> dict:
     return state
 
 
-def max_slippage_bps() -> int:
+def max_slippage_bps() -> int | None:
     raw = os.environ.get("ENCREAZE_LIVE_MAX_SLIPPAGE_BPS", "").strip()
     if not raw:
         return DEFAULT_MAX_SLIPPAGE_BPS
+    if raw.upper() == "UNLIMITED":
+        return None
     try:
         v = int(raw)
     except ValueError:
@@ -233,6 +235,10 @@ def live_trading_status(data_dir: Path | None = None) -> dict:
         "mode": mn["mode"],
         "kill_switch_active": ks["active"],
         "kill_switch": ks,
+        "caps_mode": mn["caps_mode"],
+        "no_maximums": mn["no_maximums"],
+        "no_minimums": mn["no_minimums"],
+        "min_tx_usd": mn["min_tx_usd"],
         "max_tx_usd": mn["max_tx_usd"],
         "max_daily_usd": mn["max_daily_usd"],
         "daily_used_usd": _daily_used_usd(data_dir=data_dir),
@@ -306,28 +312,34 @@ def evaluate_live_order(order: dict, actor: str = "owner", data_dir: Path | None
     if backing and backing == asset:
         _deny(422, "SELF_BACKING_FORBIDDEN", f"zeropointShield forbids self-backing: {asset} cannot be backed by {backing}")
 
-    # Gate 4: Per-tx & daily USD notional caps
+    # Gate 4: Per-tx & daily USD notional caps (or explicit UNLIMITED mode: no maximums, no minimums)
     if not isinstance(raw_notional, (int, float)) or isinstance(raw_notional, bool) or not math.isfinite(float(raw_notional)) or float(raw_notional) <= 0:
         _deny(400, "INVALID_NOTIONAL_USD", "notional_usd must be a positive finite number")
-    notional_usd = round(float(raw_notional), 2)
-    max_tx = float(arm_info["max_tx_usd"])
-    max_daily = float(arm_info["max_daily_usd"])
+    raw_notional_f = float(raw_notional)
+    notional_usd = round(raw_notional_f, 8) if raw_notional_f < 0.01 else round(raw_notional_f, 2)
+    caps_mode = str(arm_info.get("caps_mode") or "CAPPED")
     used_today = _daily_used_usd(data_dir=d)
-    if notional_usd > max_tx:
-        _deny(422, "MAX_TX_CAP_EXCEEDED", f"notional_usd {notional_usd} exceeds ENCREAZE_LIVE_MAX_TX_USD {max_tx}", extra={"max_tx_usd": max_tx})
-    if round(used_today + notional_usd, 2) > max_daily:
-        _deny(
-            422,
-            "MAX_DAILY_CAP_EXCEEDED",
-            f"daily notional {round(used_today + notional_usd, 2)} exceeds ENCREAZE_LIVE_MAX_DAILY_USD {max_daily}",
-            extra={"daily_used_usd": used_today, "max_daily_usd": max_daily},
-        )
+    if caps_mode == "UNLIMITED":
+        max_tx = None
+        max_daily = None
+    else:
+        max_tx = float(arm_info["max_tx_usd"])
+        max_daily = float(arm_info["max_daily_usd"])
+        if notional_usd > max_tx:
+            _deny(422, "MAX_TX_CAP_EXCEEDED", f"notional_usd {notional_usd} exceeds ENCREAZE_LIVE_MAX_TX_USD {max_tx}", extra={"max_tx_usd": max_tx})
+        if round(used_today + notional_usd, 2) > max_daily:
+            _deny(
+                422,
+                "MAX_DAILY_CAP_EXCEEDED",
+                f"daily notional {round(used_today + notional_usd, 2)} exceeds ENCREAZE_LIVE_MAX_DAILY_USD {max_daily}",
+                extra={"daily_used_usd": used_today, "max_daily_usd": max_daily},
+            )
 
-    # Gate 5: Slippage cap
+    # Gate 5: Slippage cap (unless explicitly set to UNLIMITED)
     if not isinstance(raw_slippage, (int, float)) or isinstance(raw_slippage, bool) or not math.isfinite(float(raw_slippage)) or float(raw_slippage) < 0:
         _deny(400, "INVALID_SLIPPAGE_BPS", "slippage_bps must be a non-negative number")
     cap_bps = max_slippage_bps()
-    if float(raw_slippage) > cap_bps:
+    if cap_bps is not None and float(raw_slippage) > cap_bps:
         _deny(422, "MAX_SLIPPAGE_EXCEEDED", f"slippage_bps {raw_slippage} exceeds ENCREAZE_LIVE_MAX_SLIPPAGE_BPS {cap_bps}", extra={"max_slippage_bps": cap_bps})
 
     # Gate 6: Mandatory pre-trade simulation flag
@@ -345,6 +357,7 @@ def evaluate_live_order(order: dict, actor: str = "owner", data_dir: Path | None
             "asset": asset[:32],
             "backing_asset": backing[:32],
             "notional_usd": notional_usd,
+            "caps_mode": caps_mode,
             "slippage_bps": float(raw_slippage),
             "simulated": True,
         },
@@ -357,6 +370,10 @@ def evaluate_live_order(order: dict, actor: str = "owner", data_dir: Path | None
         "asset": asset,
         "backing_asset": backing or None,
         "notional_usd": notional_usd,
+        "caps_mode": caps_mode,
+        "no_maximums": caps_mode == "UNLIMITED",
+        "no_minimums": caps_mode == "UNLIMITED",
+        "min_tx_usd": None,
         "max_tx_usd": max_tx,
         "max_daily_usd": max_daily,
         "daily_used_usd": used_today,
