@@ -1,0 +1,301 @@
+{
+ "at": "2026-12-15T08:20:04Z",
+ "mints": {
+  "BTC": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Wrapped BTC (Portal)",
+    "symbol": "WBTC",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "ETH": {
+   "mint": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Ether (Portal)",
+    "symbol": "ETH",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "BNB": {
+   "mint": "9gP2kCy3wA1ctvYWQk75guqXuHfrEomqydHLtcTCqiLa",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Binance Coin (Portal)",
+    "symbol": "BNB",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "LINK": {
+   "mint": "LinkhB3afbBKb2EQQu7s7umdZceV3wcvAUJhQAfQ23L",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 9,
+   "jup": {
+    "name": "Chainlink Token",
+    "symbol": "LINK",
+    "decimals": 9,
+    "isVerified": true
+   }
+  },
+  "ALLHAIL": {
+   "mint": "FZa5SU5piBXKsjiwfpMemsjM1ipekXrVwjnYJtxjpump",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "RetroActive",
+    "symbol": "ALLHAIL",
+    "decimals": 6,
+    "isVerified": null
+   }
+  },
+  "PE": {
+   "mint": "2mUVzjZkV1hhubR47tuFGyQp44ucSttX29C3WJRTpump",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "Proper English",
+    "symbol": "$PE",
+    "decimals": 6,
+    "isVerified": null
+   }
+  },
+  "PUMP": {
+   "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "Pump",
+    "symbol": "PUMP",
+    "decimals": 6,
+    "isVerified": true
+   }
+  },
+  "TEEF": {
+   "mint": "9BjKy1WNsi8ddk8XmYQH493gZJd5X3NFA845Gw6cpump",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "nasty teeth",
+    "symbol": "TEEF",
+    "decimals": 6,
+    "isVerified": null
+   }
+  },
+  "mg": {
+   "mint": "7d3saiQ1yWw3Sf2vbuafHePsSVLZrJFKQz4Tp94Ppump",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "monkey girl ",
+    "symbol": "mg",
+    "decimals": 6,
+    "isVerified": null
+   }
+  },
+  "GBZS": {
+   "mint": "C5cGHzFBVpVtdER8ap5hbQUtsURBC5MEzVqvzAEZn3T2",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "GrokBotZeropointShield",
+    "symbol": "GBZS",
+    "decimals": 6,
+    "isVerified": null
+   }
+  },
+  "GUAPI": {
+   "mint": "2P7zv6dNzC5axCmvhkvfgubcfmBto2JdvftDCkBmpump",
+   "rpc_exists": false,
+   "program": null,
+   "rpc_decimals": null,
+   "jup": "not found"
+  },
+  "byWHO": {
+   "mint": "CPVtH4PhzpeBzbbYUhuLjR8C4LY1rHb1NThikiCqpump",
+   "rpc_exists": false,
+   "program": null,
+   "rpc_decimals": null,
+   "jup": "not found"
+  },
+  "ONDO": {
+   "mint": "ondohH8Vssxiqcy5u6Efi4AYN17KZrzQtv2a91dnrgW",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Ondo",
+    "symbol": "ONDO",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "UNI": {
+   "mint": "uniHfuPhEQSrtpzXpJZDCSq53yaejKKpNhFUiKoHKHV",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Uniswap",
+    "symbol": "UNI",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "AAVE": {
+   "mint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Aave",
+    "symbol": "AAVE",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "CAKE": {
+   "mint": "4qQeZ5LwSz6HuupUu8jCtgXyW1mYQcNbFAW1sWZp89HL",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 9,
+   "jup": {
+    "name": "PancakeSwap Token",
+    "symbol": "Cake",
+    "decimals": 9,
+    "isVerified": true
+   }
+  },
+  "ASTER": {
+   "mint": "ASTERYpc2EhivYWSbtuWPuCMdXtZGmHwtH93NqYVw45Z",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Aster",
+    "symbol": "ASTER",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "ARB": {
+   "mint": "ARBzQTYDCW2KnVEjs1Mc81LekB1ibVFZKbSVmorkoT9d",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Arbitrum",
+    "symbol": "ARB",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "EURC": {
+   "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "EURC",
+    "symbol": "EURC",
+    "decimals": 6,
+    "isVerified": true
+   }
+  },
+  "PYUSD": {
+   "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "PayPal USD",
+    "symbol": "PYUSD",
+    "decimals": 6,
+    "isVerified": true
+   }
+  },
+  "XAUt": {
+   "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "Tether Gold",
+    "symbol": "XAUt0",
+    "decimals": 6,
+    "isVerified": true
+   }
+  },
+  "XMR": {
+   "mint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 12,
+   "jup": {
+    "name": "Monero",
+    "symbol": "XMR",
+    "decimals": 12,
+    "isVerified": true
+   }
+  },
+  "SHIB": {
+   "mint": "shib5gSoVKPjwkXrxRk7SbQFzb2R9rQB3TgQWYX4RwW",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 4,
+   "jup": {
+    "name": "SHIBA INU",
+    "symbol": "SHIB",
+    "decimals": 4,
+    "isVerified": true
+   }
+  },
+  "ZEC": {
+   "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "rpc_exists": true,
+   "program": "SPL Token",
+   "rpc_decimals": 8,
+   "jup": {
+    "name": "Zcash",
+    "symbol": "ZEC",
+    "decimals": 8,
+    "isVerified": true
+   }
+  },
+  "PAXG?": {
+   "mint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+   "rpc_exists": true,
+   "program": "Token-2022",
+   "rpc_decimals": 6,
+   "jup": {
+    "name": "PAX Gold",
+    "symbol": "PAXG",
+    "decimals": 6,
+    "isVerified": true
+   }
+  }
+ },
+ "stellar_usdc": [
+  [
+   "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+   "https://circle.com/.well-known/stellar.toml"
+  ]
+ ]
+}

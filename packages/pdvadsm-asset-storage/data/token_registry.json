@@ -1,0 +1,244 @@
+{
+ "_meta": {
+  "purpose": "Public-source registry of the tokens named in the PD-VADSM asset-storage deck. Addresses are copied verbatim from the issuer's own documentation page cited per entry; nothing is inferred. Anything not listed here was NOT verified.",
+  "compiled": "2026-12-14 (MST) from the cited pages; live on-chain cross-check results are generated into data/verification_latest.json by `python -m asset_storage verify-tokens`.",
+  "not_verified": [
+   "USYC on Canton / other venues mentioned in Circle press materials: no address published on the Circle contract page, so none recorded.",
+   "USYC on Arc (Circle's own L1): the address is on the Circle docs page, but no public RPC was available to this build, so it is recorded from docs only and not cross-checked on-chain.",
+   "USDY on Sui/Aptos/Noble/Plume/Tempo, OUSG on XRPL, and the USTRY Monad/Avalanche deployments: addresses come from issuer docs/API but were not cross-checked on-chain by this build (only the chains listed in verification_latest.json were)."
+  ],
+  "discrepancies": [
+   "USYC oracle: Circle's docs list Ethereum Oracle 0x74f2199AEb743f68f05943e5715A33EaF2b61f53 (18-decimal answers; its live round matched the public API round). Hashnote's older docs list 0x4c48bcb2160F8e0aDbf9D4F3B034f1e36d1f8b3e (8-decimal answers, different round number). Both returned the same price on 2026-12-14; this build reads the Circle-listed oracle and the public API.",
+   "Deck says $USYC as the default backing; the owner's Nov 30 decision was yUSDC (Stellar) as default and USDY (Stellar) as fallback. The deck's $USYC is used here; yUSDC is kept in the registry for comparison only."
+  ]
+ },
+ "tokens": {
+  "USYC": {
+   "name": "US Yield Coin (Circle USYC, formerly Hashnote USYC)",
+   "issuer": "Circle International Bermuda Limited (per usyc.docs.hashnote.com); Hashnote was acquired by Circle (announced 2025-01-21)",
+   "nature": "Onchain representation of Hashnote International Short Duration Yield Fund Ltd. (Cayman), which invests in short-term US Treasury bills and repo/reverse repo. NAV-priced and accruing; entitlement-gated (permissioned).",
+   "treasury_backed": true,
+   "risk_notes": [
+    "Fund/issuer/counterparty risk (repo, prime broker)",
+    "Permissioned: transfers/redemptions need Circle entitlement",
+    "Price reported once per business day",
+    "Smart-contract risk"
+   ],
+   "citations": [
+    "https://developers.circle.com/tokenized/usyc/smart-contracts",
+    "https://usyc.docs.hashnote.com/",
+    "https://usyc.docs.hashnote.com/overview/token-price",
+    "https://www.circle.com/pressroom/circle-announces-acquisition-of-hashnote-and-usyc-tokenized-money-market-fund-alongside-strategic-partnership-with-global-trading-firm-drw",
+    "https://developers.circle.com/tokenized/usyc/web2-apis"
+   ],
+   "chains": {
+    "ethereum": {
+     "address": "0x136471a34f6ef19fE571EFFC1CA711fdb8E49f2b",
+     "standard": "ERC-20",
+     "source": "https://developers.circle.com/tokenized/usyc/smart-contracts"
+    },
+    "bsc": {
+     "address": "0x8D0fA28f221eB5735BC71d3a0Da67EE5bC821311",
+     "standard": "ERC-20",
+     "source": "https://developers.circle.com/tokenized/usyc/smart-contracts"
+    },
+    "arc": {
+     "address": "0x8a5D989Bbb96929F689B0200f435f53dA42bF490",
+     "standard": "ERC-20",
+     "source": "https://developers.circle.com/tokenized/usyc/smart-contracts"
+    },
+    "solana": {
+     "address": "7LWanZteUKtvFjv4MHYgKXXdAuCQYFPJysL9pxxdRQGn",
+     "standard": "SPL mint",
+     "source": "https://developers.circle.com/tokenized/usyc/smart-contracts"
+    }
+   },
+   "related_contracts": {
+    "ethereum_oracle": "0x74f2199AEb743f68f05943e5715A33EaF2b61f53",
+    "ethereum_teller_usdc": "0xeE35F963BFC71b51eC95147f26c030D674ea30e6",
+    "ethereum_entitlements": "0x902D906b8d988092213bE799B18Bd2cbd64F808C",
+    "solana_teller_and_permissions": "EMfvuBR8rre2f7sNqdDyPzQW7kgBUsVtxg7nX93YwAdm"
+   },
+   "price_sources": [
+    "https://usyc.hashnote.com/api/price (Circle/Hashnote public API)",
+    "Ethereum oracle 0x74f2… latestRoundData() (cross-check, 18 decimals)"
+   ]
+  },
+  "USDY": {
+   "name": "Ondo US Dollar Yield (USDY)",
+   "issuer": "Ondo Finance (addresses from Ondo's own docs)",
+   "nature": "Ondo's yield-bearing dollar token whose price rises as yield accrues (started at $1.00 in July 2023 per Ondo docs). Ondo describes Treasury and bank-deposit backing; this build did not re-read the offering documents.",
+   "treasury_backed": true,
+   "risk_notes": [
+    "Issuer/credit and custodian risk",
+    "Blocklist (EVM) and, on Stellar, issuer trustline revoke/clawback flags",
+    "Price set by Ondo's oracle, not a market price",
+    "Transfer/eligibility restrictions apply per Ondo's terms"
+   ],
+   "citations": [
+    "https://docs.ondo.finance/addresses",
+    "https://docs.ondo.finance/general-access-products/usdy/usdy-instant-manager-integration"
+   ],
+   "chains": {
+    "ethereum": {
+     "address": "0x96F6eF951840721AdBF46Ac996b59E0235CB985C",
+     "standard": "ERC-20",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "bsc": {
+     "address": "0x608593d17A2decBbc4399e4185bE4922F97eD32E",
+     "standard": "ERC-20",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "mantle": {
+     "address": "0x5bE26527e817998A7206475496fDE1E68957c5A6",
+     "standard": "ERC-20",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "arbitrum": {
+     "address": "0x35e050d3C0eC2d29D269a8EcEa763a183bDF9A9D",
+     "standard": "ERC-20",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "solana": {
+     "address": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6",
+     "standard": "SPL mint",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "stellar": {
+     "address": "USDY-GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6",
+     "standard": "Stellar classic asset",
+     "sac": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP",
+     "source": "https://docs.ondo.finance/addresses"
+    }
+   },
+   "related_contracts": {
+    "ethereum_oracle_wrapper": "0x87b126e5518b6a1Bb8465779b4607C45C643DF90",
+    "ethereum_continuous_price_oracle": "0xbAEC2b9fE27cD054e1c0C2B720aF117d9D7eC871",
+    "ethereum_rusdy_rebasing": "0xaf37c1167910ebC994e266949387d2c7C326b879"
+   },
+   "price_sources": [
+    "Ethereum USDYOracleWrapper getPrice() (Ondo says integrators should read the wrapper)",
+    "CoinGecko id ondo-us-dollar-yield (cross-check; low precision)"
+   ]
+  },
+  "OUSG": {
+   "name": "Ondo Short-Term US Government Treasuries (OUSG)",
+   "issuer": "Ondo Finance (addresses from Ondo's own docs)",
+   "nature": "Ondo's tokenized short-term US government-securities product with an accruing price; holders must be registered in Ondo's OndoIDRegistry (permissioned).",
+   "treasury_backed": true,
+   "risk_notes": [
+    "Permissioned: holders must be in OndoIDRegistry",
+    "Issuer/fund/smart-contract risk",
+    "Oracle-set price"
+   ],
+   "citations": [
+    "https://docs.ondo.finance/addresses"
+   ],
+   "chains": {
+    "ethereum": {
+     "address": "0x1B19C19393e2d034D8Ff31ff34c81252FcBbee92",
+     "standard": "ERC-20",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "polygon": {
+     "address": "0xbA11C5effA33c4D6F8f593CFA394241CfE925811",
+     "standard": "ERC-20",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "solana": {
+     "address": "i7u4r16TcsJTgq1kAG8opmVZyVnAKBwLKu6ZPMwzxNc",
+     "standard": "SPL mint",
+     "source": "https://docs.ondo.finance/addresses"
+    },
+    "xrpl": {
+     "address": "4F55534700000000000000000000000000000000.rHuiXXjHLpMP8ZE9sSQU5aADQVWDwv6h5p",
+     "standard": "XRPL issued currency",
+     "source": "https://docs.ondo.finance/addresses"
+    }
+   },
+   "related_contracts": {
+    "ethereum_oracle": "0x9Cad45a8BF0Ed41Ff33074449B357C7a1fAb4094",
+    "ethereum_id_registry": "0xcf6958D69d535FD03BD6Df3F4fe6CDcd127D97df"
+   },
+   "price_sources": [
+    "Ethereum OndoOracle getAssetPrice(OUSG), 18 decimals (single source; no second public source found)"
+   ]
+  },
+  "USTRY": {
+   "name": "Etherfuse USTRY (US Treasuries Stablebond)",
+   "issuer": "Etherfuse (addresses from the Etherfuse Support Center and its public lookup API)",
+   "nature": "Etherfuse 'Stablebond' tracking US Treasuries with an accruing token price (USD). All Stellar Stablebonds share one issuer account.",
+   "treasury_backed": true,
+   "risk_notes": [
+    "Issuer/custody/broker risk",
+    "Small on-chain Solana supply at check time, so thin liquidity",
+    "Smart-contract risk"
+   ],
+   "citations": [
+    "https://support.etherfuse.com/articles/2025107341-stablebond-addresses",
+    "https://api.etherfuse.com/lookup/stablebonds"
+   ],
+   "chains": {
+    "solana": {
+     "address": "USTRYnGgcHAhdWsanv8BG6vHGd4p7UGgoB9NRd8ei7j",
+     "standard": "SPL mint",
+     "source": "https://support.etherfuse.com/articles/2025107341-stablebond-addresses; https://api.etherfuse.com/lookup/stablebonds"
+    },
+    "stellar": {
+     "address": "USTRY-GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+     "standard": "Stellar classic asset",
+     "source": "https://support.etherfuse.com/articles/2025107341-stablebond-addresses"
+    },
+    "base": {
+     "address": "0xc2C1f8Eb98C0468Be0232DD4166705d0Dea3Fe31",
+     "standard": "ERC-20",
+     "source": "https://support.etherfuse.com/articles/2025107341-stablebond-addresses"
+    },
+    "polygon": {
+     "address": "0xc2C1f8Eb98C0468Be0232DD4166705d0Dea3Fe31",
+     "standard": "ERC-20",
+     "source": "https://support.etherfuse.com/articles/2025107341-stablebond-addresses"
+    },
+    "monad": {
+     "address": "0x7ceE47e7B7CD04CF984e8Dd86C42595B5771A9B2",
+     "standard": "ERC-20",
+     "source": "https://support.etherfuse.com/articles/2025107341-stablebond-addresses"
+    },
+    "avalanche": {
+     "address": "0xC3A45822249037485205D6abC1AC2AdC154142B2",
+     "standard": "ERC-20",
+     "source": "https://api.etherfuse.com/lookup/stablebonds (Avalanche is not on the support page)"
+    }
+   },
+   "price_sources": [
+    "https://api.etherfuse.com/lookup/stablebonds tokenPriceDecimal (bondCurrency USD)"
+   ]
+  },
+  "yUSDC": {
+   "name": "yUSDC (Ultra Capital)",
+   "issuer": "Ultra Capital (ultracapital.xyz); Stellar issuer account verified via stellar.toml in pdvadsm/docs/STELLAR_LEG.md",
+   "nature": "Yield-bearing receipt for USDC lent by Ultra Capital to CeFi/DeFi platforms, redeemable 1:1 for USDC (per Ultra Capital's page). NOT a Treasury fund share.",
+   "treasury_backed": false,
+   "risk_notes": [
+    "Ultra Capital credit/counterparty risk (it lends USDC onward)",
+    "Not Treasury-backed, so it does not match the deck's 'interest-earned from the U.S Treasury Note backing'",
+    "Ultra Capital publishes its own risk disclosure"
+   ],
+   "citations": [
+    "https://ultracapital.xyz/assets/yusdc",
+    "https://ultracapital.xyz/.well-known/stellar.toml",
+    "pdvadsm/docs/STELLAR_LEG.md"
+   ],
+   "chains": {
+    "stellar": {
+     "address": "yUSDC-GDGTVWSM4MGS4T7Z6W4RPWOCHE2I6RDFCIFZGS3DOA63LWQTRNZNTTFF",
+     "standard": "Stellar classic asset",
+     "sac": "CDOFW7HNKLUZRLFZST4EW7V3AV4JI5IHMT6BPXXSY2IEFZ4NE5TWU2P4",
+     "source": "https://ultracapital.xyz/.well-known/stellar.toml; docs/STELLAR_LEG.md"
+    }
+   },
+   "price_sources": []
+  }
+ }
+}

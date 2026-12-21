@@ -1,0 +1,805 @@
+{
+ "fetched_at": "2026-12-15T23:29:34+00:00",
+ "rpc_hosts": {
+  "ethereum": "ethereum-rpc.publicnode.com",
+  "bnb": "bsc-rpc.publicnode.com",
+  "arbitrum": "arbitrum-one-rpc.publicnode.com",
+  "cronos": "evm.cronos.org",
+  "optimism": "optimism-rpc.publicnode.com",
+  "mantle": "mantle-rpc.publicnode.com",
+  "ink": "rpc-gel.inkonchain.com",
+  "hyperevm": "rpc.hyperliquid.xyz",
+  "monad": "rpc.monad.xyz",
+  "xlayer": "rpc.xlayer.tech"
+ },
+ "eth_chainId": {
+  "ethereum": 1,
+  "bnb": 56,
+  "arbitrum": 42161,
+  "cronos": 25,
+  "optimism": 10,
+  "mantle": 5000,
+  "ink": 57073,
+  "hyperevm": 999,
+  "monad": 143,
+  "xlayer": 196
+ },
+ "readback": [
+  {
+   "kind": "asset",
+   "symbol": "BNB",
+   "chain": "ethereum",
+   "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "ethereum",
+   "address": "0x514910771af9ca656af840dff83e8264ecf986ca",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "mantle",
+   "address": "0xfe36cf0b43aae49fbc5cfc5c0af22a623114e043",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "xlayer",
+   "address": "0x8af9711b44695a5a081f25ab9903ddb73acf8fa9",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "arbitrum",
+   "address": "0xf97f4df75117a78c1a5a0dbb814af92458539fb4",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "cronos",
+   "address": "0x8c80a01f461f297df7f9da3a4f740d7297c8ac85",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "optimism",
+   "address": "0x350a791bfc2c21f9ed5d10980dad2e2638ffa7f6",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "ink",
+   "address": "0x71052bae71c25c78e37fd12e5ff1101a71d9018f",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "hyperevm",
+   "address": "0x1ac2ee68b8d038c982c1e1f73f596927dd70de59",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "bnb",
+   "address": "0xf8a0bf9cf54bb92f17374d9e9a321e6a111a51bd",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "LINK",
+   "chain": "monad",
+   "address": "0x76f257b1dda5cc71bee4ef637fbdde4c801310a9",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "ethereum",
+   "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "optimism",
+   "address": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "arbitrum",
+   "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "monad",
+   "address": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "cronos",
+   "address": "0x3d7f2c478aafdb65542bcb44bceec05849999d2d",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "xlayer",
+   "address": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "ink",
+   "address": "0x2d270e6886d130d724215a266106e6832161eaed",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDC",
+   "chain": "hyperevm",
+   "address": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDT",
+   "chain": "ethereum",
+   "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "CRO",
+   "chain": "ethereum",
+   "address": "0xa0b73e1ff0b80914ab6fe0444e65848c4c34450b",
+   "status": "ok",
+   "decimals": 8
+  },
+  {
+   "kind": "asset",
+   "symbol": "ONDO",
+   "chain": "ethereum",
+   "address": "0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "UNI",
+   "chain": "ethereum",
+   "address": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "UNI",
+   "chain": "optimism",
+   "address": "0x6fd9d7ad17242c41f7131d257212c54a0e816691",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "UNI",
+   "chain": "arbitrum",
+   "address": "0xfa7f8980b0f1e64a2062791cc3b0871572f1f7f0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "UNI",
+   "chain": "xlayer",
+   "address": "0x57fb37d035e6ad0e687e0a50dc3f515691deb815",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "NUNI",
+   "chain": "bnb",
+   "address": "0x06e8bde95be4ce5cb1134bd47ad18a79ffb35822",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "TONCOIN",
+   "chain": "ethereum",
+   "address": "0x582d872a1b094fc48f5de31d3b73f2d9be47def1",
+   "status": "ok",
+   "decimals": 9
+  },
+  {
+   "kind": "asset",
+   "symbol": "TONCOIN",
+   "chain": "bnb",
+   "address": "0x76a797a59ba2c17726896976b7b3747bfd1d220f",
+   "status": "ok",
+   "decimals": 9
+  },
+  {
+   "kind": "asset",
+   "symbol": "PEPE",
+   "chain": "ethereum",
+   "address": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "PEPE",
+   "chain": "arbitrum",
+   "address": "0x25d887ce7a35172c62febfd67a1856f20faebb00",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "PEPE",
+   "chain": "bnb",
+   "address": "0x25d887ce7a35172c62febfd67a1856f20faebb00",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "AAVE",
+   "chain": "ethereum",
+   "address": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "AAVE",
+   "chain": "optimism",
+   "address": "0x76fb31fb4af56892a25e32cfc43de717950c9278",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "AAVE",
+   "chain": "arbitrum",
+   "address": "0xba5ddd1f9d7f570dc94a51479a000e3bce967196",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "AAVE",
+   "chain": "bnb",
+   "address": "0xfb6115445bff7b52feb98650c87f44907e58f802",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "Cake",
+   "chain": "bnb",
+   "address": "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "Cake",
+   "chain": "ethereum",
+   "address": "0x152649ea73beab28c5b49b26eb48f7ead6d4c898",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "Cake",
+   "chain": "arbitrum",
+   "address": "0x1b896893dfc86bb67cf57767298b9073d2c1ba2c",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "ASTER",
+   "chain": "bnb",
+   "address": "0x000ae314e2a2172a039b26378814c252734f556a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "ARB",
+   "chain": "arbitrum",
+   "address": "0x912ce59144191c1204e64559fe8253a0e49e6548",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "ARB",
+   "chain": "ethereum",
+   "address": "0xb50721bcf8d664c30412cfbc6cf7a15145234ad1",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "EURC",
+   "chain": "ethereum",
+   "address": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "EURC",
+   "chain": "ink",
+   "address": "0x7956db5b0e49d12cf9f1216bbb8f60e2d719a63f",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "EURC",
+   "chain": "cronos",
+   "address": "0xa6de01a2d62c6b5f3525d768f34d276652c554c8",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "EURC",
+   "chain": "optimism",
+   "address": "0xdcb612005417dc906ff72c87df732e5a90d49e11",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "PYUSD",
+   "chain": "ethereum",
+   "address": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "PYUSD",
+   "chain": "ink",
+   "address": "0x142cdc44890978b506e745bb3bd11607b7f7faef",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "PYUSD",
+   "chain": "xlayer",
+   "address": "0x87b4a8176b3df6b71e26cc095edcaf4db07506b4",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "PYUSD",
+   "chain": "arbitrum",
+   "address": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "DAI",
+   "chain": "ethereum",
+   "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "XAUt",
+   "chain": "ethereum",
+   "address": "0x68749665ff8d2d112fa859aa293f07a622782f38",
+   "status": "ok",
+   "decimals": 6
+  },
+  {
+   "kind": "asset",
+   "symbol": "PAXG",
+   "chain": "ethereum",
+   "address": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDD",
+   "chain": "ethereum",
+   "address": "0x4f8e5de400de08b164e7421b3ee387f461becd1a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "USDD",
+   "chain": "bnb",
+   "address": "0x45e51bc23d592eb2dba86da3985299f7895d66ba",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "TUSD",
+   "chain": "ethereum",
+   "address": "0x0000000000085d4780b73119b644ae5ecd22b376",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "TUSD",
+   "chain": "bnb",
+   "address": "0x40af3827f39d0eacbf4a168f8d4ee67c121d11c9",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "SHIB",
+   "chain": "ethereum",
+   "address": "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "asset",
+   "symbol": "Bonk",
+   "chain": "ethereum",
+   "address": "0x1151cb3d861920e07a38e03eead12c32178567f6",
+   "status": "ok",
+   "decimals": 5
+  },
+  {
+   "kind": "asset",
+   "symbol": "Bonk",
+   "chain": "arbitrum",
+   "address": "0x09199d9a5f4448d0848e4395d065e1ad9c4a1f74",
+   "status": "ok",
+   "decimals": 5
+  },
+  {
+   "kind": "asset",
+   "symbol": "Bonk",
+   "chain": "bnb",
+   "address": "0xa697e272a73744b343528c3bc4702f2565b2f422",
+   "status": "ok",
+   "decimals": 5
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "ethereum",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "bnb",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "arbitrum",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "mantle",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "hyperevm",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "ink",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "xlayer",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "optimism",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "AAPLx",
+   "chain": "monad",
+   "address": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "ethereum",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "bnb",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "arbitrum",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "mantle",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "hyperevm",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "ink",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "xlayer",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "optimism",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "TSLAx",
+   "chain": "monad",
+   "address": "0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "ethereum",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "bnb",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "arbitrum",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "mantle",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "hyperevm",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "ink",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "xlayer",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "optimism",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "SPYx",
+   "chain": "monad",
+   "address": "0x90a2a4c76b5d8c0bc892a69ea28aa775a8f2dd48",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "ethereum",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "bnb",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "arbitrum",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "mantle",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "hyperevm",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "ink",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "xlayer",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "optimism",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  },
+  {
+   "kind": "xstock",
+   "symbol": "NVDAx",
+   "chain": "monad",
+   "address": "0xc845b2894dbddd03858fd2d643b4ef725fe0849d",
+   "status": "ok",
+   "decimals": 18
+  }
+ ]
+}

@@ -1,0 +1,1030 @@
+{
+ "checked_at": "2026-12-15T02:22:53-0700",
+ "rule": "verified Jupiter xStock, Jupiter liquidity >= $50k, Kraken xUSD pair, live price",
+ "stocks": [
+  {
+   "symbol": "SPCXx",
+   "name": "SpaceX xStock",
+   "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 2437406.8234916055,
+   "usd": 146.3499799859249,
+   "icon": "https://static.datapi.jup.ag/token-icons/408050c7fcb89ee19487cf7b549476b645151a6bb777dc925bba09fb49eb69e1.webp",
+   "kraken_pair": "SPCXxUSD",
+   "kraken": {
+    "last": "146.51",
+    "bid": "146.35",
+    "ask": "146.47",
+    "vol24": "1251.259234"
+   },
+   "defillama": {
+    "price": 146.47511880000002,
+    "symbol": "SPCXX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.68243404,
+    "route": [
+     "BisonFi",
+     "Whirlpool",
+     "Byreal"
+    ],
+    "impact": "0.0000238681932003124578943101"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "SpaceX xStock",
+    "symbol": "SPCXx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/SPCXx/metadata.json",
+    "uri_json": {
+     "name": "SpaceX xStock",
+     "symbol": "SPCXx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/SPCXx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/SPCXx.png"
+  },
+  {
+   "symbol": "SPYx",
+   "name": "SP500 xStock",
+   "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 2420918.538370639,
+   "usd": 702.4403851095166,
+   "icon": "https://static.datapi.jup.ag/token-icons/4d04cfdd8396f0c9274d49f135a458b7d4726cc098e3fc69bb3b4124eb24a2f2.webp",
+   "kraken_pair": "SPYxUSD",
+   "kraken": {
+    "last": "702.29",
+    "bid": "702.16",
+    "ask": "702.18",
+    "vol24": "179.899634"
+   },
+   "defillama": {
+    "price": 702.3823684487521,
+    "symbol": "SPYX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.14125897,
+    "route": [
+     "Raydium CLMM"
+    ],
+    "impact": "0.0001625796919251578696471655"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "SP500 xStock",
+    "symbol": "SPYx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/SPYx/metadata.json",
+    "uri_json": {
+     "name": "SP500 xStock",
+     "symbol": "SPYx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/SPYx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/SPYx.png"
+  },
+  {
+   "symbol": "NVDAx",
+   "name": "NVIDIA xStock",
+   "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 2046168.944520251,
+   "usd": 124.16365709266344,
+   "icon": "https://static.datapi.jup.ag/token-icons/5550a81a36c9cce2af5d8b738bcf665c7b4da250a4652dd025107a5d6f0b9458.webp",
+   "kraken_pair": "NVDAxUSD",
+   "kraken": {
+    "last": "124.11",
+    "bid": "124.16",
+    "ask": "124.17",
+    "vol24": "4735.951000"
+   },
+   "defillama": {
+    "price": 124.6052576,
+    "symbol": "NVDAX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.80254392,
+    "route": [
+     "GoonFi V2"
+    ],
+    "impact": "0"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "NVIDIA xStock",
+    "symbol": "NVDAx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/NVDAx/metadata.json",
+    "uri_json": {
+     "name": "NVIDIA xStock",
+     "symbol": "NVDAx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/NVDAx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/NVDAx.png"
+  },
+  {
+   "symbol": "TSLAx",
+   "name": "Tesla xStock",
+   "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 1422669.7050628564,
+   "usd": 365.28049474077864,
+   "icon": "https://static.datapi.jup.ag/token-icons/e1d90902b191d70826c331e81dee1c19bf7d8884e436626153ff09397c36d278.webp",
+   "kraken_pair": "TSLAxUSD",
+   "kraken": {
+    "last": "365.53",
+    "bid": "365.42",
+    "ask": "365.51",
+    "vol24": "689.102759"
+   },
+   "defillama": {
+    "price": 365.4734548,
+    "symbol": "TSLAX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.2736516,
+    "route": [
+     "GoonFi V2"
+    ],
+    "impact": "0.0000885046640075141955744519"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Tesla xStock",
+    "symbol": "TSLAx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/TSLAx/metadata.json",
+    "uri_json": {
+     "name": "Tesla xStock",
+     "symbol": "TSLAx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/TSLAx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/TSLAx.png"
+  },
+  {
+   "symbol": "CRCLx",
+   "name": "Circle xStock",
+   "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 1332971.6841371963,
+   "usd": 42.33246842294224,
+   "icon": "https://static.datapi.jup.ag/token-icons/9dd17a6ce597b2622a41682672f1db6b9bd78c462405d5d19f2ecf7ca821e9cc.webp",
+   "kraken_pair": "CRCLxUSD",
+   "kraken": {
+    "last": "42.23",
+    "bid": "42.26",
+    "ask": "42.30",
+    "vol24": "1690.576181"
+   },
+   "defillama": {
+    "price": 42.311038,
+    "symbol": "CRCLX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 2.362555,
+    "route": [
+     "BisonFi",
+     "Meteora DLMM",
+     "Scorch"
+    ],
+    "impact": "0.0008871469821414646400941567"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Circle xStock",
+    "symbol": "CRCLx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/CRCLx/metadata.json",
+    "uri_json": {
+     "name": "Circle xStock",
+     "symbol": "CRCLx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/CRCLx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/CRCLx.png"
+  },
+  {
+   "symbol": "QQQx",
+   "name": "Nasdaq xStock",
+   "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 1273323.9679731377,
+   "usd": 637.3646927083446,
+   "icon": "https://static.datapi.jup.ag/token-icons/187b77f0c508707d3842db094b5190868180bdd555ed84805abb477c1c76c341.webp",
+   "kraken_pair": "QQQxUSD",
+   "kraken": {
+    "last": "636.18",
+    "bid": "636.02",
+    "ask": "636.04",
+    "vol24": "159.382883"
+   },
+   "defillama": {
+    "price": 636.0075204730884,
+    "symbol": "QQQX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.15649269,
+    "route": [
+     "GoonFi V2",
+     "Whirlpool"
+    ],
+    "impact": "0"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Nasdaq xStock",
+    "symbol": "QQQx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/QQQx/metadata.json",
+    "uri_json": {
+     "name": "Nasdaq xStock",
+     "symbol": "QQQx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/QQQx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/QQQx.png"
+  },
+  {
+   "symbol": "METAx",
+   "name": "Meta xStock",
+   "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 656291.0488842963,
+   "usd": 665.9328939717416,
+   "icon": "https://static.datapi.jup.ag/token-icons/a636a567e1cfdaa487635e36e24467d111a7bdd6f072b41eb41bea784088e9ab.webp",
+   "kraken_pair": "METAxUSD",
+   "kraken": {
+    "last": "663.24",
+    "bid": "662.45",
+    "ask": "662.48",
+    "vol24": "130.160268"
+   },
+   "defillama": {
+    "price": 665.4172523999999,
+    "symbol": "METAX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.14983697,
+    "route": [
+     "Whirlpool",
+     "Whirlpool"
+    ],
+    "impact": "0.0038269624093695550229087022"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Meta xStock",
+    "symbol": "METAx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/METAx/metadata.json",
+    "uri_json": {
+     "name": "Meta xStock",
+     "symbol": "METAx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/METAx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/METAx.png"
+  },
+  {
+   "symbol": "MCDx",
+   "name": "McDonald's xStock",
+   "mint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 645068.1290359226,
+   "usd": 287.93612753943415,
+   "icon": "https://static.datapi.jup.ag/token-icons/c2e653feb060e7faf1a74f13e41c13bc1cc63960a0ee5c8ce968c7c7b83910bb.webp",
+   "kraken_pair": "MCDxUSD",
+   "kraken": {
+    "last": "288.03",
+    "bid": "287.36",
+    "ask": "287.98",
+    "vol24": "3.054289"
+   },
+   "defillama": {
+    "price": 290.58033427952915,
+    "symbol": "MCDX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.33833505,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0000395515546056376233872116"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "McDonald's xStock",
+    "symbol": "MCDx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/MCDx/metadata.json",
+    "uri_json": {
+     "name": "McDonald's xStock",
+     "symbol": "MCDx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/MCDx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/MCDx.png"
+  },
+  {
+   "symbol": "MSTRx",
+   "name": "MicroStrategy xStock",
+   "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 593243.0532998438,
+   "usd": 57.23973543719679,
+   "icon": "https://static.datapi.jup.ag/token-icons/80e0f9b2b1a97b8aee2ce90f161e9c9557f9afdb81abc86e2d543197e996d470.webp",
+   "kraken_pair": "MSTRxUSD",
+   "kraken": {
+    "last": "57.12",
+    "bid": "57.11",
+    "ask": "57.12",
+    "vol24": "10874.019621"
+   },
+   "defillama": {
+    "price": 57.17711041491734,
+    "symbol": "MSTRX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 1.74678182,
+    "route": [
+     "BisonFi",
+     "Meteora DLMM"
+    ],
+    "impact": "0.0017888350927071786426750686"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "MicroStrategy xStock",
+    "symbol": "MSTRx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/MSTRx/metadata.json",
+    "uri_json": {
+     "name": "MicroStrategy xStock",
+     "symbol": "MSTRx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/MSTRx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/MSTRx.png"
+  },
+  {
+   "symbol": "GLDx",
+   "name": "Gold xStock",
+   "mint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 581690.4569260081,
+   "usd": 338.7485914064284,
+   "icon": "https://static.datapi.jup.ag/token-icons/4b57f2ddf52a0b96ed41fa9678f5540a6f08ca0aa81e735a884c8106e7ea8add.webp",
+   "kraken_pair": "GLDxUSD",
+   "kraken": {
+    "last": "338.75",
+    "bid": "338.49",
+    "ask": "338.50",
+    "vol24": "47.08829"
+   },
+   "defillama": {
+    "price": 339.10799509030585,
+    "symbol": "GLDX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.29511676,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0009343552347170921075812442"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Gold xStock",
+    "symbol": "GLDx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/GLDx/metadata.json",
+    "uri_json": {
+     "name": "Gold xStock",
+     "symbol": "GLDx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/GLDx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/GLDx.png"
+  },
+  {
+   "symbol": "AAPLx",
+   "name": "Apple xStock",
+   "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 463228.6881905806,
+   "usd": 332.9209389084809,
+   "icon": "https://static.datapi.jup.ag/token-icons/90317b8915c9a1527a0b6380150503edec7d75b5040220e8c9e7932239cf2675.webp",
+   "kraken_pair": "AAPLxUSD",
+   "kraken": {
+    "last": "332.40",
+    "bid": "332.24",
+    "ask": "332.32",
+    "vol24": "4283.134383"
+   },
+   "defillama": {
+    "price": 333.7526648,
+    "symbol": "AAPLX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.29891196,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0007642921968380025688230755"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Apple xStock",
+    "symbol": "AAPLx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/AAPLx/metadata.json",
+    "uri_json": {
+     "name": "Apple xStock",
+     "symbol": "AAPLx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/AAPLx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/AAPLx.png"
+  },
+  {
+   "symbol": "MSFTx",
+   "name": "Microsoft xStock",
+   "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 455058.00087921106,
+   "usd": 432.4463973926776,
+   "icon": "https://static.datapi.jup.ag/token-icons/01cc89d2a92ce9845c11e410e1b21614cc211f65239934b3c54d95cf06a84910.webp",
+   "kraken_pair": "MSFTxUSD",
+   "kraken": {
+    "last": "433.67",
+    "bid": "429.83",
+    "ask": "432.25",
+    "vol24": "8.469388"
+   },
+   "defillama": {
+    "price": 431.2588218177545,
+    "symbol": "MSFTX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.23054456,
+    "route": [
+     "Raydium CLMM"
+    ],
+    "impact": "0.0018727572899262548817936615"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Microsoft xStock",
+    "symbol": "MSFTx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/MSFTx/metadata.json",
+    "uri_json": {
+     "name": "Microsoft xStock",
+     "symbol": "MSFTx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/MSFTx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/MSFTx.png"
+  },
+  {
+   "symbol": "GOOGLx",
+   "name": "Alphabet xStock",
+   "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 419753.8913521094,
+   "usd": 269.06338889665057,
+   "icon": "https://static.datapi.jup.ag/token-icons/12d3b57880ed15dda32a5f89564aa9adf6e30f5dd8a44d1a645b3dc00f7e45be.webp",
+   "kraken_pair": "GOOGLxUSD",
+   "kraken": {
+    "last": "268.48",
+    "bid": "268.48",
+    "ask": "268.49",
+    "vol24": "855.008845"
+   },
+   "defillama": {
+    "price": 269.3619588,
+    "symbol": "GOOGLX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.37081748,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0000245237678780664337954576"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Alphabet xStock",
+    "symbol": "GOOGLx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/GOOGLx/metadata.json",
+    "uri_json": {
+     "name": "Alphabet xStock",
+     "symbol": "GOOGLx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/GOOGLx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/GOOGLx.png"
+  },
+  {
+   "symbol": "AMZNx",
+   "name": "Amazon xStock",
+   "mint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 392599.9203891804,
+   "usd": 255.36906851524424,
+   "icon": "https://static.datapi.jup.ag/token-icons/87e95b3d4c30c31504766b1d0e29dbcedabeafc27ecfae8c352c5cccad3efdec.webp",
+   "kraken_pair": "AMZNxUSD",
+   "kraken": {
+    "last": "254.99",
+    "bid": "254.45",
+    "ask": "254.49",
+    "vol24": "153.488115"
+   },
+   "defillama": {
+    "price": 254.665492,
+    "symbol": "AMZNX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.39228683,
+    "route": [
+     "Denali",
+     "Whirlpool"
+    ],
+    "impact": "0.0013687226917139972043643409"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Amazon.com xStock",
+    "symbol": "AMZNx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/AMZNx/metadata.json",
+    "uri_json": {
+     "name": "Amazon.com xStock",
+     "symbol": "AMZNx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/AMZNx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/AMZNx.png"
+  },
+  {
+   "symbol": "GMEx",
+   "name": "Gamestop xStock",
+   "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 295048.3668433102,
+   "usd": 20.20585416058622,
+   "icon": "https://static.datapi.jup.ag/token-icons/4517c4e00d49f916fdae12cb03d233d22e8f11ce9e034188c19992ca5ddbcb55.webp",
+   "kraken_pair": "GMExUSD",
+   "kraken": {
+    "last": "20.06",
+    "bid": "19.65",
+    "ask": "20.75",
+    "vol24": "7.536083"
+   },
+   "defillama": {
+    "price": 20.157940520602747,
+    "symbol": "GMEX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 4.91611744,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0010726277647426993705247982"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Gamestop xStock",
+    "symbol": "GMEx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/GMEx/metadata.json",
+    "uri_json": {
+     "name": "Gamestop xStock",
+     "symbol": "GMEx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/GMEx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/GMEx.png"
+  },
+  {
+   "symbol": "COINx",
+   "name": "Coinbase xStock",
+   "mint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 198756.44306398605,
+   "usd": 92.74770463885258,
+   "icon": "https://static.datapi.jup.ag/token-icons/d95c668d2d4e17851363fcb0dace80aaab79ea61cb5e8cc9200faa420eda41e4.webp",
+   "kraken_pair": "COINxUSD",
+   "kraken": {
+    "last": "92.33",
+    "bid": "92.35",
+    "ask": "92.37",
+    "vol24": "2653.693635"
+   },
+   "defillama": {
+    "price": 92.4149,
+    "symbol": "COINX",
+    "confidence": 0.999
+   },
+   "jup_quote_100usdc": {
+    "out_units": 1.07947553,
+    "route": [
+     "BisonFi",
+     "Whirlpool"
+    ],
+    "impact": "0"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Coinbase xStock",
+    "symbol": "COINx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/COINx/metadata.json",
+    "uri_json": {
+     "name": "Coinbase xStock",
+     "symbol": "COINx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/COINx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/COINx.png"
+  },
+  {
+   "symbol": "PLTRx",
+   "name": "Palantir xStock",
+   "mint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 189648.0828148195,
+   "usd": 177.32458136619633,
+   "icon": "https://static.datapi.jup.ag/token-icons/afd314eefeb88fe66d1cb78b2d6d71a7e408c2853ef6729ced1be3987e6fa8cc.webp",
+   "kraken_pair": "PLTRxUSD",
+   "kraken": {
+    "last": "174.70",
+    "bid": "174.32",
+    "ask": "178.33",
+    "vol24": "22.837415"
+   },
+   "defillama": {
+    "price": 177.45438327676513,
+    "symbol": "PLTRx",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.5619204,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0032676594073071187178506488"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Palantir xStock",
+    "symbol": "PLTRx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/PLTRx/metadata.json",
+    "uri_json": {
+     "name": "Palantir xStock",
+     "symbol": "PLTRx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/PLTRx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/PLTRx.png"
+  },
+  {
+   "symbol": "AVGOx",
+   "name": "Broadcom xStock",
+   "mint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 170602.3482466932,
+   "usd": 354.69627375095683,
+   "icon": "https://static.datapi.jup.ag/token-icons/a8902bb7af8e0701d1ba733be7b946e1ff31053874790a618d6ee7c312b0f5ef.webp",
+   "kraken_pair": "AVGOxUSD",
+   "kraken": {
+    "last": "354.21",
+    "bid": "347.54",
+    "ask": "353.81",
+    "vol24": "65.898982"
+   },
+   "defillama": {
+    "price": 354.479803549335,
+    "symbol": "AVGOx",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.28008886,
+    "route": [
+     "Raydium CLMM"
+    ],
+    "impact": "0.0001028787194159650281432299"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Broadcom xStock",
+    "symbol": "AVGOx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/AVGOx/metadata.json",
+    "uri_json": {
+     "name": "Broadcom xStock",
+     "symbol": "AVGOx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/AVGOx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/AVGOx.png"
+  },
+  {
+   "symbol": "HOODx",
+   "name": "Robinhood xStock",
+   "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 104370.33664233937,
+   "usd": 66.18196167813929,
+   "icon": "https://static.datapi.jup.ag/token-icons/35dabd90c89a9488aa7ba2f75c9d674e30c54f6c3934e4ac1c593070c3bcda1b.webp",
+   "kraken_pair": "HOODxUSD",
+   "kraken": {
+    "last": "66.13",
+    "bid": "66.05",
+    "ask": "66.07",
+    "vol24": "1778.004530"
+   },
+   "defillama": {
+    "price": 66.110781055241,
+    "symbol": "HOODX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 1.51122545,
+    "route": [
+     "Archer",
+     "Whirlpool"
+    ],
+    "impact": "0"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Robinhood xStock",
+    "symbol": "HOODx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/HOODx/metadata.json",
+    "uri_json": {
+     "name": "Robinhood xStock",
+     "symbol": "HOODx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/HOODx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/HOODx.png"
+  },
+  {
+   "symbol": "ANTx",
+   "name": "Anthropic xStock",
+   "mint": "XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 91933.16039164836,
+   "usd": 125.62281653339417,
+   "icon": "https://static.datapi.jup.ag/token-icons/41abbe592b147323401e05eefa67c4a4fdc084cb5cee05bb0d559a5e8fcb98fb.webp",
+   "kraken_pair": "ANTxUSD",
+   "kraken": {
+    "last": "125.71",
+    "bid": "125.58",
+    "ask": "125.79",
+    "vol24": "18995.636334"
+   },
+   "defillama": {
+    "price": 126.47473584736333,
+    "symbol": "ANTx",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.7948361,
+    "route": [
+     "GoonFi V2",
+     "Whirlpool"
+    ],
+    "impact": "0.0011945172584887368507508792"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Anthropic xStock",
+    "symbol": "ANTx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/ANTx/metadata.json",
+    "uri_json": {
+     "name": "Anthropic xStock",
+     "symbol": "ANTx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/ANTx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/ANTx.png"
+  },
+  {
+   "symbol": "KOx",
+   "name": "Coca-Cola xStock",
+   "mint": "XsaBXg8dU5cPM6ehmVctMkVqoiRG2ZjMo1cyBJ3AykQ",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 80505.51092964265,
+   "usd": 93.58400284518397,
+   "icon": "https://static.datapi.jup.ag/token-icons/45ddd9ee2c17126e29093cd08b9a4157af227addb8a1d30ad838143c376dfcbd.webp",
+   "kraken_pair": "KOxUSD",
+   "kraken": {
+    "last": "95.72",
+    "bid": "92.77",
+    "ask": "95.67",
+    "vol24": "22.07676"
+   },
+   "defillama": {
+    "price": 94.06990281285968,
+    "symbol": "KOx",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 1.04029231,
+    "route": [
+     "Whirlpool"
+    ],
+    "impact": "0.0018726061645545289061863373"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Coca-Cola xStock",
+    "symbol": "KOx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/KOx/metadata.json",
+    "uri_json": {
+     "name": "Coca-Cola xStock",
+     "symbol": "KOx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/KOx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/KOx.png"
+  },
+  {
+   "symbol": "STRCx",
+   "name": "Strategy PP Variable xStock",
+   "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 70485.91997566448,
+   "usd": 92.11616069763883,
+   "icon": "https://static.datapi.jup.ag/token-icons/e081595548efb0ba0715e886e468f264e7d7b1e0b31bd748b77fd1e52dfde681.webp",
+   "kraken_pair": "STRCxUSD",
+   "kraken": {
+    "last": "92.92",
+    "bid": "91.92",
+    "ask": "93.06",
+    "vol24": "3.757726"
+   },
+   "defillama": {
+    "price": 91.88008850585953,
+    "symbol": "STRCX",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 0.97351234,
+    "route": [
+     "Raydium CLMM"
+    ],
+    "impact": "0.0020924770342781134302208716"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Strategy PP Variable xStock",
+    "symbol": "STRCx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/STRCx/metadata.json",
+    "uri_json": {
+     "name": "Strategy PP Variable xStock",
+     "symbol": "STRCx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/STRCx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/STRCx.png"
+  },
+  {
+   "symbol": "INTCx",
+   "name": "Intel xStock",
+   "mint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
+   "decimals": 8,
+   "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "liq": 54003.36763356519,
+   "usd": 52.41269898132063,
+   "icon": "https://static.datapi.jup.ag/token-icons/2bdc68160fafb8249ebc1fad1624fb72b0c38e43864fe5c3e8f3bb3b945d148c.webp",
+   "kraken_pair": "INTCxUSD",
+   "kraken": {
+    "last": "52.45",
+    "bid": "52.41",
+    "ask": "52.42",
+    "vol24": "989.055045"
+   },
+   "defillama": {
+    "price": 52.44997993126483,
+    "symbol": "INTCx",
+    "confidence": 0.99
+   },
+   "jup_quote_100usdc": {
+    "out_units": 1.89730744,
+    "route": [
+     "Raydium CLMM"
+    ],
+    "impact": "0.0053992825852383274515633698"
+   },
+   "onchain": {
+    "mint_owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "source": "Token-2022 tokenMetadata extension",
+    "name": "Intel xStock",
+    "symbol": "INTCx",
+    "uri": "https://xstocks-metadata.backed.fi/tokens/Solana/INTCx/metadata.json",
+    "uri_json": {
+     "name": "Intel xStock",
+     "symbol": "INTCx",
+     "image": "https://xstocks-metadata.backed.fi/logos/tokens/INTCx.png"
+    },
+    "uri_error": null,
+    "error": null
+   },
+   "logo": "/static/logos/INTCx.png"
+  }
+ ],
+ "kraken_checked_at": "2026-12-15T02:23:22-07:00"
+}

@@ -1,0 +1,16 @@
+# t227u: exact pins for the Python environment ENCREAZE runs in (the local pbot-optimizer .venv). The same versions, with hashes, are locked in
+# the optimizer's uv.lock. ENCREAZE's own code imports only the standard library plus httpx (through the imported paper projects).
+# Runtime: Python 3.13.5; Node.js v24.22.3 for encreaze_app/keygen.js (node: built-ins only, no npm packages).
+anyio==4.16.0
+certifi==2026.11.20
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+typing_extensions==4.16.0
+# test only
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0

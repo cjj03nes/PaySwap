@@ -1,0 +1,203 @@
+{
+ "_note": "real response recorded 2026-12-15 from coins.llama.fi/prices/current (coingecko ids)",
+ "coins": {
+  "coingecko:bitcoin": {
+   "price": 44058.8,
+   "symbol": "BTC",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:ethereum": {
+   "price": 1364.62,
+   "symbol": "ETH",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:solana": {
+   "price": 55.07,
+   "symbol": "SOL",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:binancecoin": {
+   "price": 419.9532872,
+   "symbol": "BNB",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:chainlink": {
+   "price": 6.797140872,
+   "symbol": "LINK",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:stellar": {
+   "price": 0.11796,
+   "symbol": "XLM",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:pump-fun": {
+   "price": 0.0022419355199999997,
+   "symbol": "PUMP",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:usd-coin": {
+   "price": 0.9998193191999999,
+   "symbol": "USDC",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:tether": {
+   "price": 0.99908,
+   "symbol": "USDT",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:crypto-com-chain": {
+   "price": 0.033659005199999995,
+   "symbol": "CRO",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:pi-network": {
+   "price": 0.0539703016,
+   "symbol": "PI",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:ondo-finance": {
+   "price": 0.199418184,
+   "symbol": "ONDO",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:jupiter-exchange-solana": {
+   "price": 0.18133301999999998,
+   "symbol": "JUP",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:uniswap": {
+   "price": 3.7472,
+   "symbol": "UNI",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:gram-2": {
+   "price": 0.0004689381503708727,
+   "symbol": "GRM",
+   "timestamp": 1797321170,
+   "confidence": 0.99
+  },
+  "coingecko:pepe": {
+   "price": 3.40986004e-06,
+   "symbol": "PEPE",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:aave": {
+   "price": 85.791,
+   "symbol": "AAVE",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:pancakeswap-token": {
+   "price": 1.3252796199999999,
+   "symbol": "CAKE",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:aster-2": {
+   "price": 0.37525444799999996,
+   "symbol": "ASTER",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:arbitrum": {
+   "price": 0.09727,
+   "symbol": "ARB",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:euro-coin": {
+   "price": 1.0736550370000002,
+   "symbol": "EURC",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:paypal-usd": {
+   "price": 0.9995795399999999,
+   "symbol": "PYUSD",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:dai": {
+   "price": 0.9991757172062291,
+   "symbol": "DAI",
+   "timestamp": 1797322321,
+   "confidence": 0.99
+  },
+  "coingecko:tether-gold": {
+   "price": 3684.5371044000003,
+   "symbol": "XAUT",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:pax-gold": {
+   "price": 3681.58,
+   "symbol": "PAXG",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:monero": {
+   "price": 349.228414,
+   "symbol": "XMR",
+   "timestamp": 1797322467,
+   "confidence": 0.999
+  },
+  "coingecko:usdd": {
+   "price": 0.9968619351164154,
+   "symbol": "USDD",
+   "timestamp": 1797321186,
+   "confidence": 0.99
+  },
+  "coingecko:true-usd": {
+   "price": 0.9987583803297869,
+   "symbol": "TUSD",
+   "timestamp": 1797322326,
+   "confidence": 0.99
+  },
+  "coingecko:hyperliquid": {
+   "price": 59.39480646,
+   "symbol": "HYPE",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:bitcoin-cash": {
+   "price": 178.03605599999997,
+   "symbol": "BCH",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:ethereum-classic": {
+   "price": 4.5087,
+   "symbol": "ETC",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:shiba-inu": {
+   "price": 3.08815628e-06,
+   "symbol": "SHIB",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  },
+  "coingecko:zcash": {
+   "price": 626.53,
+   "symbol": "ZEC",
+   "timestamp": 1797322468,
+   "confidence": 0.999
+  }
+ }
+}

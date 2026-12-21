@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# ENCREAZE (PAPER, 127.0.0.1 only). Uses the pbot-optimizer venv (same as ./pbot-api); bytecode writing disabled so nothing is written into the imported projects.
+# t265u: no hardcoded absolute interpreter path. Order: $ENCREAZE_PYTHON, ../pbot-optimizer/.venv (local dev), packages/pbot-optimizer/.venv, python3.
+cd "$(dirname "$0")" || exit 1
+PY="${ENCREAZE_PYTHON:-}"
+if [ -z "$PY" ]; then
+  if [ -x "../pbot-optimizer/.venv/bin/python" ]; then PY="../pbot-optimizer/.venv/bin/python"
+  elif [ -x "packages/pbot-optimizer/.venv/bin/python" ]; then PY="packages/pbot-optimizer/.venv/bin/python"
+  else PY="python3"
+  fi
+fi
+PYTHONDONTWRITEBYTECODE=1 exec "$PY" -m encreaze_app "$@"

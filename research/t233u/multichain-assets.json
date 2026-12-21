@@ -1,0 +1,1080 @@
+{
+ "source": "CoinGecko https://api.coingecko.com/api/v3/coins/list?include_platform=true (public, no key)",
+ "fetched_at": "2026-12-15T23:29:34+00:00",
+ "assets": {
+  "BTC": {
+   "coingecko_id": "bitcoin",
+   "native_chain": "bitcoin",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "ETH": {
+   "coingecko_id": "ethereum",
+   "native_chain": "ethereum",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "SOL": {
+   "coingecko_id": "solana",
+   "native_chain": "solana",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "BNB": {
+   "coingecko_id": "binancecoin",
+   "native_chain": "bnb",
+   "chains": {
+    "ethereum": {
+     "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+     "source": "CoinGecko coins/list include_platform (binancecoin / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "BNB",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "LINK": {
+   "coingecko_id": "chainlink",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "source": "CoinGecko coins/list include_platform (chainlink / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "mantle": {
+     "address": "0xfe36cf0b43aae49fbc5cfc5c0af22a623114e043",
+     "source": "CoinGecko coins/list include_platform (chainlink / mantle)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "xlayer": {
+     "address": "0x8af9711b44695a5a081f25ab9903ddb73acf8fa9",
+     "source": "CoinGecko coins/list include_platform (chainlink / x-layer)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "arbitrum": {
+     "address": "0xf97f4df75117a78c1a5a0dbb814af92458539fb4",
+     "source": "CoinGecko coins/list include_platform (chainlink / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "cronos": {
+     "address": "0x8c80a01f461f297df7f9da3a4f740d7297c8ac85",
+     "source": "CoinGecko coins/list include_platform (chainlink / cronos)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "optimism": {
+     "address": "0x350a791bfc2c21f9ed5d10980dad2e2638ffa7f6",
+     "source": "CoinGecko coins/list include_platform (chainlink / optimistic-ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "solana": {
+     "address": "LinkhB3afbBKb2EQQu7s7umdZceV3wcvAUJhQAfQ23L",
+     "source": "CoinGecko coins/list include_platform (chainlink / solana)"
+    },
+    "ink": {
+     "address": "0x71052bae71c25c78e37fd12e5ff1101a71d9018f",
+     "source": "CoinGecko coins/list include_platform (chainlink / ink)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "robinhood": {
+     "address": "0x492641f648a4986844848e0befe66d14817bce34",
+     "source": "CoinGecko coins/list include_platform (chainlink / robinhood)"
+    },
+    "hyperevm": {
+     "address": "0x1ac2ee68b8d038c982c1e1f73f596927dd70de59",
+     "source": "CoinGecko coins/list include_platform (chainlink / hyperevm)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "bnb": {
+     "address": "0xf8a0bf9cf54bb92f17374d9e9a321e6a111a51bd",
+     "source": "CoinGecko coins/list include_platform (chainlink / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    },
+    "monad": {
+     "address": "0x76f257b1dda5cc71bee4ef637fbdde4c801310a9",
+     "source": "CoinGecko coins/list include_platform (chainlink / monad)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "LINK",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "abstract",
+    "adi-chain",
+    "apechain",
+    "arc",
+    "astar",
+    "avalanche",
+    "base",
+    "berachain",
+    "bitlayer",
+    "bittensor",
+    "bittensor-evm",
+    "blast",
+    "bob-network",
+    "botanix",
+    "bsquared-network",
+    "celo",
+    "core",
+    "corn",
+    "cronos-zkevm",
+    "energi",
+    "etherlink",
+    "fantom",
+    "fraxtal",
+    "harmony-shard-0",
+    "hashkey-chain",
+    "hedera-hashgraph",
+    "hemi",
+    "henesys",
+    "huobi-token",
+    "hydration",
+    "katana",
+    "klay-token",
+    "kroma",
+    "lens",
+    "linea",
+    "lisk",
+    "megaeth",
+    "merlin-chain",
+    "metal-l2",
+    "metis-andromeda",
+    "milkomeda-cardano",
+    "mint",
+    "mode",
+    "moonbeam",
+    "moonriver",
+    "morph-l2",
+    "near-protocol",
+    "neo",
+    "opbnb",
+    "osmosis",
+    "pharos",
+    "plasma",
+    "plume-network",
+    "polygon-pos",
+    "polygon-zkevm",
+    "ronin",
+    "rootstock",
+    "scroll",
+    "sei-v2",
+    "shibarium",
+    "soneium",
+    "sonic",
+    "sora",
+    "stable",
+    "starknet",
+    "superseed",
+    "tac",
+    "taiko",
+    "tempo",
+    "unichain",
+    "wemix-network",
+    "world-chain",
+    "xdai",
+    "xdc-network",
+    "zircuit",
+    "zksync",
+    "zora-network"
+   ]
+  },
+  "XLM": {
+   "coingecko_id": "stellar",
+   "native_chain": "stellar",
+   "chains": {
+    "stellar": {
+     "address": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "source": "CoinGecko coins/list include_platform (stellar / stellar)"
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "PUMP": {
+   "coingecko_id": "pump-fun",
+   "native_chain": "solana",
+   "chains": {
+    "solana": {
+     "address": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+     "source": "CoinGecko coins/list include_platform (pump-fun / solana)"
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "USDC": {
+   "coingecko_id": "usd-coin",
+   "native_chain": "multi-chain",
+   "chains": {
+    "ethereum": {
+     "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "source": "CoinGecko coins/list include_platform (usd-coin / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "optimism": {
+     "address": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+     "source": "CoinGecko coins/list include_platform (usd-coin / optimistic-ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "arbitrum": {
+     "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+     "source": "CoinGecko coins/list include_platform (usd-coin / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "monad": {
+     "address": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+     "source": "CoinGecko coins/list include_platform (usd-coin / monad)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "cronos": {
+     "address": "0x3d7f2c478aafdb65542bcb44bceec05849999d2d",
+     "source": "CoinGecko coins/list include_platform (usd-coin / cronos)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "xlayer": {
+     "address": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+     "source": "CoinGecko coins/list include_platform (usd-coin / x-layer)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "stellar": {
+     "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "source": "CoinGecko coins/list include_platform (usd-coin / stellar)"
+    },
+    "solana": {
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "source": "CoinGecko coins/list include_platform (usd-coin / solana)"
+    },
+    "ink": {
+     "address": "0x2d270e6886d130d724215a266106e6832161eaed",
+     "source": "CoinGecko coins/list include_platform (usd-coin / ink)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    },
+    "hyperevm": {
+     "address": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+     "source": "CoinGecko coins/list include_platform (usd-coin / hyperevm)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDC",
+      "decimals": 6
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "algorand",
+    "aptos",
+    "arc",
+    "avalanche",
+    "base",
+    "celo",
+    "elysium-kinetiq",
+    "hedera-hashgraph",
+    "hyperliquid",
+    "injective",
+    "morph-l2",
+    "near-protocol",
+    "pharos",
+    "plasma",
+    "plume-network",
+    "polkadot",
+    "polygon-pos",
+    "sei-v2",
+    "sonic",
+    "starknet",
+    "sui",
+    "unichain",
+    "world-chain",
+    "xdc-network",
+    "xrp",
+    "zksync"
+   ]
+  },
+  "USDT": {
+   "coingecko_id": "tether",
+   "native_chain": "solana",
+   "chains": {
+    "ethereum": {
+     "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "source": "CoinGecko coins/list include_platform (tether / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDT",
+      "decimals": 6
+     }
+    },
+    "solana": {
+     "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+     "source": "CoinGecko coins/list include_platform (tether / solana)"
+    },
+    "ton": {
+     "address": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs",
+     "source": "CoinGecko coins/list include_platform (tether / the-open-network)"
+    },
+    "tron": {
+     "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+     "source": "CoinGecko coins/list include_platform (tether / tron)"
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "aptos",
+    "avalanche",
+    "celo",
+    "kava",
+    "klay-token",
+    "near-protocol",
+    "tezos"
+   ]
+  },
+  "CRO": {
+   "coingecko_id": "crypto-com-chain",
+   "native_chain": "cronos",
+   "chains": {
+    "ethereum": {
+     "address": "0xa0b73e1ff0b80914ab6fe0444e65848c4c34450b",
+     "source": "CoinGecko coins/list include_platform (crypto-com-chain / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "CRO",
+      "decimals": 8
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "PI": {
+   "coingecko_id": "pi-network",
+   "native_chain": "pi",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "ONDO": {
+   "coingecko_id": "ondo-finance",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3",
+     "source": "CoinGecko coins/list include_platform (ondo-finance / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "ONDO",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "JUP": {
+   "coingecko_id": "jupiter-exchange-solana",
+   "native_chain": "solana",
+   "chains": {
+    "solana": {
+     "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "source": "CoinGecko coins/list include_platform (jupiter-exchange-solana / solana)"
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "unichain"
+   ]
+  },
+  "UNI": {
+   "coingecko_id": "uniswap",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+     "source": "CoinGecko coins/list include_platform (uniswap / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "UNI",
+      "decimals": 18
+     }
+    },
+    "robinhood": {
+     "address": "0xf177d86a28b520e3e396e4f3b96cd8e72d7dabd8",
+     "source": "CoinGecko coins/list include_platform (uniswap / robinhood)"
+    },
+    "optimism": {
+     "address": "0x6fd9d7ad17242c41f7131d257212c54a0e816691",
+     "source": "CoinGecko coins/list include_platform (uniswap / optimistic-ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "UNI",
+      "decimals": 18
+     }
+    },
+    "arbitrum": {
+     "address": "0xfa7f8980b0f1e64a2062791cc3b0871572f1f7f0",
+     "source": "CoinGecko coins/list include_platform (uniswap / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "UNI",
+      "decimals": 18
+     }
+    },
+    "xlayer": {
+     "address": "0x57fb37d035e6ad0e687e0a50dc3f515691deb815",
+     "source": "CoinGecko coins/list include_platform (uniswap / x-layer)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "UNI",
+      "decimals": 18
+     }
+    },
+    "bnb": {
+     "address": "0x06e8bde95be4ce5cb1134bd47ad18a79ffb35822",
+     "source": "CoinGecko coins/list include_platform (uniswap / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "NUNI",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "avalanche",
+    "base",
+    "celo",
+    "near-protocol",
+    "polygon-pos",
+    "soneium",
+    "unichain",
+    "world-chain",
+    "xdai",
+    "zora-network"
+   ]
+  },
+  "GRAM": {
+   "coingecko_id": "the-open-network",
+   "native_chain": "ton",
+   "chains": {
+    "ton": {
+     "address": "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c",
+     "source": "CoinGecko coins/list include_platform (the-open-network / the-open-network)"
+    },
+    "ethereum": {
+     "address": "0x582d872a1b094fc48f5de31d3b73f2d9be47def1",
+     "source": "CoinGecko coins/list include_platform (the-open-network / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "TONCOIN",
+      "decimals": 9
+     }
+    },
+    "bnb": {
+     "address": "0x76a797a59ba2c17726896976b7b3747bfd1d220f",
+     "source": "CoinGecko coins/list include_platform (the-open-network / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "TONCOIN",
+      "decimals": 9
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "PEPE": {
+   "coingecko_id": "pepe",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x6982508145454ce325ddbe47a25d4ec3d2311933",
+     "source": "CoinGecko coins/list include_platform (pepe / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PEPE",
+      "decimals": 18
+     }
+    },
+    "arbitrum": {
+     "address": "0x25d887ce7a35172c62febfd67a1856f20faebb00",
+     "source": "CoinGecko coins/list include_platform (pepe / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PEPE",
+      "decimals": 18
+     }
+    },
+    "bnb": {
+     "address": "0x25d887ce7a35172c62febfd67a1856f20faebb00",
+     "source": "CoinGecko coins/list include_platform (pepe / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PEPE",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "avalanche"
+   ]
+  },
+  "AAVE": {
+   "coingecko_id": "aave",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+     "source": "CoinGecko coins/list include_platform (aave / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "AAVE",
+      "decimals": 18
+     }
+    },
+    "optimism": {
+     "address": "0x76fb31fb4af56892a25e32cfc43de717950c9278",
+     "source": "CoinGecko coins/list include_platform (aave / optimistic-ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "AAVE",
+      "decimals": 18
+     }
+    },
+    "arbitrum": {
+     "address": "0xba5ddd1f9d7f570dc94a51479a000e3bce967196",
+     "source": "CoinGecko coins/list include_platform (aave / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "AAVE",
+      "decimals": 18
+     }
+    },
+    "solana": {
+     "address": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+     "source": "CoinGecko coins/list include_platform (aave / solana)"
+    },
+    "bnb": {
+     "address": "0xfb6115445bff7b52feb98650c87f44907e58f802",
+     "source": "CoinGecko coins/list include_platform (aave / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "AAVE",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "avalanche",
+    "base",
+    "energi",
+    "fantom",
+    "harmony-shard-0",
+    "huobi-token",
+    "hydration",
+    "near-protocol",
+    "polygon-pos",
+    "sora"
+   ]
+  },
+  "CAKE": {
+   "coingecko_id": "pancakeswap-token",
+   "native_chain": "bnb",
+   "chains": {
+    "bnb": {
+     "address": "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
+     "source": "CoinGecko coins/list include_platform (pancakeswap-token / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "Cake",
+      "decimals": 18
+     }
+    },
+    "ethereum": {
+     "address": "0x152649ea73beab28c5b49b26eb48f7ead6d4c898",
+     "source": "CoinGecko coins/list include_platform (pancakeswap-token / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "Cake",
+      "decimals": 18
+     }
+    },
+    "solana": {
+     "address": "4qQeZ5LwSz6HuupUu8jCtgXyW1mYQcNbFAW1sWZp89HL",
+     "source": "CoinGecko coins/list include_platform (pancakeswap-token / solana)"
+    },
+    "arbitrum": {
+     "address": "0x1b896893dfc86bb67cf57767298b9073d2c1ba2c",
+     "source": "CoinGecko coins/list include_platform (pancakeswap-token / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "Cake",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "aptos",
+    "base",
+    "linea",
+    "opbnb",
+    "polygon-zkevm",
+    "zksync"
+   ]
+  },
+  "ASTER": {
+   "coingecko_id": "aster-2",
+   "native_chain": "bnb",
+   "chains": {
+    "bnb": {
+     "address": "0x000ae314e2a2172a039b26378814c252734f556a",
+     "source": "CoinGecko coins/list include_platform (aster-2 / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "ASTER",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "ARB": {
+   "coingecko_id": "arbitrum",
+   "native_chain": "arbitrum",
+   "chains": {
+    "arbitrum": {
+     "address": "0x912ce59144191c1204e64559fe8253a0e49e6548",
+     "source": "CoinGecko coins/list include_platform (arbitrum / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "ARB",
+      "decimals": 18
+     }
+    },
+    "ethereum": {
+     "address": "0xb50721bcf8d664c30412cfbc6cf7a15145234ad1",
+     "source": "CoinGecko coins/list include_platform (arbitrum / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "ARB",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "arbitrum-nova"
+   ]
+  },
+  "EURC": {
+   "coingecko_id": "euro-coin",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+     "source": "CoinGecko coins/list include_platform (euro-coin / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "EURC",
+      "decimals": 6
+     }
+    },
+    "ink": {
+     "address": "0x7956db5b0e49d12cf9f1216bbb8f60e2d719a63f",
+     "source": "CoinGecko coins/list include_platform (euro-coin / ink)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "EURC",
+      "decimals": 6
+     }
+    },
+    "solana": {
+     "address": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+     "source": "CoinGecko coins/list include_platform (euro-coin / solana)"
+    },
+    "cronos": {
+     "address": "0xa6de01a2d62c6b5f3525d768f34d276652c554c8",
+     "source": "CoinGecko coins/list include_platform (euro-coin / cronos)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "EURC",
+      "decimals": 6
+     }
+    },
+    "optimism": {
+     "address": "0xdcb612005417dc906ff72c87df732e5a90d49e11",
+     "source": "CoinGecko coins/list include_platform (euro-coin / optimistic-ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "EURC",
+      "decimals": 6
+     }
+    },
+    "stellar": {
+     "address": "EURC-GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+     "source": "CoinGecko coins/list include_platform (euro-coin / stellar)"
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "arc",
+    "avalanche",
+    "base",
+    "plasma",
+    "world-chain"
+   ]
+  },
+  "PYUSD": {
+   "coingecko_id": "paypal-usd",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+     "source": "CoinGecko coins/list include_platform (paypal-usd / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PYUSD",
+      "decimals": 6
+     }
+    },
+    "ink": {
+     "address": "0x142cdc44890978b506e745bb3bd11607b7f7faef",
+     "source": "CoinGecko coins/list include_platform (paypal-usd / ink)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PYUSD",
+      "decimals": 6
+     }
+    },
+    "solana": {
+     "address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+     "source": "CoinGecko coins/list include_platform (paypal-usd / solana)"
+    },
+    "stellar": {
+     "address": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+     "source": "CoinGecko coins/list include_platform (paypal-usd / stellar)"
+    },
+    "xlayer": {
+     "address": "0x87b4a8176b3df6b71e26cc095edcaf4db07506b4",
+     "source": "CoinGecko coins/list include_platform (paypal-usd / x-layer)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PYUSD",
+      "decimals": 6
+     }
+    },
+    "arbitrum": {
+     "address": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+     "source": "CoinGecko coins/list include_platform (paypal-usd / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PYUSD",
+      "decimals": 6
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "polygon-pos",
+    "stable"
+   ]
+  },
+  "DAI": {
+   "coingecko_id": "dai",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x6b175474e89094c44da98b954eedeac495271d0f",
+     "source": "CoinGecko coins/list include_platform (dai / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "DAI",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "XAUt": {
+   "coingecko_id": "tether-gold",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x68749665ff8d2d112fa859aa293f07a622782f38",
+     "source": "CoinGecko coins/list include_platform (tether-gold / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "XAUt",
+      "decimals": 6
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "PAXG": {
+   "coingecko_id": "pax-gold",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+     "source": "CoinGecko coins/list include_platform (pax-gold / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "PAXG",
+      "decimals": 18
+     }
+    },
+    "solana": {
+     "address": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+     "source": "CoinGecko coins/list include_platform (pax-gold / solana)"
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "base"
+   ]
+  },
+  "XMR": {
+   "coingecko_id": "monero",
+   "native_chain": "monero",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "USDD": {
+   "coingecko_id": "usdd",
+   "native_chain": "tron",
+   "chains": {
+    "tron": {
+     "address": "TXDk8mbtRbXeYuMNS83CfKPaYYT8XWv9Hz",
+     "source": "CoinGecko coins/list include_platform (usdd / tron)"
+    },
+    "ethereum": {
+     "address": "0x4f8e5de400de08b164e7421b3ee387f461becd1a",
+     "source": "CoinGecko coins/list include_platform (usdd / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDD",
+      "decimals": 18
+     }
+    },
+    "bnb": {
+     "address": "0x45e51bc23d592eb2dba86da3985299f7895d66ba",
+     "source": "CoinGecko coins/list include_platform (usdd / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "USDD",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "TUSD": {
+   "coingecko_id": "true-usd",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x0000000000085d4780b73119b644ae5ecd22b376",
+     "source": "CoinGecko coins/list include_platform (true-usd / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "TUSD",
+      "decimals": 18
+     }
+    },
+    "tron": {
+     "address": "TUpMhErZL2fhh4sVNULAbNKLokS4GjC1F4",
+     "source": "CoinGecko coins/list include_platform (true-usd / tron)"
+    },
+    "bnb": {
+     "address": "0x40af3827f39d0eacbf4a168f8d4ee67c121d11c9",
+     "source": "CoinGecko coins/list include_platform (true-usd / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "TUSD",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "avalanche",
+    "binancecoin"
+   ]
+  },
+  "HYPE": {
+   "coingecko_id": "hyperliquid",
+   "native_chain": "hyperliquid",
+   "chains": {},
+   "other_platforms_not_supported_here": [
+    "hyperliquid"
+   ]
+  },
+  "BCH": {
+   "coingecko_id": "bitcoin-cash",
+   "native_chain": "bitcoin-cash",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "ETC": {
+   "coingecko_id": "ethereum-classic",
+   "native_chain": "ethereum-classic",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "SHIB": {
+   "coingecko_id": "shiba-inu",
+   "native_chain": "ethereum",
+   "chains": {
+    "ethereum": {
+     "address": "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce",
+     "source": "CoinGecko coins/list include_platform (shiba-inu / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "SHIB",
+      "decimals": 18
+     }
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "ZEC": {
+   "coingecko_id": "zcash",
+   "native_chain": "zcash",
+   "chains": {},
+   "other_platforms_not_supported_here": []
+  },
+  "MSOL": {
+   "coingecko_id": "msol",
+   "native_chain": "solana",
+   "chains": {
+    "solana": {
+     "address": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+     "source": "CoinGecko coins/list include_platform (msol / solana)"
+    }
+   },
+   "other_platforms_not_supported_here": []
+  },
+  "JITOSOL": {
+   "coingecko_id": "jito-staked-sol",
+   "native_chain": "solana",
+   "chains": {
+    "solana": {
+     "address": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+     "source": "CoinGecko coins/list include_platform (jito-staked-sol / solana)"
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "base",
+    "katana",
+    "neon-evm"
+   ]
+  },
+  "BONK": {
+   "coingecko_id": "bonk",
+   "native_chain": "solana",
+   "chains": {
+    "solana": {
+     "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+     "source": "CoinGecko coins/list include_platform (bonk / solana)"
+    },
+    "ethereum": {
+     "address": "0x1151cb3d861920e07a38e03eead12c32178567f6",
+     "source": "CoinGecko coins/list include_platform (bonk / ethereum)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "Bonk",
+      "decimals": 5
+     }
+    },
+    "arbitrum": {
+     "address": "0x09199d9a5f4448d0848e4395d065e1ad9c4a1f74",
+     "source": "CoinGecko coins/list include_platform (bonk / arbitrum-one)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "Bonk",
+      "decimals": 5
+     }
+    },
+    "bnb": {
+     "address": "0xa697e272a73744b343528c3bc4702f2565b2f422",
+     "source": "CoinGecko coins/list include_platform (bonk / binance-smart-chain)",
+     "onchain_readback": {
+      "status": "ok",
+      "symbol": "Bonk",
+      "decimals": 5
+     }
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "aptos",
+    "neon-evm",
+    "polygon-pos",
+    "unichain"
+   ]
+  },
+  "WIF": {
+   "coingecko_id": "dogwifcoin",
+   "native_chain": "solana",
+   "chains": {
+    "solana": {
+     "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+     "source": "CoinGecko coins/list include_platform (dogwifcoin / solana)"
+    }
+   },
+   "other_platforms_not_supported_here": [
+    "unichain"
+   ]
+  }
+ }
+}

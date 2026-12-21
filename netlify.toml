@@ -1,0 +1,72 @@
+# ENCREAZE Frontend — Netlify Configuration (t254u)
+# Replace https://api.encreaze.example with your deployed HTTPS backend host before going live.
+# Never put API keys, database URLs, or private keys in this file.
+
+[build]
+  publish = "web"
+  command = ""
+
+# Reverse-proxy API calls to the ENCREAZE backend service (update placeholder host before deploy)
+[[redirects]]
+  from = "/api/*"
+  to = "https://api.encreaze.example/api/:splat"
+  status = 200
+  force = true
+
+# Explicitly block removed /explore route
+[[redirects]]
+  from = "/explore"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/explore/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Clean HTML page routes
+[[redirects]]
+  from = "/api-docs"
+  to = "/api.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/signup"
+  to = "/signup.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/testnet"
+  to = "/testnet.html"
+  status = 200
+
+[[redirects]]
+  from = "/manage-company"
+  to = "/manage-company.html"
+  status = 200
+
+# Strict security headers matching ENCREAZE server SECURITY_HEADERS (no unsafe-inline)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Resource-Policy = "same-origin"
+    Cache-Control = "no-store"

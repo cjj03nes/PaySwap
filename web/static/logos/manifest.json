@@ -1,0 +1,2382 @@
+{
+ "generated": "2026-12-15T01:48:16-07:00",
+ "policy": "official logos only; saved locally and served from /static/logos/; resized to 128x128 PNG (aspect kept, transparent padding); no logo is drawn or invented; assets without a verifiable official logo use a neutral letter fallback",
+ "assets": [
+  {
+   "order": 1,
+   "symbol": "BTC",
+   "name": "Bitcoin",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "bitcoin",
+   "coingecko_name": "Bitcoin",
+   "coingecko_symbol": "btc",
+   "source_url": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400",
+   "listing_url": "https://www.coingecko.com/en/coins/bitcoin",
+   "status": "official",
+   "file": "/static/logos/BTC.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400",
+   "original_format": "PNG",
+   "original_bytes": 12242,
+   "original_sha256": "1eb4e75d64a76a5d1fba301715ae227c683b34e8f75291670cdf7ae2a59de86f",
+   "saved_sha256": "5c46a61819d664d3264a6fea21be2dcb3a1d819cf092b0a1f5079474411aa9f1"
+  },
+  {
+   "order": 2,
+   "symbol": "ETH",
+   "name": "Ethereum",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "ethereum",
+   "coingecko_name": "Ethereum",
+   "coingecko_symbol": "eth",
+   "source_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628",
+   "listing_url": "https://www.coingecko.com/en/coins/ethereum",
+   "status": "official",
+   "file": "/static/logos/ETH.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628",
+   "original_format": "PNG",
+   "original_bytes": 13114,
+   "original_sha256": "d90e937d915ab0c865ff6e335361386c56524d4d33fb66f2f04defe1500082eb",
+   "saved_sha256": "913864b61e9fa1799a6844090057653dfa2a9ddcfedc5bd831974d2803dfa0d7"
+  },
+  {
+   "order": 3,
+   "symbol": "SOL",
+   "name": "Solana",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "solana",
+   "coingecko_name": "Solana",
+   "coingecko_symbol": "sol",
+   "source_url": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756",
+   "listing_url": "https://www.coingecko.com/en/coins/solana",
+   "status": "official",
+   "file": "/static/logos/SOL.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756",
+   "original_format": "PNG",
+   "original_bytes": 21309,
+   "original_sha256": "78ee4d656f4f152a90d733f4eaaa4e1685e25bc654087acdb62bfe494d668976",
+   "saved_sha256": "688d94997931b7bb0b4c57c40262bafcfd92937d18b95e811802e6f211f4433d"
+  },
+  {
+   "order": 4,
+   "symbol": "BNB",
+   "name": "BNB",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "binancecoin",
+   "coingecko_name": "BNB",
+   "coingecko_symbol": "bnb",
+   "source_url": "https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png?1696501970",
+   "listing_url": "https://www.coingecko.com/en/coins/binancecoin",
+   "status": "official",
+   "file": "/static/logos/BNB.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png?1696501970",
+   "original_format": "PNG",
+   "original_bytes": 21673,
+   "original_sha256": "72a5e32484f693a8a2d6f8310d364c4362911daf764603e955c79e17fffb33e0",
+   "saved_sha256": "434ec3a9dd432e90cc1cebf6260d78a1cefd20e8ee8d5a8527d0657642bdb8a5"
+  },
+  {
+   "order": 5,
+   "symbol": "LINK",
+   "name": "Chainlink",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "chainlink",
+   "coingecko_name": "Chainlink",
+   "coingecko_symbol": "link",
+   "source_url": "https://coin-images.coingecko.com/coins/images/877/large/Chainlink_Logo_500.png?1760023405",
+   "listing_url": "https://www.coingecko.com/en/coins/chainlink",
+   "status": "official",
+   "file": "/static/logos/LINK.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/877/large/Chainlink_Logo_500.png?1760023405",
+   "original_format": "PNG",
+   "original_bytes": 6374,
+   "original_sha256": "191802e85520793ab9ce22367d36aacd56dd2067b0e5db8daf83216694673ddd",
+   "saved_sha256": "98e97799d246930c20bdbe9cc805550644d1b4ad9e92b24253208b21ef22e812"
+  },
+  {
+   "order": 6,
+   "symbol": "XLM",
+   "name": "Stellar Lumens",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "stellar",
+   "coingecko_name": "Stellar",
+   "coingecko_symbol": "xlm",
+   "source_url": "https://coin-images.coingecko.com/coins/images/100/large/fmpFRHHQ_400x400.jpg?1735231350",
+   "listing_url": "https://www.coingecko.com/en/coins/stellar",
+   "status": "official",
+   "file": "/static/logos/XLM.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/100/large/fmpFRHHQ_400x400.jpg?1735231350",
+   "original_format": "JPEG",
+   "original_bytes": 8255,
+   "original_sha256": "8d9e4ab1078ae82707c1f3f1febaaf88db496719b10077a19869c21e85cdb530",
+   "saved_sha256": "404f328aea334bd10aebfe43c1d7a4a9e99844570dedbe76f85770b1f29a458b"
+  },
+  {
+   "order": 7,
+   "symbol": "pBOT",
+   "name": "Prediction Market Optimizer",
+   "status": "official",
+   "source": "provided by Christian Jones in chat (t203u) as the $pBOT token logo",
+   "file": "/static/logos/pBOT.png",
+   "original_sha256": "27f93b370fa41782e271e2b04fbbf4f3471c241bfaefb7c180899f64645e77ce",
+   "saved_sha256": "5215ef6f5761efa7298ab0ac85f6247e12d0bbb2ec98e4019988e4ff3b5aaf96"
+  },
+  {
+   "order": 8,
+   "symbol": "ALLHAIL",
+   "name": "RetroActive ($ALLHAIL)",
+   "source_type": "token metadata URI (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image)",
+   "mint": "FZa5SU5piBXKsjiwfpMemsjM1ipekXrVwjnYJtxjpump",
+   "onchain_name": "RetroActive",
+   "onchain_symbol": "ALLHAIL",
+   "metadata_uri": "https://ipfs.io/ipfs/QmVAj922GHDquWdP7zcHJaDaAJQ9HAFtNocCt4GmizDd38",
+   "source_url": "https://ipfs.io/ipfs/bafkreigjqmxxp5jbadanrvarikdzzu35rahihdmg3fdtlfb4fbi42prm4u",
+   "fetch_errors": [
+    "https://ipfs.io/ipfs/bafkreigjqmxxp5jbadanrvarikdzzu35rahihd: HTTP Error 403: Forbidden"
+   ],
+   "status": "official",
+   "file": "/static/logos/ALLHAIL.png",
+   "downloaded_from": "https://gateway.pinata.cloud/ipfs/bafkreigjqmxxp5jbadanrvarikdzzu35rahihdmg3fdtlfb4fbi42prm4u",
+   "original_format": "JPEG",
+   "original_bytes": 107770,
+   "original_sha256": "c9832f77f52100c0d8d41142879cd37d880e838d86d94735943c2851cd3e2ce5",
+   "saved_sha256": "7c44dd5fdc19b48bfb946ec5b875010ac62360dabee2689f604d64144547aa06"
+  },
+  {
+   "order": 9,
+   "symbol": "PE",
+   "name": "Proper English ($PE)",
+   "source_type": "token metadata URI (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image)",
+   "mint": "2mUVzjZkV1hhubR47tuFGyQp44ucSttX29C3WJRTpump",
+   "onchain_name": "Proper English",
+   "onchain_symbol": "$PE",
+   "metadata_uri": "https://ipfs.io/ipfs/QmPo4grHuECHZuJ3aFa3GPu2cEuzfi4hieqxMqMx5Tp69J",
+   "source_url": "https://ipfs.io/ipfs/bafybeif2xle53gcztmytjyrrb7lobfuyz4c3yo3uobsl67zhfiwskvqxcm",
+   "fetch_errors": [
+    "https://ipfs.io/ipfs/bafybeif2xle53gcztmytjyrrb7lobfuyz4c3yo: HTTP Error 403: Forbidden"
+   ],
+   "status": "official",
+   "file": "/static/logos/PE.png",
+   "downloaded_from": "https://gateway.pinata.cloud/ipfs/bafybeif2xle53gcztmytjyrrb7lobfuyz4c3yo3uobsl67zhfiwskvqxcm",
+   "original_format": "JPEG",
+   "original_bytes": 266739,
+   "original_sha256": "51366a1e7dfdab7ac1005cb37d157ae50de694f6703f7effdbb207a6d6fa4b1c",
+   "saved_sha256": "665e48b507f3e198f5288ce7c140d4fddbbd35d82bb3b1cf97f49cb67bae06d2"
+  },
+  {
+   "order": 10,
+   "symbol": "PUMP",
+   "name": "Pump (pump.fun)",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "pump-fun",
+   "coingecko_name": "Pump.fun",
+   "coingecko_symbol": "pump",
+   "source_url": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376",
+   "listing_url": "https://www.coingecko.com/en/coins/pump-fun",
+   "status": "official",
+   "file": "/static/logos/PUMP.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376",
+   "original_format": "JPEG",
+   "original_bytes": 9608,
+   "original_sha256": "5f836ab6c463f4ae31d40c21c850ff14df73b9a8950ea736bf141fd797fea028",
+   "saved_sha256": "2e7e4f1af8320dc0a3a64c8e48b890c53cf392a9dff8fbcf5b98b76dffe47735"
+  },
+  {
+   "order": 11,
+   "symbol": "TEEF",
+   "name": "nasty teeth ($TEEF)",
+   "source_type": "token metadata URI (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image)",
+   "mint": "9BjKy1WNsi8ddk8XmYQH493gZJd5X3NFA845Gw6cpump",
+   "onchain_name": "nasty teeth",
+   "onchain_symbol": "TEEF",
+   "metadata_uri": "https://ipfs.io/ipfs/QmXMXiuMF5aHxByf6rYz6WjY2uyEmLVWofqeNQTJocn2wV",
+   "source_url": "https://ipfs.io/ipfs/bafkreiahaqskyp2jegmhfmvgvoeewuf37um5sd6o6gykdeiqasw25h4kky",
+   "fetch_errors": [
+    "https://ipfs.io/ipfs/bafkreiahaqskyp2jegmhfmvgvoeewuf37um5sd: HTTP Error 403: Forbidden"
+   ],
+   "status": "official",
+   "file": "/static/logos/TEEF.png",
+   "downloaded_from": "https://gateway.pinata.cloud/ipfs/bafkreiahaqskyp2jegmhfmvgvoeewuf37um5sd6o6gykdeiqasw25h4kky",
+   "original_format": "JPEG",
+   "original_bytes": 15785,
+   "original_sha256": "070424ac3f49219872b2a6ab884b50bbfd19d90fcef1b0a1911004adae9f8a56",
+   "saved_sha256": "9d8d1aa3a473ca2006ded0fa1a2589d7a130891cda76bf3fce82b9d5bea70bdf"
+  },
+  {
+   "order": 12,
+   "symbol": "mg",
+   "name": "monkey girl ($mg)",
+   "source_type": "token metadata URI (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image)",
+   "mint": "7d3saiQ1yWw3Sf2vbuafHePsSVLZrJFKQz4Tp94Ppump",
+   "onchain_name": "monkey girl ",
+   "onchain_symbol": "mg",
+   "metadata_uri": "https://ipfs.io/ipfs/Qmd9Xp7oKZ16taUV4wuY78B8MBVTvUK7qXoYMNoZYxVL5z",
+   "source_url": "https://ipfs.io/ipfs/bafkreifge7necqnrmp4i6hlfmrirbt3jl3lfbmgjsbwswth4hmreuj5way",
+   "fetch_errors": [
+    "https://ipfs.io/ipfs/bafkreifge7necqnrmp4i6hlfmrirbt3jl3lfbm: HTTP Error 403: Forbidden"
+   ],
+   "status": "official",
+   "file": "/static/logos/MG.png",
+   "downloaded_from": "https://gateway.pinata.cloud/ipfs/bafkreifge7necqnrmp4i6hlfmrirbt3jl3lfbmgjsbwswth4hmreuj5way",
+   "original_format": "JPEG",
+   "original_bytes": 31808,
+   "original_sha256": "a627da4141b163f88f1d65645110cf695ed650b0c9906d2b4cfc3b224a27b606",
+   "saved_sha256": "7ab5e7bb92eba8c9cb0f42c6ef159bd075e4a54124ec6a8a0f8c0a69c21c1dc7"
+  },
+  {
+   "order": 13,
+   "symbol": "GBZS",
+   "name": "GrokBotZeropointShield ($GBZS)",
+   "source_type": "token metadata URI (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image)",
+   "mint": "C5cGHzFBVpVtdER8ap5hbQUtsURBC5MEzVqvzAEZn3T2",
+   "onchain_name": "GrokBotZeropointShield",
+   "onchain_symbol": "GBZS",
+   "metadata_uri": "https://gateway.irys.xyz/3GaSs41DQHhHgutFQMA7YKj5DcQZQrkDMUxt7jKXWwSU",
+   "source_url": "https://gateway.irys.xyz/AN2a3yMci5vmbpySWoZGn9g3kyrUnB3tZdbxZZHrH4cj",
+   "status": "official",
+   "file": "/static/logos/GBZS.png",
+   "downloaded_from": "https://gateway.irys.xyz/AN2a3yMci5vmbpySWoZGn9g3kyrUnB3tZdbxZZHrH4cj",
+   "original_format": "PNG",
+   "original_bytes": 861796,
+   "original_sha256": "e55e448a7222ca3d7d2da9c631be6795eb4ac40463f39f83b989c8b8ac82bbbb",
+   "saved_sha256": "971c3f2b144ac0dcc649625d08417306ab19d8f9ef13f8a903baab6adbf91f05"
+  },
+  {
+   "order": 14,
+   "symbol": "GUAPI",
+   "name": "$GUAPI (mint unverified)",
+   "status": "fallback",
+   "reason": "mint 2P7zv6dN... not found on Solana mainnet (getAccountInfo returned null): no token metadata for this exact mint, so no logo"
+  },
+  {
+   "order": 15,
+   "symbol": "USDC",
+   "name": "USD Coin",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "usd-coin",
+   "coingecko_name": "USDC",
+   "coingecko_symbol": "usdc",
+   "source_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+   "listing_url": "https://www.coingecko.com/en/coins/usd-coin",
+   "status": "official",
+   "file": "/static/logos/USDC.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+   "original_format": "PNG",
+   "original_bytes": 26045,
+   "original_sha256": "816df62109661d5ab41cd89093223a1cabb88a5e20bf2a382a80f7873be90266",
+   "saved_sha256": "07cc068a778fa4ee162e5b8748c102b7fff6f3d3cce787d3e89888e399517d8c"
+  },
+  {
+   "order": 16,
+   "symbol": "USDT",
+   "name": "Tether USD",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "tether",
+   "coingecko_name": "Tether",
+   "coingecko_symbol": "usdt",
+   "source_url": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
+   "listing_url": "https://www.coingecko.com/en/coins/tether",
+   "status": "official",
+   "file": "/static/logos/USDT.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
+   "original_format": "PNG",
+   "original_bytes": 11843,
+   "original_sha256": "fe92c0abef2d3d775e50e42fc693394737571b498e7ed71ae07b82cf4d537d36",
+   "saved_sha256": "a30d9fa5a762aab229122492929dd1171394621619beabe76f4f5f471cd51820"
+  },
+  {
+   "order": 17,
+   "symbol": "byWHO",
+   "name": "$byWHO (mint unverified)",
+   "status": "fallback",
+   "reason": "mint CPVtH4Ph... not found on Solana mainnet (getAccountInfo returned null): no token metadata for this exact mint, so no logo"
+  },
+  {
+   "order": 18,
+   "symbol": "CRO",
+   "name": "Cronos",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "crypto-com-chain",
+   "coingecko_name": "Cronos",
+   "coingecko_symbol": "cro",
+   "source_url": "https://coin-images.coingecko.com/coins/images/7310/large/CRO.png?1794186148",
+   "listing_url": "https://www.coingecko.com/en/coins/crypto-com-chain",
+   "status": "official",
+   "file": "/static/logos/CRO.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/7310/large/CRO.png?1794186148",
+   "original_format": "PNG",
+   "original_bytes": 16059,
+   "original_sha256": "30550c6af76bec114267ad18defb5f498f5b876ef878f562a3644b6207bf3dcf",
+   "saved_sha256": "dcc2fe659ed26ec8b9ca211b9e8883a0356655b4b77dbb91f4526624749272b1"
+  },
+  {
+   "order": 19,
+   "symbol": "PI",
+   "name": "Pi Network",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "pi-network",
+   "coingecko_name": "Pi Network",
+   "coingecko_symbol": "pi",
+   "source_url": "https://coin-images.coingecko.com/coins/images/54342/large/pi_network.jpg?1739347576",
+   "listing_url": "https://www.coingecko.com/en/coins/pi-network",
+   "status": "official",
+   "file": "/static/logos/PI.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/54342/large/pi_network.jpg?1739347576",
+   "original_format": "JPEG",
+   "original_bytes": 8743,
+   "original_sha256": "e8f5d3b2458db22231cd770961c4b60c2b6f3bdc1991ed82a020dbdeeff18d6e",
+   "saved_sha256": "bc61dc5a6d7faeaf31c8483e042a5683591e348d1f9bd89a2b491db495fa608c"
+  },
+  {
+   "order": 20,
+   "symbol": "ONDO",
+   "name": "Ondo",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "ondo-finance",
+   "coingecko_name": "Ondo",
+   "coingecko_symbol": "ondo",
+   "source_url": "https://coin-images.coingecko.com/coins/images/26580/large/ONDO.png?1696525656",
+   "listing_url": "https://www.coingecko.com/en/coins/ondo-finance",
+   "status": "official",
+   "file": "/static/logos/ONDO.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/26580/large/ONDO.png?1696525656",
+   "original_format": "PNG",
+   "original_bytes": 23103,
+   "original_sha256": "a3720ec69081c0e17fcc097b74f8ae641bb083e4a5ece9d626d94922bdeaea30",
+   "saved_sha256": "5e1c4dede41a8a2771026f9cc2a91ebefa4566fb950c41e7ee11b7371251050c"
+  },
+  {
+   "order": 21,
+   "symbol": "TOKENIZED-STOCKS",
+   "name": "Tokenized Stocks",
+   "status": "fallback",
+   "reason": "category, not one token: no single official category mark"
+  },
+  {
+   "order": 22,
+   "symbol": "JUP",
+   "name": "Jupiter",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "jupiter-exchange-solana",
+   "coingecko_name": "Jupiter",
+   "coingecko_symbol": "jup",
+   "source_url": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+   "listing_url": "https://www.coingecko.com/en/coins/jupiter-exchange-solana",
+   "status": "official",
+   "file": "/static/logos/JUP.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+   "original_format": "PNG",
+   "original_bytes": 43440,
+   "original_sha256": "e220edacf548d1dac6a10bafcecdb0e5c55991138605b530af1c02c2d73baa9b",
+   "saved_sha256": "50a6c5ed427578c5a191a5bac626c1b2fff702f2304fa4b1faead6b324446837"
+  },
+  {
+   "order": 23,
+   "symbol": "UNI",
+   "name": "Uniswap",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "uniswap",
+   "coingecko_name": "Uniswap",
+   "coingecko_symbol": "uni",
+   "source_url": "https://coin-images.coingecko.com/coins/images/12504/large/uniswap-logo.png?1720676669",
+   "listing_url": "https://www.coingecko.com/en/coins/uniswap",
+   "status": "official",
+   "file": "/static/logos/UNI.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/12504/large/uniswap-logo.png?1720676669",
+   "original_format": "PNG",
+   "original_bytes": 19066,
+   "original_sha256": "6d4549504ac05756a4dd78fdfb9fc22dafe1b16e24f4813791c29feca4a8b41d",
+   "saved_sha256": "41e995c25520d713abb76623d5b08a5f402db46f76b0250049274943b4ea0e60"
+  },
+  {
+   "order": 24,
+   "symbol": "GRAM",
+   "name": "Gram (prev. Toncoin)",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "the-open-network",
+   "coingecko_name": "Gram (prev. Toncoin)",
+   "coingecko_symbol": "gram",
+   "source_url": "https://coin-images.coingecko.com/coins/images/17980/large/Gram_Circular_Badge.png?1781524778",
+   "listing_url": "https://www.coingecko.com/en/coins/the-open-network",
+   "status": "official",
+   "file": "/static/logos/GRAM.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/17980/large/Gram_Circular_Badge.png?1781524778",
+   "original_format": "PNG",
+   "original_bytes": 14594,
+   "original_sha256": "374f256cd2031b4b2526b4950533b2bf3788fa9b3f4c78118af079157061e764",
+   "saved_sha256": "e1477874bece83083cc090e939021950e571ab7cd68a81e2f91ea6a0469b6e9c"
+  },
+  {
+   "order": 25,
+   "symbol": "PEPE",
+   "name": "Pepe",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "pepe",
+   "coingecko_name": "Pepe",
+   "coingecko_symbol": "pepe",
+   "source_url": "https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg?1696528776",
+   "listing_url": "https://www.coingecko.com/en/coins/pepe",
+   "status": "official",
+   "file": "/static/logos/PEPE.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/29850/large/pepe-token.jpeg?1696528776",
+   "original_format": "JPEG",
+   "original_bytes": 9753,
+   "original_sha256": "f7ada49ac8d38875c30aac25c1cc312b0e86165dc22dd400d28e04820afc6f86",
+   "saved_sha256": "2f566dd772846a6a06212bb9ca9fa3ee4a5799d3410e1075bcc4e56b07922f89"
+  },
+  {
+   "order": 26,
+   "symbol": "AAVE",
+   "name": "Aave",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "aave",
+   "coingecko_name": "Aave",
+   "coingecko_symbol": "aave",
+   "source_url": "https://coin-images.coingecko.com/coins/images/12645/large/aave-token-round.png?1720472354",
+   "listing_url": "https://www.coingecko.com/en/coins/aave",
+   "status": "official",
+   "file": "/static/logos/AAVE.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/12645/large/aave-token-round.png?1720472354",
+   "original_format": "PNG",
+   "original_bytes": 14708,
+   "original_sha256": "7ad5bcef2935069bff0dc7329dd8d4300a7893483a647accb75d6a55c9f30feb",
+   "saved_sha256": "42178257a5c5841124a94f7dc84b6dd01c1cc16cde1242858c9972bc61c38670"
+  },
+  {
+   "order": 27,
+   "symbol": "CAKE",
+   "name": "PancakeSwap",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "pancakeswap-token",
+   "coingecko_name": "PancakeSwap",
+   "coingecko_symbol": "cake",
+   "source_url": "https://coin-images.coingecko.com/coins/images/12632/large/pancakeswap-cake-logo_%281%29.png?1696512440",
+   "listing_url": "https://www.coingecko.com/en/coins/pancakeswap-token",
+   "status": "official",
+   "file": "/static/logos/CAKE.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/12632/large/pancakeswap-cake-logo_%281%29.png?1696512440",
+   "original_format": "PNG",
+   "original_bytes": 17863,
+   "original_sha256": "777b3d184b11d75e0e5be7391d24e838248e79acb5384e3b29ee4810a292b67f",
+   "saved_sha256": "918c39b2c8caa6093dfa64665827e4fa4bf6637b057fc5b9d22d974579ffa767"
+  },
+  {
+   "order": 28,
+   "symbol": "ASTER",
+   "name": "Aster",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "aster-2",
+   "coingecko_name": "Aster",
+   "coingecko_symbol": "aster",
+   "source_url": "https://coin-images.coingecko.com/coins/images/69040/large/_ASTER.png?1757326782",
+   "listing_url": "https://www.coingecko.com/en/coins/aster-2",
+   "status": "official",
+   "file": "/static/logos/ASTER.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/69040/large/_ASTER.png?1757326782",
+   "original_format": "PNG",
+   "original_bytes": 25386,
+   "original_sha256": "a70b6144324d3580d45e5d871ee9a26a4b257169c2b9c6df79683827ee251ade",
+   "saved_sha256": "31124dfe3010efc65fdb60e48544f2a9a1bc26651396b4ace8e722d5724ef1dc"
+  },
+  {
+   "order": 29,
+   "symbol": "ARB",
+   "name": "Arbitrum",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "arbitrum",
+   "coingecko_name": "Arbitrum",
+   "coingecko_symbol": "arb",
+   "source_url": "https://coin-images.coingecko.com/coins/images/16547/large/arb.jpg?1721358242",
+   "listing_url": "https://www.coingecko.com/en/coins/arbitrum",
+   "status": "official",
+   "file": "/static/logos/ARB.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/16547/large/arb.jpg?1721358242",
+   "original_format": "JPEG",
+   "original_bytes": 9692,
+   "original_sha256": "af3101b00a90c0c3d892e2202d38794ec2172d07580b0be2123fd340c0ee8141",
+   "saved_sha256": "c57bc48674f3f38f304f246f9b2e9d4697fdec60e8acafc4360474df46d68fa2"
+  },
+  {
+   "order": 30,
+   "symbol": "EURC",
+   "name": "EURC (Circle euro)",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "euro-coin",
+   "coingecko_name": "EURC",
+   "coingecko_symbol": "eurc",
+   "source_url": "https://coin-images.coingecko.com/coins/images/26045/large/EURC.png?1769615705",
+   "listing_url": "https://www.coingecko.com/en/coins/euro-coin",
+   "status": "official",
+   "file": "/static/logos/EURC.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/26045/large/EURC.png?1769615705",
+   "original_format": "PNG",
+   "original_bytes": 25264,
+   "original_sha256": "29e32eb50953f258a193dd00a9ba6fbb5a27edf1b0f4469039924d8a9fb7b647",
+   "saved_sha256": "b15c9e46fa7a2287bb127743dbdf5ac16b67d7a2829d0b5dda0bd49c5761ef80"
+  },
+  {
+   "order": 31,
+   "symbol": "PYUSD",
+   "name": "PayPal USD",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "paypal-usd",
+   "coingecko_name": "PayPal USD",
+   "coingecko_symbol": "pyusd",
+   "source_url": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png?1765987788",
+   "listing_url": "https://www.coingecko.com/en/coins/paypal-usd",
+   "status": "official",
+   "file": "/static/logos/PYUSD.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png?1765987788",
+   "original_format": "PNG",
+   "original_bytes": 9205,
+   "original_sha256": "fffc4f413fcf4d225a3685540e2b4037760b13eef9b2daf60718ee2cd3d0a00d",
+   "saved_sha256": "7f8bec13151be930be47052341611ce558decadbb4b5cdf55a38381a2b75adbc"
+  },
+  {
+   "order": 32,
+   "symbol": "DAI",
+   "name": "Dai",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "dai",
+   "coingecko_name": "Dai",
+   "coingecko_symbol": "dai",
+   "source_url": "https://coin-images.coingecko.com/coins/images/9956/large/Badge_Dai.png?1696509996",
+   "listing_url": "https://www.coingecko.com/en/coins/dai",
+   "status": "official",
+   "file": "/static/logos/DAI.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/9956/large/Badge_Dai.png?1696509996",
+   "original_format": "PNG",
+   "original_bytes": 9784,
+   "original_sha256": "81567b24f87c8eb080ceb774429476b78c8b895d17895299c23afc6c3b6453c1",
+   "saved_sha256": "21d0806f96a88640e28c2580dff71a7a809fb4815445d0445001fadeca0d6b0d"
+  },
+  {
+   "order": 33,
+   "symbol": "XAUt",
+   "name": "Tether Gold",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "tether-gold",
+   "coingecko_name": "Tether Gold",
+   "coingecko_symbol": "xaut",
+   "source_url": "https://coin-images.coingecko.com/coins/images/10481/large/logo.png?1774627372",
+   "listing_url": "https://www.coingecko.com/en/coins/tether-gold",
+   "status": "official",
+   "file": "/static/logos/XAUT.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/10481/large/logo.png?1774627372",
+   "original_format": "PNG",
+   "original_bytes": 17698,
+   "original_sha256": "97589822037ef0687f42cf967da99ceecc2c53e0b67422c8927bbf00c1a0e932",
+   "saved_sha256": "bbb154d7c5004db81e74b1db61f5a923fcb5f2cee7be7c093849d5d54e8908aa"
+  },
+  {
+   "order": 34,
+   "symbol": "PAXG",
+   "name": "PAX Gold",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "pax-gold",
+   "coingecko_name": "PAX Gold",
+   "coingecko_symbol": "paxg",
+   "source_url": "https://coin-images.coingecko.com/coins/images/9519/large/asset-paxg.png?1785284785",
+   "listing_url": "https://www.coingecko.com/en/coins/pax-gold",
+   "status": "official",
+   "file": "/static/logos/PAXG.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/9519/large/asset-paxg.png?1785284785",
+   "original_format": "PNG",
+   "original_bytes": 23749,
+   "original_sha256": "9670f46f2983cfcb60d784837a9043b1f51551fa3f5522d2b808e897fd23cfaa",
+   "saved_sha256": "a0eaae0e984d3d8ff2f5f3230096d1f429c832410612f0ce4811421873546ea6"
+  },
+  {
+   "order": 35,
+   "symbol": "XMR",
+   "name": "Monero",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "monero",
+   "coingecko_name": "Monero",
+   "coingecko_symbol": "xmr",
+   "source_url": "https://coin-images.coingecko.com/coins/images/69/large/monero_logo.png?1696501460",
+   "listing_url": "https://www.coingecko.com/en/coins/monero",
+   "status": "official",
+   "file": "/static/logos/XMR.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/69/large/monero_logo.png?1696501460",
+   "original_format": "PNG",
+   "original_bytes": 7404,
+   "original_sha256": "bc24821e2cb359f3f92dba07eb71f742fe3f6322ba15f29287da1f1a39f513fb",
+   "saved_sha256": "090eacb69f8430b07c079fe64024b4d11f3b36841bc0d581e022fa7488981879"
+  },
+  {
+   "order": 36,
+   "symbol": "USDD",
+   "name": "USDD",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "usdd",
+   "coingecko_name": "USDD",
+   "coingecko_symbol": "usdd",
+   "source_url": "https://coin-images.coingecko.com/coins/images/25380/large/UUSD.jpg?1696524513",
+   "listing_url": "https://www.coingecko.com/en/coins/usdd",
+   "status": "official",
+   "file": "/static/logos/USDD.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/25380/large/UUSD.jpg?1696524513",
+   "original_format": "JPEG",
+   "original_bytes": 9744,
+   "original_sha256": "b9d85ce5917174af4bf1d3da7846275591060ccd058891b4803534a1884631d0",
+   "saved_sha256": "aff4120b0a25dfaf55653bfc25cb806e38d63478de380200e5c00aa991b97d3c"
+  },
+  {
+   "order": 37,
+   "symbol": "TUSD",
+   "name": "TrueUSD",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "true-usd",
+   "coingecko_name": "TrueUSD",
+   "coingecko_symbol": "tusd",
+   "source_url": "https://coin-images.coingecko.com/coins/images/3449/large/tusd.png?1696504140",
+   "listing_url": "https://www.coingecko.com/en/coins/true-usd",
+   "status": "official",
+   "file": "/static/logos/TUSD.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/3449/large/tusd.png?1696504140",
+   "original_format": "PNG",
+   "original_bytes": 25238,
+   "original_sha256": "f8c73211e4358e0b6e98b469b5d293ba95fa60d53176d3fb6ee6ef5db47683aa",
+   "saved_sha256": "c0cb65f7ecab1f2a3ac00b959cbd63c448cbdbb1f0ea3e8fe9a8ea459a42684e"
+  },
+  {
+   "order": 38,
+   "symbol": "HYPE",
+   "name": "Hyperliquid",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "hyperliquid",
+   "coingecko_name": "Hyperliquid",
+   "coingecko_symbol": "hype",
+   "source_url": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
+   "listing_url": "https://www.coingecko.com/en/coins/hyperliquid",
+   "status": "official",
+   "file": "/static/logos/HYPE.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/50882/large/hyperliquid.jpg?1729431300",
+   "original_format": "JPEG",
+   "original_bytes": 8255,
+   "original_sha256": "83dc5d30805ef25dab066f2ee2f37b98e8d965a98ed6801aae67e344961f4387",
+   "saved_sha256": "2970f5c66344f9fbc21cf34608b539b069404067395d51e11439d65883d357bc"
+  },
+  {
+   "order": 39,
+   "symbol": "BCH",
+   "name": "Bitcoin Cash",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "bitcoin-cash",
+   "coingecko_name": "Bitcoin Cash",
+   "coingecko_symbol": "bch",
+   "source_url": "https://coin-images.coingecko.com/coins/images/780/large/bitcoin-cash-circle.png?1696501932",
+   "listing_url": "https://www.coingecko.com/en/coins/bitcoin-cash",
+   "status": "official",
+   "file": "/static/logos/BCH.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/780/large/bitcoin-cash-circle.png?1696501932",
+   "original_format": "PNG",
+   "original_bytes": 13596,
+   "original_sha256": "e995b5711e4371d683b41a50409997881964d6e5e0fe23b3171fcef34c37048f",
+   "saved_sha256": "6e30efcb06ee70b51ca57895416bc583e3309e14d977cb286731e1321b387b26"
+  },
+  {
+   "order": 40,
+   "symbol": "ETC",
+   "name": "Ethereum Classic",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "ethereum-classic",
+   "coingecko_name": "Ethereum Classic",
+   "coingecko_symbol": "etc",
+   "source_url": "https://coin-images.coingecko.com/coins/images/453/large/ethereum-classic-logo.png?1696501717",
+   "listing_url": "https://www.coingecko.com/en/coins/ethereum-classic",
+   "status": "official",
+   "file": "/static/logos/ETC.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/453/large/ethereum-classic-logo.png?1696501717",
+   "original_format": "PNG",
+   "original_bytes": 21616,
+   "original_sha256": "769e22256768d688270424ed1f980a3f6aacd299c4c4ca20d2415ef6dcaffc01",
+   "saved_sha256": "26513c9500884e022378ca1cfaa4394b1ea96103b5007b98451166a2d0841c2d"
+  },
+  {
+   "order": 41,
+   "symbol": "SHIB",
+   "name": "Shiba Inu",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "shiba-inu",
+   "coingecko_name": "Shiba Inu",
+   "coingecko_symbol": "shib",
+   "source_url": "https://coin-images.coingecko.com/coins/images/11939/large/shiba.png?1696511800",
+   "listing_url": "https://www.coingecko.com/en/coins/shiba-inu",
+   "status": "official",
+   "file": "/static/logos/SHIB.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/11939/large/shiba.png?1696511800",
+   "original_format": "PNG",
+   "original_bytes": 23417,
+   "original_sha256": "4cfd9e2396a4fa9f58841261a5a2f74809e2f02cd515a686b707fcdd95a94a80",
+   "saved_sha256": "7d9d04ef098ce217543b4847ff4389a85f0d82aead98d8ddad6b670f4eeab956"
+  },
+  {
+   "order": 42,
+   "symbol": "ZEC",
+   "name": "Zcash",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "zcash",
+   "coingecko_name": "Zcash",
+   "coingecko_symbol": "zec",
+   "source_url": "https://coin-images.coingecko.com/coins/images/486/large/Brandmark-Yellow_%281%29.png?1785810558",
+   "listing_url": "https://www.coingecko.com/en/coins/zcash",
+   "status": "official",
+   "file": "/static/logos/ZEC.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/486/large/Brandmark-Yellow_%281%29.png?1785810558",
+   "original_format": "PNG",
+   "original_bytes": 14023,
+   "original_sha256": "986527ef2114e02c1018ecf772beee5c7e46eee4d6ffa35eb72dada86ea73902",
+   "saved_sha256": "a67de7f4412ce0c707acdca3755ea2745759ef28e1f4f9e3bb6e4490227775ae"
+  },
+  {
+   "order": 43,
+   "symbol": "USDY",
+   "name": "Ondo US Dollar Yield",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "ondo-us-dollar-yield",
+   "coingecko_name": "Ondo US Dollar Yield",
+   "coingecko_symbol": "usdy",
+   "source_url": "https://coin-images.coingecko.com/coins/images/31700/large/usdy_%281%29.png?1696530524",
+   "listing_url": "https://www.coingecko.com/en/coins/ondo-us-dollar-yield",
+   "mint": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6",
+   "onchain_cross_check": "Jupiter lists this mint as USDY (verified)",
+   "status": "official",
+   "file": "/static/logos/USDY.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/31700/large/usdy_%281%29.png?1696530524",
+   "original_format": "PNG",
+   "original_bytes": 14230,
+   "original_sha256": "27816df22253a33b0d393a92c8fb117652b9d2cf62a0350b33def44b4ab1de50",
+   "saved_sha256": "87ce1cd6b50a50bd6665dce9522d2bfbdce7390f9a6eecedd61e3c27436f704c"
+  },
+  {
+   "order": 44,
+   "symbol": "USYC",
+   "name": "Hashnote / Circle USYC",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "hashnote-usyc",
+   "coingecko_name": "Circle USYC",
+   "coingecko_symbol": "usyc",
+   "source_url": "https://coin-images.coingecko.com/coins/images/51054/large/Hashnote_SDYC_200x200.png?1730370965",
+   "listing_url": "https://www.coingecko.com/en/coins/hashnote-usyc",
+   "mint": "7LWanZteUKtvFjv4MHYgKXXdAuCQYFPJysL9pxxdRQGn",
+   "onchain_cross_check": "on-chain metadata of mint 7LWanZteUKtvFjv4MHYgKXXdAuCQYFPJysL9pxxdRQGn: name 'US Yield Coin', symbol 'USYC'",
+   "status": "official",
+   "file": "/static/logos/USYC.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/51054/large/Hashnote_SDYC_200x200.png?1730370965",
+   "original_format": "PNG",
+   "original_bytes": 16490,
+   "original_sha256": "690b5e8f2c47bbe8b0d95a871e28813f13bd411a04ac892ed8ea0f7e0ff1485b",
+   "saved_sha256": "c5327d273645597b04e09fd275c1d95679745d1f234c5ae5da5b97348eb6ff39"
+  },
+  {
+   "order": 45,
+   "symbol": "OUSG",
+   "name": "Ondo Short-Term US Government Treasuries",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "ousg",
+   "coingecko_name": "Ondo Short-Term U.S. Government Bond Fund",
+   "coingecko_symbol": "ousg",
+   "source_url": "https://coin-images.coingecko.com/coins/images/29023/large/OUSG.png?1696527993",
+   "listing_url": "https://www.coingecko.com/en/coins/ousg",
+   "mint": "i7u4r16TcsJTgq1kAG8opmVZyVnAKBwLKu6ZPMwzxNc",
+   "onchain_cross_check": "on-chain metadata of mint i7u4r16TcsJTgq1kAG8opmVZyVnAKBwLKu6ZPMwzxNc: name 'Ondo Short-Term US Gov Bond Fund', symbol 'OUSG'",
+   "status": "official",
+   "file": "/static/logos/OUSG.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/29023/large/OUSG.png?1696527993",
+   "original_format": "PNG",
+   "original_bytes": 12690,
+   "original_sha256": "a4d7398a227fcbaafa9c8ed4a5069f598365e0b14e9d917751df18fda6e32c21",
+   "saved_sha256": "d36feb1b684966d134ae6886be38ddeb482f3e2186d9e9796deb0731c1d137a5"
+  },
+  {
+   "order": 46,
+   "symbol": "MSOL",
+   "name": "Marinade staked SOL",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "msol",
+   "coingecko_name": "Marinade Staked SOL",
+   "coingecko_symbol": "msol",
+   "source_url": "https://coin-images.coingecko.com/coins/images/17752/large/mSOL.png?1696517278",
+   "listing_url": "https://www.coingecko.com/en/coins/msol",
+   "status": "official",
+   "file": "/static/logos/MSOL.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/17752/large/mSOL.png?1696517278",
+   "original_format": "PNG",
+   "original_bytes": 13179,
+   "original_sha256": "6376bd039730f8a4cf7ff3bbaf501e02e1b76361ba4007f3d47e1a500d4c63b0",
+   "saved_sha256": "7759dc1dfd15d983f8e805d4bb6066c6dac2dd39e4f903fbd98f7d1c72e52fe2"
+  },
+  {
+   "order": 47,
+   "symbol": "JITOSOL",
+   "name": "Jito staked SOL",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "jito-staked-sol",
+   "coingecko_name": "Jito Staked SOL",
+   "coingecko_symbol": "jitosol",
+   "source_url": "https://coin-images.coingecko.com/coins/images/28046/large/JitoSOL_Token_Logo_Green.png?1779807693",
+   "listing_url": "https://www.coingecko.com/en/coins/jito-staked-sol",
+   "status": "official",
+   "file": "/static/logos/JITOSOL.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/28046/large/JitoSOL_Token_Logo_Green.png?1779807693",
+   "original_format": "PNG",
+   "original_bytes": 42548,
+   "original_sha256": "f04798ecf2a1d4676b7fe1ab64da2a09553854cd66c2578fdc03b52c7404e5fd",
+   "saved_sha256": "20767cc3c91d16b67b29bdbd176deb74caf32e2dd956607192f14e1dd582a9ea"
+  },
+  {
+   "order": 48,
+   "symbol": "BONK",
+   "name": "Bonk",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "bonk",
+   "coingecko_name": "Bonk",
+   "coingecko_symbol": "bonk",
+   "source_url": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+   "listing_url": "https://www.coingecko.com/en/coins/bonk",
+   "status": "official",
+   "file": "/static/logos/BONK.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+   "original_format": "JPEG",
+   "original_bytes": 9663,
+   "original_sha256": "b3a771437f5fcfd2f869b9f4cac9913943d4f9bcc065ce1b676997d8643f09c7",
+   "saved_sha256": "234a3013988b07873a086969d5f809e44fc9d244b6166ad50d79f4fd52e3731f"
+  },
+  {
+   "order": 49,
+   "symbol": "WIF",
+   "name": "dogwifhat",
+   "source_type": "CoinGecko coin listing (exact CoinGecko id, the same id used for this asset's price)",
+   "coingecko_id": "dogwifcoin",
+   "coingecko_name": "dogwifhat",
+   "coingecko_symbol": "wif",
+   "source_url": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428",
+   "listing_url": "https://www.coingecko.com/en/coins/dogwifcoin",
+   "status": "official",
+   "file": "/static/logos/WIF.png",
+   "downloaded_from": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428",
+   "original_format": "JPEG",
+   "original_bytes": 7589,
+   "original_sha256": "39296d07e087662737c7d94639b13aeadf9a01f0932ee2991c762ad9ccbeb9f0",
+   "saved_sha256": "3f8347d55b9583a6f26cbcbc588a18580e3cc0f30897f40f596bc8e4eae61aa1"
+  },
+  {
+   "symbol": "SPCXx",
+   "name": "SpaceX xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+   "onchain_name": "SpaceX xStock",
+   "onchain_symbol": "SPCXx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/SPCXx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/SPCXx.png",
+   "status": "official",
+   "file": "/static/logos/SPCXx.png",
+   "original_format": "PNG",
+   "original_bytes": 17947,
+   "original_sha256": "cf54500376d08d55e7b8a8508ea6b02a18d3f665ed0fb7f3fcd6fe8697a0029d",
+   "added": "t205u"
+  },
+  {
+   "symbol": "SPYx",
+   "name": "SP500 xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+   "onchain_name": "SP500 xStock",
+   "onchain_symbol": "SPYx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/SPYx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/SPYx.png",
+   "status": "official",
+   "file": "/static/logos/SPYx.png",
+   "original_format": "PNG",
+   "original_bytes": 13515,
+   "original_sha256": "83c5db1a3c9d82482b9422bf1f850f1efe8af0ca9ed9455cb71f7830ad16b5c4",
+   "added": "t205u"
+  },
+  {
+   "symbol": "NVDAx",
+   "name": "NVIDIA xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "onchain_name": "NVIDIA xStock",
+   "onchain_symbol": "NVDAx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/NVDAx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/NVDAx.png",
+   "status": "official",
+   "file": "/static/logos/NVDAx.png",
+   "original_format": "PNG",
+   "original_bytes": 23218,
+   "original_sha256": "6b639eff0158850c474d378ed8580375c396dda494cfff9040e6b1735b8ef623",
+   "added": "t205u"
+  },
+  {
+   "symbol": "TSLAx",
+   "name": "Tesla xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "onchain_name": "Tesla xStock",
+   "onchain_symbol": "TSLAx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/TSLAx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/TSLAx.png",
+   "status": "official",
+   "file": "/static/logos/TSLAx.png",
+   "original_format": "PNG",
+   "original_bytes": 16972,
+   "original_sha256": "42cb949ac9a7e6385df10a59bcd47576260c6a78bf54df0eea962343644d7fd8",
+   "added": "t205u"
+  },
+  {
+   "symbol": "CRCLx",
+   "name": "Circle xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "onchain_name": "Circle xStock",
+   "onchain_symbol": "CRCLx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/CRCLx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/CRCLx.png",
+   "status": "official",
+   "file": "/static/logos/CRCLx.png",
+   "original_format": "PNG",
+   "original_bytes": 34551,
+   "original_sha256": "fbd0e30678880d808e69193523f84de0e02b1d1ba487447d5777a698aa4cec8c",
+   "added": "t205u"
+  },
+  {
+   "symbol": "QQQx",
+   "name": "Nasdaq xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+   "onchain_name": "Nasdaq xStock",
+   "onchain_symbol": "QQQx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/QQQx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/QQQx.png",
+   "status": "official",
+   "file": "/static/logos/QQQx.png",
+   "original_format": "PNG",
+   "original_bytes": 18619,
+   "original_sha256": "ef8778ce76e2300a44cc6bd6a263336d9dac6acbfff4f09da1e8a419e7c87ee6",
+   "added": "t205u"
+  },
+  {
+   "symbol": "METAx",
+   "name": "Meta xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+   "onchain_name": "Meta xStock",
+   "onchain_symbol": "METAx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/METAx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/METAx.png",
+   "status": "official",
+   "file": "/static/logos/METAx.png",
+   "original_format": "PNG",
+   "original_bytes": 27546,
+   "original_sha256": "52cb2a0719cdc068ccccc28ba2f6451d4db43e48734a2e7832da7e66b0d7e806",
+   "added": "t205u"
+  },
+  {
+   "symbol": "MCDx",
+   "name": "McDonald's xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
+   "onchain_name": "McDonald's xStock",
+   "onchain_symbol": "MCDx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/MCDx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/MCDx.png",
+   "status": "official",
+   "file": "/static/logos/MCDx.png",
+   "original_format": "PNG",
+   "original_bytes": 16966,
+   "original_sha256": "fd9f9b59bf59e57ef526d30e1dc46e10aa7451067849bc37fa5d96ce90570762",
+   "added": "t205u"
+  },
+  {
+   "symbol": "MSTRx",
+   "name": "MicroStrategy xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+   "onchain_name": "MicroStrategy xStock",
+   "onchain_symbol": "MSTRx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/MSTRx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/MSTRx.png",
+   "status": "official",
+   "file": "/static/logos/MSTRx.png",
+   "original_format": "PNG",
+   "original_bytes": 17461,
+   "original_sha256": "1456e378930a91691694252aef4c77d0b56eb296802a9b1396a4a92629a449a8",
+   "added": "t205u"
+  },
+  {
+   "symbol": "GLDx",
+   "name": "Gold xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "onchain_name": "Gold xStock",
+   "onchain_symbol": "GLDx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/GLDx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/GLDx.png",
+   "status": "official",
+   "file": "/static/logos/GLDx.png",
+   "original_format": "PNG",
+   "original_bytes": 27818,
+   "original_sha256": "76ee29e811b22b2a2f8082d780c8c93442219a6a95d4db189bcf06343cbde448",
+   "added": "t205u"
+  },
+  {
+   "symbol": "AAPLx",
+   "name": "Apple xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+   "onchain_name": "Apple xStock",
+   "onchain_symbol": "AAPLx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/AAPLx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/AAPLx.png",
+   "status": "official",
+   "file": "/static/logos/AAPLx.png",
+   "original_format": "PNG",
+   "original_bytes": 14540,
+   "original_sha256": "930db19951493787ee286650222311b5158317bdb811205b450cfb412ab89295",
+   "added": "t205u"
+  },
+  {
+   "symbol": "MSFTx",
+   "name": "Microsoft xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+   "onchain_name": "Microsoft xStock",
+   "onchain_symbol": "MSFTx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/MSFTx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/MSFTx.png",
+   "status": "official",
+   "file": "/static/logos/MSFTx.png",
+   "original_format": "PNG",
+   "original_bytes": 5646,
+   "original_sha256": "254e57a4c746213c9773c00933ab360ff81ba023c3cc7ed9f2a3fd5224e4e3c2",
+   "added": "t205u"
+  },
+  {
+   "symbol": "GOOGLx",
+   "name": "Alphabet xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+   "onchain_name": "Alphabet xStock",
+   "onchain_symbol": "GOOGLx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/GOOGLx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/GOOGLx.png",
+   "status": "official",
+   "file": "/static/logos/GOOGLx.png",
+   "original_format": "PNG",
+   "original_bytes": 26598,
+   "original_sha256": "b9240e1eb8a5174f437d82eb7852e54f318ae05f55409be38df3b851f9a8e876",
+   "added": "t205u"
+  },
+  {
+   "symbol": "AMZNx",
+   "name": "Amazon xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg",
+   "onchain_name": "Amazon.com xStock",
+   "onchain_symbol": "AMZNx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/AMZNx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/AMZNx.png",
+   "status": "official",
+   "file": "/static/logos/AMZNx.png",
+   "original_format": "PNG",
+   "original_bytes": 22616,
+   "original_sha256": "dbf6bfee7c8cd38e53a9191a5a3df6bbd69690c84a39330228b8cbe203f0d478",
+   "added": "t205u"
+  },
+  {
+   "symbol": "GMEx",
+   "name": "Gamestop xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+   "onchain_name": "Gamestop xStock",
+   "onchain_symbol": "GMEx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/GMEx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/GMEx.png",
+   "status": "official",
+   "file": "/static/logos/GMEx.png",
+   "original_format": "PNG",
+   "original_bytes": 14493,
+   "original_sha256": "709f953a165589700393b799bc93fe5ff7faae9b2247194a609db8631830ed45",
+   "added": "t205u"
+  },
+  {
+   "symbol": "COINx",
+   "name": "Coinbase xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
+   "onchain_name": "Coinbase xStock",
+   "onchain_symbol": "COINx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/COINx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/COINx.png",
+   "status": "official",
+   "file": "/static/logos/COINx.png",
+   "original_format": "PNG",
+   "original_bytes": 18120,
+   "original_sha256": "7b028dd209022659803a269eb4a35f61995249e9e2c17635ffe2db41eefce6d6",
+   "added": "t205u"
+  },
+  {
+   "symbol": "PLTRx",
+   "name": "Palantir xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
+   "onchain_name": "Palantir xStock",
+   "onchain_symbol": "PLTRx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/PLTRx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/PLTRx.png",
+   "status": "official",
+   "file": "/static/logos/PLTRx.png",
+   "original_format": "PNG",
+   "original_bytes": 20139,
+   "original_sha256": "edada1087693ec0de61c5386c0a166617b8b140658d6532326133a563441fd6e",
+   "added": "t205u"
+  },
+  {
+   "symbol": "AVGOx",
+   "name": "Broadcom xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
+   "onchain_name": "Broadcom xStock",
+   "onchain_symbol": "AVGOx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/AVGOx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/AVGOx.png",
+   "status": "official",
+   "file": "/static/logos/AVGOx.png",
+   "original_format": "PNG",
+   "original_bytes": 15819,
+   "original_sha256": "ce27288249edbe36b246d21b661a583b92da9c10a388f2de43b3e5512c0ca95a",
+   "added": "t205u"
+  },
+  {
+   "symbol": "HOODx",
+   "name": "Robinhood xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+   "onchain_name": "Robinhood xStock",
+   "onchain_symbol": "HOODx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/HOODx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/HOODx.png",
+   "status": "official",
+   "file": "/static/logos/HOODx.png",
+   "original_format": "PNG",
+   "original_bytes": 46049,
+   "original_sha256": "aa5cb6f961da95ca81791268e5c0f7e5e309c8156303920c6c45b74aa1e49d2a",
+   "added": "t205u"
+  },
+  {
+   "symbol": "ANTx",
+   "name": "Anthropic xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL",
+   "onchain_name": "Anthropic xStock",
+   "onchain_symbol": "ANTx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/ANTx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/ANTx.png",
+   "status": "official",
+   "file": "/static/logos/ANTx.png",
+   "original_format": "PNG",
+   "original_bytes": 18267,
+   "original_sha256": "89c36b58bf876c1e6fc8abec04ae6efdc3fc1fb9943036ab6a67d3781c755e14",
+   "added": "t205u"
+  },
+  {
+   "symbol": "KOx",
+   "name": "Coca-Cola xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XsaBXg8dU5cPM6ehmVctMkVqoiRG2ZjMo1cyBJ3AykQ",
+   "onchain_name": "Coca-Cola xStock",
+   "onchain_symbol": "KOx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/KOx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/KOx.png",
+   "status": "official",
+   "file": "/static/logos/KOx.png",
+   "original_format": "PNG",
+   "original_bytes": 38050,
+   "original_sha256": "389e72a18b8e1f84392b517d4b5926685f6eac9e6db7841888246a151887f39a",
+   "added": "t205u"
+  },
+  {
+   "symbol": "STRCx",
+   "name": "Strategy PP Variable xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+   "onchain_name": "Strategy PP Variable xStock",
+   "onchain_symbol": "STRCx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/STRCx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/STRCx.png",
+   "status": "official",
+   "file": "/static/logos/STRCx.png",
+   "original_format": "PNG",
+   "original_bytes": 12068,
+   "original_sha256": "868e6594129c614c7aa45b77b8a47dc90e0e3755a03121e61773d97e9a9026fd",
+   "added": "t205u"
+  },
+  {
+   "symbol": "INTCx",
+   "name": "Intel xStock",
+   "source_type": "issuer token metadata (on-chain Token-2022 tokenMetadata extension of this exact mint -> metadata JSON -> image, xStocks by Backed)",
+   "mint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
+   "onchain_name": "Intel xStock",
+   "onchain_symbol": "INTCx",
+   "metadata_uri": "https://xstocks-metadata.backed.fi/tokens/Solana/INTCx/metadata.json",
+   "source_url": "https://xstocks-metadata.backed.fi/logos/tokens/INTCx.png",
+   "status": "official",
+   "file": "/static/logos/INTCx.png",
+   "original_format": "PNG",
+   "original_bytes": 14292,
+   "original_sha256": "9d2a44123644f9dc5380fa51b2db887fbf9a0e16ec395ae29c088a85f64ee44f",
+   "added": "t205u"
+  },
+  {
+   "order": 73,
+   "symbol": "AED",
+   "name": "United Arab Emirates Dirham",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 74,
+   "symbol": "AFN",
+   "name": "Afghan Afghani",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 75,
+   "symbol": "ALL",
+   "name": "Albanian Lek",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 76,
+   "symbol": "AMD",
+   "name": "Armenian Dram",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 77,
+   "symbol": "ANG",
+   "name": "Netherlands Antillean Guilder",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 78,
+   "symbol": "AOA",
+   "name": "Angolan Kwanza",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 79,
+   "symbol": "ARS",
+   "name": "Argentine Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 80,
+   "symbol": "AUD",
+   "name": "Australian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 81,
+   "symbol": "AWG",
+   "name": "Aruban Florin",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 82,
+   "symbol": "AZN",
+   "name": "Azerbaijani Manat",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 83,
+   "symbol": "BAM",
+   "name": "Bosnia and Herzegovina Convertible Mark",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 84,
+   "symbol": "BBD",
+   "name": "Barbadian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 85,
+   "symbol": "BDT",
+   "name": "Bangladeshi Taka",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 86,
+   "symbol": "BHD",
+   "name": "Bahraini Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 87,
+   "symbol": "BIF",
+   "name": "Burundian Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 88,
+   "symbol": "BMD",
+   "name": "Bermudian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 89,
+   "symbol": "BND",
+   "name": "Brunei Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 90,
+   "symbol": "BOB",
+   "name": "Bolivian Boliviano",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 91,
+   "symbol": "BRL",
+   "name": "Brazilian Real",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 92,
+   "symbol": "BSD",
+   "name": "Bahamian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 93,
+   "symbol": "BTN",
+   "name": "Bhutanese Ngultrum",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 94,
+   "symbol": "BWP",
+   "name": "Botswana Pula",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 95,
+   "symbol": "BYN",
+   "name": "Belarusian Ruble",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 96,
+   "symbol": "BZD",
+   "name": "Belize Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 97,
+   "symbol": "CAD",
+   "name": "Canadian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 98,
+   "symbol": "CDF",
+   "name": "Congolese Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 99,
+   "symbol": "CHF",
+   "name": "Swiss Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 100,
+   "symbol": "CLP",
+   "name": "Chilean Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 101,
+   "symbol": "CMD",
+   "name": "COMESA Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 102,
+   "symbol": "CNH",
+   "name": "Chinese Renminbi Yuan Offshore",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 103,
+   "symbol": "CNY",
+   "name": "Chinese Renminbi Yuan",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 104,
+   "symbol": "COP",
+   "name": "Colombian Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 105,
+   "symbol": "CRC",
+   "name": "Costa Rican Col\u00f3n",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 106,
+   "symbol": "CUP",
+   "name": "Cuban Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 107,
+   "symbol": "CVE",
+   "name": "Cape Verdean Escudo",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 108,
+   "symbol": "CZK",
+   "name": "Czech Koruna",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 109,
+   "symbol": "DJF",
+   "name": "Djiboutian Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 110,
+   "symbol": "DKK",
+   "name": "Danish Krone",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 111,
+   "symbol": "DOP",
+   "name": "Dominican Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 112,
+   "symbol": "DZD",
+   "name": "Algerian Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 113,
+   "symbol": "EGP",
+   "name": "Egyptian Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 114,
+   "symbol": "ERN",
+   "name": "Eritrean Nakfa",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 115,
+   "symbol": "ETB",
+   "name": "Ethiopian Birr",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 116,
+   "symbol": "EUR",
+   "name": "Euro",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 117,
+   "symbol": "FJD",
+   "name": "Fijian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 118,
+   "symbol": "FKP",
+   "name": "Falkland Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 119,
+   "symbol": "GBP",
+   "name": "British Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 120,
+   "symbol": "GEL",
+   "name": "Georgian Lari",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 121,
+   "symbol": "GGP",
+   "name": "Guernsey Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 122,
+   "symbol": "GHS",
+   "name": "Ghanaian Cedi",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 123,
+   "symbol": "GIP",
+   "name": "Gibraltar Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 124,
+   "symbol": "GMD",
+   "name": "Gambian Dalasi",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 125,
+   "symbol": "GNF",
+   "name": "Guinean Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 126,
+   "symbol": "GTQ",
+   "name": "Guatemalan Quetzal",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 127,
+   "symbol": "GYD",
+   "name": "Guyanese Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 128,
+   "symbol": "HKD",
+   "name": "Hong Kong Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 129,
+   "symbol": "HNL",
+   "name": "Honduran Lempira",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 130,
+   "symbol": "HTG",
+   "name": "Haitian Gourde",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 131,
+   "symbol": "HUF",
+   "name": "Hungarian Forint",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 132,
+   "symbol": "IDR",
+   "name": "Indonesian Rupiah",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 133,
+   "symbol": "ILS",
+   "name": "Israeli New Shekel",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 134,
+   "symbol": "IMP",
+   "name": "Isle of Man Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 135,
+   "symbol": "INR",
+   "name": "Indian Rupee",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 136,
+   "symbol": "IQD",
+   "name": "Iraqi Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 137,
+   "symbol": "IRR",
+   "name": "Iranian Rial",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 138,
+   "symbol": "ISK",
+   "name": "Icelandic Kr\u00f3na",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 139,
+   "symbol": "JEP",
+   "name": "Jersey Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 140,
+   "symbol": "JMD",
+   "name": "Jamaican Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 141,
+   "symbol": "JOD",
+   "name": "Jordanian Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 142,
+   "symbol": "JPY",
+   "name": "Japanese Yen",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 143,
+   "symbol": "KES",
+   "name": "Kenyan Shilling",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 144,
+   "symbol": "KGS",
+   "name": "Kyrgyzstani Som",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 145,
+   "symbol": "KHR",
+   "name": "Cambodian Riel",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 146,
+   "symbol": "KMF",
+   "name": "Comorian Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 147,
+   "symbol": "KPW",
+   "name": "North Korean Won",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 148,
+   "symbol": "KRW",
+   "name": "South Korean Won",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 149,
+   "symbol": "KWD",
+   "name": "Kuwaiti Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 150,
+   "symbol": "KYD",
+   "name": "Cayman Islands Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 151,
+   "symbol": "KZT",
+   "name": "Kazakhstani Tenge",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 152,
+   "symbol": "LAK",
+   "name": "Lao Kip",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 153,
+   "symbol": "LBP",
+   "name": "Lebanese Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 154,
+   "symbol": "LKR",
+   "name": "Sri Lankan Rupee",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 155,
+   "symbol": "LRD",
+   "name": "Liberian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 156,
+   "symbol": "LSL",
+   "name": "Lesotho Loti",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 157,
+   "symbol": "LYD",
+   "name": "Libyan Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 158,
+   "symbol": "MAD",
+   "name": "Moroccan Dirham",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 159,
+   "symbol": "MDL",
+   "name": "Moldovan Leu",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 160,
+   "symbol": "MGA",
+   "name": "Malagasy Ariary",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 161,
+   "symbol": "MKD",
+   "name": "Macedonian Denar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 162,
+   "symbol": "MMK",
+   "name": "Myanmar Kyat",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 163,
+   "symbol": "MNT",
+   "name": "Mongolian T\u00f6gr\u00f6g",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 164,
+   "symbol": "MOP",
+   "name": "Macanese Pataca",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 165,
+   "symbol": "MRU",
+   "name": "Mauritanian Ouguiya",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 166,
+   "symbol": "MUR",
+   "name": "Mauritian Rupee",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 167,
+   "symbol": "MVR",
+   "name": "Maldivian Rufiyaa",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 168,
+   "symbol": "MWK",
+   "name": "Malawian Kwacha",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 169,
+   "symbol": "MXN",
+   "name": "Mexican Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 170,
+   "symbol": "MYR",
+   "name": "Malaysian Ringgit",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 171,
+   "symbol": "MZN",
+   "name": "Mozambican Metical",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 172,
+   "symbol": "NAD",
+   "name": "Namibian Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 173,
+   "symbol": "NGN",
+   "name": "Nigerian Naira",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 174,
+   "symbol": "NIO",
+   "name": "Nicaraguan C\u00f3rdoba",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 175,
+   "symbol": "NOK",
+   "name": "Norwegian Krone",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 176,
+   "symbol": "NPR",
+   "name": "Nepalese Rupee",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 177,
+   "symbol": "NZD",
+   "name": "New Zealand Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 178,
+   "symbol": "OMR",
+   "name": "Omani Rial",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 179,
+   "symbol": "PAB",
+   "name": "Panamanian Balboa",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 180,
+   "symbol": "PEN",
+   "name": "Peruvian Sol",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 181,
+   "symbol": "PGK",
+   "name": "Papua New Guinean Kina",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 182,
+   "symbol": "PHP",
+   "name": "Philippine Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 183,
+   "symbol": "PKR",
+   "name": "Pakistani Rupee",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 184,
+   "symbol": "PLN",
+   "name": "Polish Z\u0142oty",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 185,
+   "symbol": "PYG",
+   "name": "Paraguayan Guaran\u00ed",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 186,
+   "symbol": "QAR",
+   "name": "Qatari Riyal",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 187,
+   "symbol": "RON",
+   "name": "Romanian Leu",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 188,
+   "symbol": "RSD",
+   "name": "Serbian Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 189,
+   "symbol": "RUB",
+   "name": "Russian Ruble",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 190,
+   "symbol": "RWF",
+   "name": "Rwandan Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 191,
+   "symbol": "SAR",
+   "name": "Saudi Riyal",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 192,
+   "symbol": "SBD",
+   "name": "Solomon Islands Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 193,
+   "symbol": "SCR",
+   "name": "Seychellois Rupee",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 194,
+   "symbol": "SDG",
+   "name": "Sudanese Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 195,
+   "symbol": "SEK",
+   "name": "Swedish Krona",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 196,
+   "symbol": "SGD",
+   "name": "Singapore Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 197,
+   "symbol": "SHP",
+   "name": "Saint Helenian Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 198,
+   "symbol": "SLE",
+   "name": "New Leone",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 199,
+   "symbol": "SOS",
+   "name": "Somali Shilling",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 200,
+   "symbol": "SRD",
+   "name": "Surinamese Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 201,
+   "symbol": "SSP",
+   "name": "South Sudanese Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 202,
+   "symbol": "STN",
+   "name": "S\u00e3o Tom\u00e9 and Pr\u00edncipe Second Dobra",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 203,
+   "symbol": "SVC",
+   "name": "Salvadoran Col\u00f3n",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 204,
+   "symbol": "SYP",
+   "name": "Syrian Pound",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 205,
+   "symbol": "SZL",
+   "name": "Swazi Lilangeni",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 206,
+   "symbol": "THB",
+   "name": "Thai Baht",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 207,
+   "symbol": "TJS",
+   "name": "Tajikistani Somoni",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 208,
+   "symbol": "TMT",
+   "name": "Turkmenistani Manat",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 209,
+   "symbol": "TND",
+   "name": "Tunisian Dinar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 210,
+   "symbol": "TOP",
+   "name": "Tongan Pa\u02bbanga",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 211,
+   "symbol": "TRY",
+   "name": "Turkish Lira",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 212,
+   "symbol": "TTD",
+   "name": "Trinidad and Tobago Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 213,
+   "symbol": "TWD",
+   "name": "New Taiwan Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 214,
+   "symbol": "TZS",
+   "name": "Tanzanian Shilling",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 215,
+   "symbol": "UAH",
+   "name": "Ukrainian Hryvnia",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 216,
+   "symbol": "UGX",
+   "name": "Ugandan Shilling",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 217,
+   "symbol": "USD",
+   "name": "United States Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 218,
+   "symbol": "UYU",
+   "name": "Uruguayan Peso",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 219,
+   "symbol": "UZS",
+   "name": "Uzbekistan Som",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 220,
+   "symbol": "VES",
+   "name": "Venezuelan Bol\u00edvar Soberano",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 221,
+   "symbol": "VND",
+   "name": "Vietnamese \u0110\u1ed3ng",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 222,
+   "symbol": "VUV",
+   "name": "Vanuatu Vatu",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 223,
+   "symbol": "WST",
+   "name": "Samoan Tala",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 224,
+   "symbol": "XAF",
+   "name": "Central African CFA Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 225,
+   "symbol": "XCD",
+   "name": "East Caribbean Dollar",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 226,
+   "symbol": "XCG",
+   "name": "Caribbean Guilder",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 227,
+   "symbol": "XDR",
+   "name": "Special Drawing Rights",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 228,
+   "symbol": "XOF",
+   "name": "West African CFA Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 229,
+   "symbol": "XPF",
+   "name": "CFP Franc",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 230,
+   "symbol": "YER",
+   "name": "Yemeni Rial",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 231,
+   "symbol": "ZAR",
+   "name": "South African Rand",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 232,
+   "symbol": "ZMW",
+   "name": "Zambian Kwacha",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 233,
+   "symbol": "ZWG",
+   "name": "Zimbabwe Gold",
+   "status": "fallback",
+   "reason": "fiat currency (Frankfurter): no token, mint or official token logo; the dashboard shows the ISO code letters"
+  },
+  {
+   "order": 234,
+   "symbol": "SUSD",
+   "name": "Synthetix sUSD",
+   "status": "fallback",
+   "reason": "principal protection backing asset (t240u): no local logo file; dashboard shows symbol"
+  },
+  {
+   "order": 235,
+   "symbol": "SUDS",
+   "name": "SUDS (backing asset)",
+   "status": "fallback",
+   "reason": "principal protection backing asset (t240u): no local logo file; dashboard shows symbol"
+  },
+  {
+   "order": 236,
+   "symbol": "yUSDC",
+   "name": "Yearn USDC (yUSDC)",
+   "status": "fallback",
+   "reason": "principal protection backing asset (t240u): no local logo file; dashboard shows symbol"
+  }
+ ],
+ "updated_t205u": "2026-12-15T02:23:22-07:00"
+}

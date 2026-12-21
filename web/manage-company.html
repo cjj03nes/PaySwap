@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ENCREAZE — Manage Company (Owner Only, PAPER)</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><strong>ENCREAZE</strong> <span class="badge">PAPER · OWNER ONLY</span></div>
+    <nav class="nav">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/manage-company" class="active">Manage Company</a>
+      <a href="/testnet">Testnet</a>
+      <a href="/api-docs">API Docs</a>
+    </nav>
+  </header>
+  <main class="container" id="manage-company-root">
+    <section class="card" id="company-header">
+      <h1>Manage Company — Owner &amp; Founder Console</h1>
+      <p class="muted">Strictly restricted to the owner &amp; founder account <code id="owner-email-label">configured on the server</code>. Paper accounting only — all balances start at $0.00. LIVE trading is OFF. Visa ledger, bank/ACH/wire transfers, and debit card rails are <strong>NOT CONNECTED</strong>.</p>
+      <div id="company-status" class="muted">Loading company paper overview…</div>
+    </section>
+
+    <section class="card" id="company-buckets">
+      <h2>Paper Company Balances &amp; Marketcaps</h2>
+      <div id="buckets-grid" class="grid"></div>
+    </section>
+
+    <section class="card" id="company-actions">
+      <h2>Paper Deposit / Withdraw / Transfer</h2>
+      <form id="company-action-form">
+        <label>Action
+          <select id="co-action">
+            <option value="deposit">Deposit (Paper)</option>
+            <option value="withdraw">Withdraw (Paper)</option>
+            <option value="transfer">Transfer (Paper)</option>
+          </select>
+        </label>
+        <label>Bucket / From
+          <select id="co-bucket">
+            <option value="encreaze_reserves">encreazeReserves</option>
+            <option value="principal_protection_reserves">Principal Protection Reserves</option>
+            <option value="pbot_marketcap">$pBOT Paper Marketcap</option>
+            <option value="contract_allocations">Contract Allocations</option>
+          </select>
+        </label>
+        <label>To Bucket (for transfer)
+          <select id="co-to-bucket">
+            <option value="principal_protection_reserves">Principal Protection Reserves</option>
+            <option value="encreaze_reserves">encreazeReserves</option>
+            <option value="pbot_marketcap">$pBOT Paper Marketcap</option>
+            <option value="contract_allocations">Contract Allocations</option>
+          </select>
+        </label>
+        <label>Amount (USD, Paper)
+          <input id="co-amount" type="text" placeholder="100.00" required>
+        </label>
+        <label>Note
+          <input id="co-note" type="text" placeholder="paper accounting entry">
+        </label>
+        <button type="submit">Record Paper Action</button>
+      </form>
+      <pre id="co-result" class="muted"></pre>
+    </section>
+
+    <section class="card" id="company-portfolio">
+      <h2>encreazeReserves Portfolio &amp; 50/25/25 Yield Split</h2>
+      <p class="muted">Interest &amp; dividends split: 50% Principal Protection Reserves, 25% Solana $USDC (<code id="owner-usdc-address">not configured</code>), 25% $BTC (<code id="owner-btc-address">not configured</code>).</p>
+      <div id="portfolio-table"></div>
+      <form id="yield-form" class="mt-12">
+        <label>Paper Interest / Dividend Amount (USD)
+          <input id="yield-amount" type="text" placeholder="100.00" required>
+        </label>
+        <button type="submit">Record Paper 50/25/25 Split</button>
+      </form>
+    </section>
+
+    <section class="card" id="company-ipfs">
+      <h2>IPFS Reserves Snapshots &amp; Multi-Tier Redundancy</h2>
+      <div id="co-ipfs-status" class="muted">Loading IPFS multi-tier status…</div>
+      <div id="co-ipfs-offbox" class="muted">Off-box IPFS pinning: checking…</div>
+      <div class="row-actions mt-12">
+        <button type="button" id="co-pin-reserves">Pin Encrypted Reserves Snapshot (IPFS + DB)</button>
+      </div>
+      <pre id="co-ipfs-out" class="muted"></pre>
+    </section>
+
+    <section class="card" id="company-ledger">
+      <h2>Company Hash-Chained Paper Ledger</h2>
+      <pre id="ledger-out" class="muted"></pre>
+    </section>
+  </main>
+  <script src="/static/company.js"></script>
+</body>
+</html>

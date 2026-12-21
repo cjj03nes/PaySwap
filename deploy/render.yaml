@@ -1,0 +1,90 @@
+# ENCREAZE Backend + Managed PostgreSQL + Redis — Render Blueprint (t254u, t263u: off-box IPFS pinning placeholders)
+# Placeholder configuration only — contains ZERO secrets, keys, or credentials.
+# Supply private environment variables in Render Dashboard before deploying.
+
+services:
+  - type: web
+    name: encreaze-api
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: ENCREAZE_MODE
+        value: PAPER
+      - key: ENCREAZE_COOKIE_SECURE
+        value: "1"
+      - key: ENCREAZE_ALLOWED_HOSTS
+        sync: false
+      # t265u: opt-in container bind (0.0.0.0 inside the container). Requires ENCREAZE_ALLOWED_HOSTS to be set, else startup is refused.
+      - key: ENCREAZE_ALLOW_CONTAINER_BIND
+        value: "1"
+      - key: ENCREAZE_BIND_HOST
+        value: 0.0.0.0
+      - key: ENCREAZE_DATABASE_URL
+        fromDatabase:
+          name: encreaze-postgres
+          property: connectionString
+      - key: ENCREAZE_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: encreaze-redis
+          property: connectionString
+      - key: SOLANA_RPC_URL
+        sync: false
+      - key: ETHEREUM_RPC_URL
+        sync: false
+      - key: STELLAR_HORIZON_URL
+        sync: false
+      # ---- Off-box IPFS pinning tier (t260u / t263u). Optional; set values only in the Render dashboard.
+      # Leave unset = off_box_redundant: false (reported honestly). Never commit real values.
+      - key: ENCREAZE_PINATA_JWT
+        sync: false
+      - key: ENCREAZE_PINATA_API_URL
+        sync: false
+      - key: ENCREAZE_IPFS_REMOTE_PIN_URL
+        sync: false
+      - key: ENCREAZE_IPFS_REMOTE_PIN_TOKEN
+        sync: false
+      - key: ENCREAZE_IPFS_REMOTE_GATEWAYS
+        sync: false
+
+# t265u: owner & founder account and treasury addresses (personal values live only in the hosting environment; never commit them).
+# ENCREAZE_OWNER_EMAIL defaults to owner@encreaze.example when unset; treasury addresses default to "" (not configured).
+      - key: ENCREAZE_OWNER_EMAIL
+        sync: false
+      - key: ENCREAZE_TREASURY_SOL_ADDRESS
+        sync: false
+      - key: ENCREAZE_TREASURY_USDC_ADDRESS
+        sync: false
+      - key: ENCREAZE_TREASURY_BTC_ADDRESS
+        sync: false
+      # t265u: private encrypted env bundle (AES-256-GCM) + Visa Developer sandbox credentials. Set values only in the Render dashboard.
+      # Visa stays NOT CONNECTED; ENCREAZE_VISA_API_BASE_URL defaults to https://sandbox.api.visa.com when unset.
+      - key: ENCREAZE_PRIVATE_ENV_ENC
+        sync: false
+      - key: ENCREAZE_ENV_MASTER_KEY
+        sync: false
+      - key: ENCREAZE_VISA_API_USER_ID
+        sync: false
+      - key: ENCREAZE_VISA_API_PASSWORD
+        sync: false
+      - key: ENCREAZE_VISA_CERT_PEM
+        sync: false
+      - key: ENCREAZE_VISA_KEY_PEM
+        sync: false
+      - key: ENCREAZE_VISA_API_BASE_URL
+        sync: false
+      # Staging stays PAPER + TESTNET: STELLAR_MAINNET_ARMED is intentionally absent and must remain unset.
+
+  - type: keyvalue
+    name: encreaze-redis
+    plan: starter
+    ipAllowList: []
+
+databases:
+  - name: encreaze-postgres
+    plan: basic-256mb
+    postgresMajorVersion: "16"

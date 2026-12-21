@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ENCREAZE — Testnet (Stellar Testnet · Solana Devnet · Ethereum Sepolia)</title>
+  <link rel="icon" type="image/png" href="/static/encreaze-logo.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="tn-banner" role="status">TESTNET + PAPER MODE · MAINNET LOCKED OFF · VISA NOT CONNECTED</div>
+  <header class="topbar">
+    <div class="brand"><strong>ENCREAZE</strong> <span class="badge">PAPER + TESTNET</span></div>
+    <nav class="nav">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/testnet" class="active">Testnet</a>
+      <a href="/manage-company" id="tn-manage" hidden>Manage Company</a>
+      <a href="/api-docs">API Docs</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h1>Testnet operations</h1>
+      <p class="muted">Real transactions on free test networks only: Stellar Testnet, Solana Devnet and Ethereum Sepolia. Testnet coins have no real value.
+        Mainnet and real-money live trading are blocked. Visa payment rails are NOT CONNECTED. Your own wallet keys stay in your browser; the testnet desk
+        uses ephemeral testnet-only keys that are never shown.</p>
+      <div id="tn-status" class="muted">Loading live testnet status…</div>
+    </section>
+
+    <section class="card">
+      <h2>Live node telemetry</h2>
+      <div class="row-actions"><button class="btn sm" id="tn-probe">Probe nodes now</button></div>
+      <table class="tn"><thead><tr><th>Node</th><th>Network</th><th>RPC</th><th>Status</th><th>Block / slot / ledger</th><th>Latency ms</th><th>Chain id</th><th>Checked (UTC)</th></tr></thead>
+        <tbody id="tn-nodes"><tr><td colspan="8" class="muted">…</td></tr></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>Testnet desk accounts (public addresses)</h2>
+      <div id="tn-desk" class="muted">…</div>
+      <h3>Actions</h3>
+      <div class="row-actions">
+        <button class="btn sm" data-faucet="stellar">Friendbot: fund Stellar Testnet desk</button>
+        <button class="btn sm" data-faucet="solana">Request Solana Devnet airdrop</button>
+        <button class="btn sm" data-trade="stellar">Send 1 testnet XLM (desk → desk)</button>
+        <button class="btn sm" data-trade="solana">Send 0.01 devnet SOL</button>
+        <button class="btn sm" data-trade="ethereum">Send 0.0001 Sepolia ETH</button>
+      </div>
+      <pre id="tn-action" class="mono small"></pre>
+    </section>
+
+    <section class="card">
+      <h2>msg.sender &amp; node database (SQLite)</h2>
+      <div id="tn-db" class="muted">…</div>
+      <table class="tn"><thead><tr><th>msg.sender (public address)</th><th>Chain</th><th>Account</th><th>Ownership signature verified</th><th>Nonce</th><th>Last seen (UTC)</th></tr></thead>
+        <tbody id="tn-senders"><tr><td colspan="6" class="muted">…</td></tr></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>Testnet transactions</h2>
+      <table class="tn"><thead><tr><th>Chain</th><th>Kind</th><th>Status</th><th>msg.sender</th><th>Amount</th><th>Fee</th><th>Block / slot / ledger</th><th>Transaction</th><th>Note</th></tr></thead>
+        <tbody id="tn-txs"><tr><td colspan="9" class="muted">…</td></tr></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>IPFS multi-tier aggregation (no single point of failure)</h2>
+      <p class="muted">Local Kubo IPFS node (<code>127.0.0.1:5001</code> / gateway <code>127.0.0.1:8080</code>) paired with SHA-256-verified DB mirrors. Secrets and private keys are strictly refused before upload.</p>
+      <div id="tn-ipfs-status" class="muted">Loading IPFS aggregation status…</div>
+      <div id="tn-ipfs-offbox" class="muted">Off-box IPFS pinning: checking…</div>
+      <div class="row-actions mt-12">
+        <button class="btn sm" id="tn-pin-nodes">Pin nodes + msg.sender snapshot</button>
+        <button class="btn sm" id="tn-pin-reserves">Pin encrypted reserves snapshot</button>
+      </div>
+      <pre id="tn-ipfs-action" class="mono small"></pre>
+      <table class="tn"><thead><tr><th>CID</th><th>Type</th><th>Encrypted</th><th>Size (B)</th><th>SHA-256</th><th>Tiers</th><th>Created (UTC)</th></tr></thead>
+        <tbody id="tn-ipfs-rows"><tr><td colspan="7" class="muted">…</td></tr></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>Migration readiness</h2>
+      <pre id="tn-mig" class="mono small">…</pre>
+    </section>
+  </main>
+  <script src="/static/testnet.js"></script>
+</body>
+</html>

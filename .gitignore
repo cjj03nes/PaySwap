@@ -1,24 +1,98 @@
-# Compiled class file
-*.class
+# ENCREAZE — strict .gitignore (t265u, public-repo safe)
+# Runtime state, keys, databases, backups and local tooling must NEVER be committed.
 
-# Log file
+# Secrets / keys / env
+.env
+.env.*
+!.env.example
+!deploy/.env.production.example
+*.key
+*.pem
+*.p12
+*.pfx
+.zpe.key
+*.zpe.key
+accounts/
+**/accounts/
+cj*.txt
+*secret*
+*SECRET*
+!**/test_*secret* 
+.git-credentials
+.netrc
+
+# Databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+data/
+**/data/
+
+# Ledgers and runtime state
+ledger/
+**/ledger/
+ops/
+**/ops/
+*.jsonl
 *.log
+*.lock
+throttle.json
+users.json
 
-# BlueJ files
-*.ctxt
+# Backups, binaries, run output, release staging
+backup-*/
+**/backup-*/
+*.bak
+*.pre-*
+bin/
+**/bin/
+test-runs/
+**/test-runs/
+release/
+**/release/
+# research/: ignore scratch scripts/raw dumps, but keep the recorded live data files the app loads at startup
+research/**
+**/research/**
+!research/solana-mints-verification.json
+!research/t205u/
+!research/t205u/stocks-verified.json
+!research/t233u/
+!research/t233u/xstocks-catalog.json
+!research/t233u/multichain-assets.json
+!research/t233u/onchain-readback.json
+!research/t239u/
+!research/t239u/frankfurter-v2-currencies.json
+var/
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+# Python / tooling caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+# IPFS
+ipfs-repo/
+**/ipfs-repo/
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# t266u: keep the two bundled public package files that the rules above would otherwise ignore
+!packages/pbot-optimizer/uv.lock
+!packages/pdvadsm-asset-storage/data/
+packages/pdvadsm-asset-storage/data/*
+!packages/pdvadsm-asset-storage/data/token_registry.json

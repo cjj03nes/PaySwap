@@ -1,0 +1,49 @@
+{
+ "_note": "real response recorded 2026-12-15 from api.jup.ag/price/v3 for the owner-given mints",
+ "data": {
+  "2mUVzjZkV1hhubR47tuFGyQp44ucSttX29C3WJRTpump": {
+   "createdAt": "2026-12-09T13:38:13Z",
+   "liquidity": 88.53568137671407,
+   "usdPrice": 8.269772473973207e-08,
+   "blockId": 480877818,
+   "decimals": 6,
+   "priceChange24h": 0.5539848676788172,
+   "launchpad": "pump.fun"
+  },
+  "7d3saiQ1yWw3Sf2vbuafHePsSVLZrJFKQz4Tp94Ppump": {
+   "createdAt": "2026-12-13T04:27:59Z",
+   "liquidity": 1733.0139977173105,
+   "usdPrice": 1.616946058404526e-06,
+   "blockId": 480876166,
+   "decimals": 6,
+   "priceChange24h": 0.16606983782412563,
+   "launchpad": "pump.fun"
+  },
+  "9BjKy1WNsi8ddk8XmYQH493gZJd5X3NFA845Gw6cpump": {
+   "createdAt": "2026-12-13T04:27:41Z",
+   "liquidity": 1733.0139977173105,
+   "usdPrice": 1.616946383966729e-06,
+   "blockId": 480876109,
+   "decimals": 6,
+   "priceChange24h": 0.16606983833333502,
+   "launchpad": "pump.fun"
+  },
+  "C5cGHzFBVpVtdER8ap5hbQUtsURBC5MEzVqvzAEZn3T2": {
+   "createdAt": "2026-11-30T01:01:25Z",
+   "liquidity": 1723.7063847297486,
+   "usdPrice": 1.6397006551505748e-06,
+   "blockId": 480441606,
+   "decimals": 6,
+   "launchpad": "pump.fun"
+  },
+  "FZa5SU5piBXKsjiwfpMemsjM1ipekXrVwjnYJtxjpump": {
+   "createdAt": "2026-12-14T07:26:58Z",
+   "liquidity": 1732.083575992874,
+   "usdPrice": 1.6284226791213099e-06,
+   "blockId": 481331612,
+   "decimals": 6,
+   "priceChange24h": -0.13613957287709066,
+   "launchpad": "pump.fun"
+  }
+ }
+}
