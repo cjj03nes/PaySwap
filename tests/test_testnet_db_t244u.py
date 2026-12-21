@@ -272,7 +272,7 @@ def test_db_endpoints_and_files(srv):
 def test_testnet_status_page_and_mainnet_blocked(srv):
     base, tmp = srv
     c = _login(base, "tn1@example.com")
-    owner = _login(base, OWNER_EMAIL_T)   # t248u: desk faucet / trade signing is owner-only
+    owner = _login(base, OWNER_EMAIL_T)   # t248u: desk trade signing is owner-only
     st, s, _ = _http(base + "/api/testnet/status?probe=0", cookie=c)
     assert st == 200 and s["mode"] == "PAPER+TESTNET" and s["mainnet"] == "BLOCKED" and s["visa"] == "NOT_CONNECTED"
     raw = json.dumps(s)
@@ -284,8 +284,6 @@ def test_testnet_status_page_and_mainnet_blocked(srv):
     assert st == 200 and "TESTNET + PAPER MODE · MAINNET LOCKED OFF · VISA NOT CONNECTED" in page
     for body in ({"chain": "stellar", "network": "mainnet"}, {"chain": "solana-mainnet"}, {"network": "mainnet-beta", "chain": "solana"}, {"chain": "ethereum", "live": True}):
         st, r, _ = _http(base + "/api/testnet/trade", "POST", body, cookie=owner)
-        assert st == 403 and r["error"]["code"] == "MAINNET_BLOCKED", body
-        st, r, _ = _http(base + "/api/testnet/faucet", "POST", body, cookie=owner)
         assert st == 403 and r["error"]["code"] == "MAINNET_BLOCKED", body
     st, r, _ = _http(base + "/api/testnet/transactions?network=mainnet", cookie=c)
     assert st == 403 and r["error"]["code"] == "MAINNET_BLOCKED"
@@ -327,3 +325,15 @@ def test_migrations_readiness_reports_stages(srv):
     assert st == 200 and stages["paper"]["ready"] is True
     assert stages["testnet"]["ready"] is False and stages["testnet"]["status"].startswith("CONFIGURED")   # offline: no live node / tx proof
     assert stages["mainnet"]["ready"] is False and "BLOCKED" in stages["mainnet"]["status"]
+
+
+def test_t271u_faucet_route_removed_and_mainnet_still_blocked(srv):
+    base, _ = srv
+    owner = _login(base, OWNER_EMAIL_T)
+    for body in ({}, {"chain": "solana"}, {"chain": "stellar"}, {"chain": "solana", "network": "mainnet"}):
+        st, r, _ = _http(base + "/api/testnet/faucet", "POST", body, cookie=owner)
+        assert st == 404 and r["error"]["code"] == "NOT_FOUND", (body, st, r)
+    st, r, _ = _http(base + "/api/testnet/trade", "POST", {"chain": "solana", "network": "mainnet"}, cookie=owner)
+    assert st == 403 and r["error"]["code"] == "MAINNET_BLOCKED"
+    st, page, _ = _http(base + "/testnet", cookie=owner)
+    assert st == 200 and "data-faucet" not in page

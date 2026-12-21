@@ -440,14 +440,8 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
             raise SiteError(401, "LOGIN_REQUIRED", "log in at /login")
         if pool is not None and not auth.is_owner(u):
             monitor.event("unusual_activity", reason="non-owner attempted shared testnet desk signing", account=acct_of(u), status=403)
-            raise SiteError(403, "OWNER_ONLY", "shared testnet desk faucet and trade signing are restricted to the owner account only")
+            raise SiteError(403, "OWNER_ONLY", "shared testnet desk trade signing is restricted to the owner account only")
         return u
-
-    def testnet_faucet(b, u):
-        A(u)
-        _te(lambda: TN.guard_network(b))          # mainnet stays hard-blocked (403 MAINNET_BLOCKED) before the owner check
-        require_desk_owner(u)
-        return _te(lambda: tengine.faucet(TN.norm_chain(b.get("chain")), acct_of(u) or "testnet-desk"))
 
     def testnet_trade(b, u):
         A(u)
@@ -492,7 +486,6 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
     get_routes["/api/db/ledger-index"] = db_ledger_index
     post_routes["/api/db/ledger-index"] = db_ledger_index_sync
     get_routes["/api/testnet/status"] = testnet_status
-    post_routes["/api/testnet/faucet"] = testnet_faucet
     post_routes["/api/testnet/trade"] = testnet_trade
     post_routes["/api/testnet/quote"] = testnet_quote
     get_routes["/api/testnet/transactions"] = testnet_txs

@@ -37,7 +37,7 @@ def _testnet_stage(ev: dict | None) -> dict:
         "nodes": [{k: n.get(k) for k in ("node_id", "chain", "network", "rpc_url", "status", "block_height", "latency_ms", "chain_id", "last_checked_at")} for n in nodes],
         "confirmed_transactions": ev.get("confirmed_transactions") or [],
         "blockers": [] if ready else [c["item"] for c in checks if not c["ok"]],
-        "note": "testnet funds only (free faucets); real-money live trading stays OFF",
+        "note": "testnet / local-validator funds only; real-money live trading stays OFF",
     }
 
 

@@ -4,13 +4,14 @@ TESTNET + PAPER ONLY. Mainnet is hard-blocked: every network name other than the
 holds testnet endpoints only, and the EVM chain id must be 11155111 (Sepolia) before anything is signed. Nothing here touches mainnet, real money,
 Visa (NOT CONNECTED) or user keys. Transactions are signed only by the ephemeral TESTNET_ONLY_ZERO_VALUE desk keys (testnet_keys.py).
 
-Every result (confirmed transaction, faucet failure, unfunded chain) is recorded in the SQLite database exactly as the chain / RPC reported it.
+Every result (confirmed transaction, unfunded chain) is recorded in the SQLite database exactly as the chain / RPC reported it.
 A transaction hash is only stored when a node returned it."""
 from __future__ import annotations
 
 import base64
 import hashlib
 import json
+import os
 import secrets
 import struct
 import threading
@@ -29,11 +30,62 @@ UA = "ENCREAZE-testnet/1 (paper+testnet; local)"
 TIMEOUT = 25
 
 STELLAR_HORIZON = "https://horizon-testnet.stellar.org"
-STELLAR_FRIENDBOT = "https://friendbot.stellar.org"
 STELLAR_PASSPHRASE = "Test SDF Network ; September 2015"
-SOLANA_DEVNET = "https://api.devnet.solana.com"
+SOLANA_DEVNET_PUBLIC = "https://api.devnet.solana.com"
+SOLANA_DEVNET = SOLANA_DEVNET_PUBLIC   # default; may be overridden by ENCREAZE_SOLANA_RPC_URL (loopback local validator only)
 SEPOLIA_RPCS = ("https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.drpc.org", "https://1rpc.io/sepolia")
 SEPOLIA_CHAIN_ID = 11155111
+ETH_MAINNET_CHAIN_ID = 1
+SOLANA_MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"   # prefix of the Solana mainnet-beta genesis hash
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _is_loopback_url(url: str) -> bool:
+    try:
+        u = urllib.parse.urlsplit(url)
+    except ValueError:
+        return False
+    return u.scheme == "http" and (u.hostname or "").lower() in LOOPBACK_HOSTS
+
+
+def rpc_endpoints() -> dict:
+    """t271u: RPC endpoints. Defaults are the public Solana Devnet / Ethereum Sepolia nodes. ENCREAZE_SOLANA_RPC_URL /
+    ENCREAZE_ETH_RPC_URL may point ONLY at a loopback (127.0.0.1 / localhost / ::1) local validator over http. Anything else, and any
+    URL naming mainnet, is refused with 403 MAINNET_BLOCKED. The chain itself is checked too (genesis hash / chain id) before signing."""
+    out = {"solana": SOLANA_DEVNET_PUBLIC, "ethereum": list(SEPOLIA_RPCS), "solana_local": False, "ethereum_local": False}
+    for env, key in (("ENCREAZE_SOLANA_RPC_URL", "solana"), ("ENCREAZE_ETH_RPC_URL", "ethereum")):
+        v = (os.environ.get(env) or "").strip()
+        if not v:
+            continue
+        if "mainnet" in v.lower() or not _is_loopback_url(v):
+            raise TestnetError(403, "MAINNET_BLOCKED", f"{env} refused: only a loopback local validator (http://127.0.0.1:<port>) may override the testnet RPC. "
+                               "Mainnet and non-loopback overrides are BLOCKED.")
+        if key == "solana":
+            out["solana"], out["solana_local"] = v.rstrip("/"), True
+        else:
+            out["ethereum"], out["ethereum_local"] = [v.rstrip("/")], True
+    return out
+
+def solana_rpc_url() -> str:
+    return rpc_endpoints()["solana"]
+
+
+def solana_is_local() -> bool:
+    return bool(rpc_endpoints()["solana_local"])
+
+
+def eth_is_local() -> bool:
+    return bool(rpc_endpoints()["ethereum_local"])
+
+
+def check_solana_cluster(url: str) -> str:
+    """Refuse to talk to Solana mainnet-beta (by genesis hash), whatever the URL is called."""
+    g, _ = rpc(url, "getGenesisHash")
+    gh = str(g.get("result") or "")
+    if gh.startswith(SOLANA_MAINNET_GENESIS):
+        raise TestnetError(403, "MAINNET_BLOCKED", "the Solana RPC reports the mainnet-beta genesis hash; refused (testnet / local validator only)")
+    return gh
+
 
 CHAINS = {
     "stellar": {"network": "testnet", "label": "Stellar Testnet", "asset": "XLM"},
@@ -119,8 +171,9 @@ def rpc(url: str, method: str, params=None, timeout: int = TIMEOUT) -> tuple[dic
 
 
 def sepolia_rpc(method: str, params=None) -> tuple[dict, str, float]:
-    last = ({"error": {"message": "no Sepolia RPC tried"}}, SEPOLIA_RPCS[0], 0.0)
-    for url in SEPOLIA_RPCS:
+    urls = rpc_endpoints()["ethereum"]
+    last = ({"error": {"message": "no Sepolia RPC tried"}}, urls[0], 0.0)
+    for url in urls:
         try:
             body, ms = rpc(url, method, params)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -229,7 +282,7 @@ class TestnetEngine:
         # t248u (audit M-1): one lock per testnet chain serialises that chain's desk nonce / sequence use. It is never the shared self.lock, so a
         # multi-second RPC submission / confirmation wait on one chain cannot stall quote or other-chain requests.
         self.chain_locks = {c: threading.RLock() for c in CHAINS}
-        self._caller = threading.local()          # t248u (audit M-2): account_id of the caller whose faucet / trade is being recorded
+        self._caller = threading.local()          # t248u (audit M-2): account_id of the caller whose trade is being recorded
         self._quotes: dict = {}
 
     # keys / addresses (public only leaves this class)
@@ -258,12 +311,12 @@ class TestnetEngine:
             out.append(self.db.upsert_node("stellar-testnet-horizon", "stellar", "testnet", STELLAR_HORIZON, "unreachable", None, None, "testnet", f"{type(e).__name__}: {e}"[:200]))
         # Solana
         try:
-            h, ms1 = rpc(SOLANA_DEVNET, "getHealth")
-            s, ms2 = rpc(SOLANA_DEVNET, "getSlot")
-            v, _ = rpc(SOLANA_DEVNET, "getVersion")
-            g, _ = rpc(SOLANA_DEVNET, "getGenesisHash")
+            h, ms1 = rpc(solana_rpc_url(), "getHealth")
+            s, ms2 = rpc(solana_rpc_url(), "getSlot")
+            v, _ = rpc(solana_rpc_url(), "getVersion")
+            g, _ = rpc(solana_rpc_url(), "getGenesisHash")
             ok = "result" in s
-            row = self.db.upsert_node("solana-devnet", "solana", "devnet", SOLANA_DEVNET, "online" if ok and h.get("result") == "ok" else ("degraded" if ok else "error"),
+            row = self.db.upsert_node("solana-devnet", "solana", "devnet", solana_rpc_url(), "online" if ok and h.get("result") == "ok" else ("degraded" if ok else "error"),
                                       int(s["result"]) if ok else None, round((ms1 + ms2) / 2, 1), (g.get("result") or "")[:12] or None,
                                       None if ok else json.dumps(s.get("error"))[:200])
             row["getHealth"] = h.get("result", h.get("error"))
@@ -272,7 +325,7 @@ class TestnetEngine:
             row["genesis_hash"] = g.get("result")
             out.append(row)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            out.append(self.db.upsert_node("solana-devnet", "solana", "devnet", SOLANA_DEVNET, "unreachable", None, None, None, f"{type(e).__name__}: {e}"[:200]))
+            out.append(self.db.upsert_node("solana-devnet", "solana", "devnet", solana_rpc_url(), "unreachable", None, None, None, f"{type(e).__name__}: {e}"[:200]))
         # Sepolia
         try:
             cid, url, ms1 = sepolia_rpc("eth_chainId")
@@ -290,7 +343,7 @@ class TestnetEngine:
             row["eth_gasPrice_wei"] = _int(gp["result"]) if "result" in gp else gp.get("error")
             out.append(row)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            out.append(self.db.upsert_node("ethereum-sepolia", "ethereum", "sepolia", SEPOLIA_RPCS[0], "unreachable", None, None, None, f"{type(e).__name__}: {e}"[:200]))
+            out.append(self.db.upsert_node("ethereum-sepolia", "ethereum", "sepolia", rpc_endpoints()["ethereum"][0], "unreachable", None, None, None, f"{type(e).__name__}: {e}"[:200]))
         return out
 
     # ---- balances ----
@@ -304,7 +357,7 @@ class TestnetEngine:
         return {"exists": True, "xlm": xlm, "sequence": body.get("sequence")}
 
     def solana_balance(self, addr: str) -> dict:
-        b, _ = rpc(SOLANA_DEVNET, "getBalance", [addr, {"commitment": "confirmed"}])
+        b, _ = rpc(solana_rpc_url(), "getBalance", [addr, {"commitment": "confirmed"}])
         if "result" not in b:
             return {"lamports": None, "error": b.get("error")}
         lam = int(b["result"]["value"])
@@ -433,7 +486,7 @@ class TestnetEngine:
         rows = self.db.senders(account_id=account_id, chain="solana")
         return rows[0]["sender_address"] if rows else None
 
-    # ---- faucet ----
+    # ---- recording ----
     def _who(self) -> str:
         return getattr(self._caller, "account_id", None) or "testnet-desk"
 
@@ -453,58 +506,6 @@ class TestnetEngine:
                "asset": asset, "amount": amount, "tx_hash": tx_hash, "explorer_url": explorer, "status": status, "fee_paid": fee, "block_or_slot": block,
                "quote_id": quote_id, "raw_receipt_json": receipt, "kind": kind, "note": note}
         return self._record(rec)
-
-    def faucet(self, chain: str, account_id: str | None = None) -> dict:
-        prev = getattr(self._caller, "account_id", None)
-        self._caller.account_id = account_id or prev
-        try:
-            with self._chain_lock(chain):
-                return self._faucet(chain)
-        finally:
-            self._caller.account_id = prev
-
-    def _faucet(self, chain: str) -> dict:
-        a = self._register_desk_senders()
-        if chain == "stellar":
-            results = []
-            for key in ("stellar_source", "stellar_destination"):
-                addr = a[key]
-                acct = self.stellar_account(addr)
-                if acct.get("exists"):
-                    results.append({"address": addr, "status": "already_funded", "balance_xlm": acct.get("xlm")})
-                    continue
-                st, body, _ = _http(f"{STELLAR_FRIENDBOT}/?addr={urllib.parse.quote(addr)}", timeout=60)
-                h = body.get("hash") if isinstance(body, dict) else None
-                ok = st == 200 and h
-                if ok:
-                    self._record_stellar_hash(h, kind="friendbot_funding", note="Stellar Testnet Friendbot funding")
-                else:
-                    self._attempt("stellar", None, addr, "XLM", "faucet_failed", f"Friendbot HTTP {st}", "friendbot_funding", receipt=body)
-                results.append({"address": addr, "status": "funded" if ok else "failed", "http_status": st, "tx_hash": h,
-                                "explorer_url": f"https://stellar.expert/explorer/testnet/tx/{h}" if h else None,
-                                "balance_after": self.stellar_account(addr)})
-            return {"chain": "stellar", "network": "Stellar Testnet", "faucet": STELLAR_FRIENDBOT, "results": results}
-        if chain == "solana":
-            addr = a["solana_desk"]
-            b, ms = rpc(SOLANA_DEVNET, "requestAirdrop", [addr, 10**9], timeout=40)
-            if "result" in b:
-                sig = b["result"]
-                conf = self._wait_solana(sig)
-                rec = self._record_solana_sig(sig, kind="devnet_airdrop", note="Solana Devnet requestAirdrop 1 SOL")
-                return {"chain": "solana", "network": "Solana Devnet", "faucet": "requestAirdrop (api.devnet.solana.com)", "status": rec["status"],
-                        "signature": sig, "confirmation": conf, "explorer_url": rec["explorer_url"], "balance_after": self.solana_balance(addr)}
-            err = b.get("error")
-            self._attempt("solana", None, addr, "SOL", "faucet_failed", "Solana Devnet requestAirdrop refused: " + json.dumps(err)[:300], "devnet_airdrop", receipt=b)
-            return {"chain": "solana", "network": "Solana Devnet", "faucet": "requestAirdrop (api.devnet.solana.com)", "status": "faucet_failed",
-                    "error": err, "balance": self.solana_balance(addr),
-                    "note": "the Devnet faucet did not fund the desk address; nothing was faked. Use https://faucet.solana.com (web form) if it stays limited."}
-        # sepolia
-        addr = a["sepolia_desk"]
-        bal = self.sepolia_balance(addr)
-        return {"chain": "ethereum", "network": "Ethereum Sepolia", "status": "faucet_requires_human",
-                "balance": bal, "desk": addr,
-                "note": "Public Sepolia faucets (Google Cloud Web3 faucet, Alchemy, PoW faucet) require a CAPTCHA / sign-in / proof-of-work in a browser. "
-                        "ENCREAZE does not bypass CAPTCHAs, so no automatic Sepolia funding is attempted. Fund the desk address by hand if a Sepolia transaction is wanted."}
 
     # ---- recording helpers that read the chain back ----
     def _record_stellar_hash(self, h: str, kind: str, note: str, quote_id: str | None = None, sender_hint: str | None = None) -> dict:
@@ -534,7 +535,7 @@ class TestnetEngine:
 
     def _wait_solana(self, sig: str, tries: int = 30) -> dict:
         for _ in range(tries):
-            b, _ = rpc(SOLANA_DEVNET, "getSignatureStatuses", [[sig], {"searchTransactionHistory": True}])
+            b, _ = rpc(solana_rpc_url(), "getSignatureStatuses", [[sig], {"searchTransactionHistory": True}])
             v = ((b.get("result") or {}).get("value") or [None])[0] if "result" in b else None
             if v and v.get("confirmationStatus") in ("confirmed", "finalized"):
                 return v
@@ -544,7 +545,7 @@ class TestnetEngine:
     def _record_solana_sig(self, sig: str, kind: str, note: str, quote_id: str | None = None) -> dict:
         tx = None
         for _ in range(15):
-            b, _ = rpc(SOLANA_DEVNET, "getTransaction", [sig, {"encoding": "json", "commitment": "confirmed", "maxSupportedTransactionVersion": 0}])
+            b, _ = rpc(solana_rpc_url(), "getTransaction", [sig, {"encoding": "json", "commitment": "confirmed", "maxSupportedTransactionVersion": 0}])
             tx = b.get("result")
             if tx:
                 break
@@ -557,9 +558,9 @@ class TestnetEngine:
             amount = str(Decimal(post[1] - pre[1]) / Decimal(10**9))
         existing = self.db.tx_by_hash("solana", sig)
         ok = bool(tx) and meta.get("err") is None
-        rec = {"tx_id": existing["tx_id"] if existing else "tn-" + secrets.token_hex(6), "chain": "solana", "network": "devnet",
+        rec = {"tx_id": existing["tx_id"] if existing else "tn-" + secrets.token_hex(6), "chain": "solana", "network": "local-validator" if solana_is_local() else "devnet",
                "msg_sender": keys[0] if keys else None, "recipient": keys[1] if len(keys) > 1 else None, "asset": "SOL", "amount": amount, "tx_hash": sig,
-               "explorer_url": f"https://explorer.solana.com/tx/{sig}?cluster=devnet", "status": "confirmed" if ok else ("failed" if tx else "unconfirmed"),
+               "explorer_url": None if solana_is_local() else f"https://explorer.solana.com/tx/{sig}?cluster=devnet", "status": "confirmed" if ok else ("failed" if tx else "unconfirmed"),
                "fee_paid": (str(Decimal(meta["fee"]) / Decimal(10**9)) + " SOL") if meta.get("fee") is not None else None, "block_or_slot": (tx or {}).get("slot"),
                "quote_id": quote_id, "raw_receipt_json": {"slot": (tx or {}).get("slot"), "blockTime": (tx or {}).get("blockTime"), "meta": meta,
                                                           "signatures": ((tx or {}).get("transaction") or {}).get("signatures")},
@@ -629,7 +630,7 @@ class TestnetEngine:
         stroops = int((amount * Decimal(10**7)).to_integral_value())
         if not acct.get("exists") or Decimal(acct.get("xlm") or "0") < amount + Decimal("1"):
             rec = self._attempt("stellar", src, dst, "XLM", "unfunded", "Stellar Testnet source account is not funded", "payment", amount=str(amount))
-            raise TestnetError(409, "TESTNET_UNFUNDED", "the Stellar Testnet desk account is not funded; request Friendbot funding first", {"record": rec})
+            raise TestnetError(409, "TESTNET_UNFUNDED", "the Stellar Testnet desk account is not funded; fund the desk account on the test network first", {"record": rec})
         seq = int(acct["sequence"]) + 1
         tx = stellar_payment_tx(TK.stellar_decode(src), TK.stellar_decode(dst), seq, stroops, 100, memo="ENCREAZE t244u")
         env, tx_hash = stellar_envelope(tx, [(TK.seed_of(k, "stellar_source"), TK.stellar_decode(src))])
@@ -663,8 +664,9 @@ class TestnetEngine:
         kp = Keypair.from_seed(TK.seed_of(k, "solana_desk"))
         src, dst = a["solana_desk"], a["solana_recipient"]
         lamports = int((amount * Decimal(10**9)).to_integral_value())
+        check_solana_cluster(solana_rpc_url())
         bal = self.solana_balance(src)
-        bh, _ = rpc(SOLANA_DEVNET, "getLatestBlockhash", [{"commitment": "confirmed"}])
+        bh, _ = rpc(solana_rpc_url(), "getLatestBlockhash", [{"commitment": "confirmed"}])
         blockhash = ((bh.get("result") or {}).get("value") or {}).get("blockhash")
         if not blockhash:
             raise TestnetError(502, "RPC_UNAVAILABLE", "Solana Devnet getLatestBlockhash failed", {"error": bh.get("error")})
@@ -672,9 +674,9 @@ class TestnetEngine:
         tx = Transaction.new_signed_with_payer([ix], kp.pubkey(), [kp], Hash.from_string(blockhash))
         raw = base64.b64encode(bytes(tx)).decode()
         if (bal.get("lamports") or 0) < lamports + 5000:
-            sim, _ = rpc(SOLANA_DEVNET, "simulateTransaction", [raw, {"encoding": "base64", "sigVerify": True, "commitment": "confirmed"}])
+            sim, _ = rpc(solana_rpc_url(), "simulateTransaction", [raw, {"encoding": "base64", "sigVerify": True, "commitment": "confirmed"}])
             sval = (sim.get("result") or {}).get("value") if "result" in sim else None
-            rec = self._attempt("solana", src, dst, "SOL", "unfunded", "Solana Devnet desk balance is 0 / too low (faucet limited); transaction built, signed and "
+            rec = self._attempt("solana", src, dst, "SOL", "unfunded", "Solana Devnet desk balance is 0 / too low (not funded); transaction built, signed and "
                                 "simulateTransaction run on Devnet RPC; nothing broadcast", "transfer_simulation", receipt={"simulateTransaction": sim, "blockhash": blockhash,
                                 "signed_tx_bytes": len(bytes(tx)), "signature_verified_locally": tx.verify_with_results() == [True] if hasattr(tx, "verify_with_results") else None},
                                 amount=str(amount), quote_id=quote_id)
@@ -682,14 +684,14 @@ class TestnetEngine:
                     "simulation": {"err": (sval or {}).get("err"), "unitsConsumed": (sval or {}).get("unitsConsumed"), "logs": (sval or {}).get("logs"),
                                    "rpc_error": sim.get("error")},
                     "record": rec, "note": "no transaction was broadcast and no hash is claimed"}
-        sb, _ = rpc(SOLANA_DEVNET, "sendTransaction", [raw, {"encoding": "base64", "preflightCommitment": "confirmed"}])
+        sb, _ = rpc(solana_rpc_url(), "sendTransaction", [raw, {"encoding": "base64", "preflightCommitment": "confirmed"}])
         if "result" not in sb:
             rec = self._attempt("solana", src, dst, "SOL", "failed", "sendTransaction refused", "transfer", receipt=sb, amount=str(amount))
             raise TestnetError(502, "TESTNET_SUBMIT_FAILED", "Solana Devnet refused the transaction", {"record": rec, "error": sb.get("error")})
         sig = sb["result"]
         self._wait_solana(sig)
         nonce = self.db.bump_nonce(src)
-        rec = self._record_solana_sig(sig, "transfer", "Solana Devnet SOL transfer between ephemeral testnet-only desk addresses", quote_id)
+        rec = self._record_solana_sig(sig, "transfer", ("Solana local validator (loopback) " if solana_is_local() else "Solana Devnet ") + "SOL transfer between ephemeral testnet-only desk addresses", quote_id)
         return {"chain": "solana", "network": "Solana Devnet", "signature": sig, "msg_sender_nonce": nonce, "transaction": rec, "balance_after": self.solana_balance(src)}
 
     def build_eip1559(self, priv: bytes, chain_id: int, nonce: int, max_priority: int, max_fee: int, gas: int, to: str, value: int, data: bytes = b"") -> dict:
@@ -734,7 +736,7 @@ class TestnetEngine:
                 "eip1559_built": None if not built else {"type": "0x02", "raw_tx_bytes": (len(built["raw"]) - 2) // 2, "local_tx_hash": built["tx_hash"],
                                                          "recovered_msg_sender": built["recovered_msg_sender"], "msg_sender_matches_desk": built["recovered_msg_sender"].lower() == src.lower(),
                                                          "y_parity": built["y_parity"], "broadcast": False},
-                "note": "read-only: the signed transaction is built locally and NOT broadcast" + (" (desk balance is 0: Sepolia faucets need CAPTCHA / sign-in)" if not bal.get("wei") else "")}
+                "note": "read-only: the signed transaction is built locally and NOT broadcast" + (" (desk balance is 0: fund the desk address on the test network first)" if not bal.get("wei") else "")}
 
     def _sepolia_transfer(self, amount: Decimal, quote_id) -> dict:
         a = self._register_desk_senders()
@@ -743,7 +745,7 @@ class TestnetEngine:
         bal = chk["balance"]
         wei = int((amount * Decimal(10**18)).to_integral_value())
         if not bal.get("wei") or bal["wei"] < wei + 21000 * 10**9:
-            rec = self._attempt("ethereum", src, dst, "ETH", "unfunded", "Ethereum Sepolia desk balance is 0 (Sepolia faucets require CAPTCHA / sign-in); EIP-1559 tx "
+            rec = self._attempt("ethereum", src, dst, "ETH", "unfunded", "Ethereum Sepolia desk balance is 0 (not funded); EIP-1559 tx "
                                 "built and signed locally, msg.sender recovered; nothing broadcast", "transfer_selfcheck",
                                 receipt={k: chk[k] for k in ("eth_chainId", "eth_estimateGas", "eth_call", "eip1559_built", "balance")}, amount=str(amount), quote_id=quote_id)
             return {"chain": "ethereum", "network": "Ethereum Sepolia", "status": "unfunded", "code": "TESTNET_UNFUNDED", "balance": bal, "selfcheck": chk,
@@ -753,7 +755,13 @@ class TestnetEngine:
         gp, _, _ = sepolia_rpc("eth_gasPrice")
         tip, _, _ = sepolia_rpc("eth_maxPriorityFeePerGas")
         base, prio = _int(gp["result"]), (_int(tip["result"]) if "result" in tip else 10**9)
-        built = self.build_eip1559(TK.priv_of(k, "sepolia_desk"), _int(cid["result"]), bal.get("nonce") or 0, prio, 2 * base + prio, 21000, dst, wei)
+        gas_limit = 21000
+        if eth_is_local():
+            # t271u: a local validator may need more than 21000 gas for the desk recipient; use the node's own estimate (+10%).
+            est, _, _ = sepolia_rpc("eth_estimateGas", [{"from": src, "to": dst, "value": _hx(wei)}])
+            if "result" in est:
+                gas_limit = max(21000, _int(est["result"]) * 11 // 10)
+        built = self.build_eip1559(TK.priv_of(k, "sepolia_desk"), _int(cid["result"]), bal.get("nonce") or 0, prio, 2 * base + prio, gas_limit, dst, wei)
         sb, _, _ = sepolia_rpc("eth_sendRawTransaction", [built["raw"]])
         if "result" not in sb:
             rec = self._attempt("ethereum", src, dst, "ETH", "failed", "eth_sendRawTransaction refused", "transfer", receipt=sb, amount=str(amount))
@@ -770,11 +778,11 @@ class TestnetEngine:
         fee = None
         if rcpt:
             fee = str(Decimal(_int(rcpt["gasUsed"]) * _int(rcpt["effectiveGasPrice"])) / Decimal(10**18)) + " ETH"
-        rec = self._record({"tx_id": "tn-" + secrets.token_hex(6), "chain": "ethereum", "network": "sepolia", "msg_sender": built["recovered_msg_sender"],
-                                 "recipient": dst, "asset": "ETH", "amount": str(amount), "tx_hash": h, "explorer_url": f"https://sepolia.etherscan.io/tx/{h}",
+        rec = self._record({"tx_id": "tn-" + secrets.token_hex(6), "chain": "ethereum", "network": "local-validator" if eth_is_local() else "sepolia", "msg_sender": built["recovered_msg_sender"],
+                                 "recipient": dst, "asset": "ETH", "amount": str(amount), "tx_hash": h, "explorer_url": None if eth_is_local() else f"https://sepolia.etherscan.io/tx/{h}",
                                  "status": "confirmed" if rcpt and rcpt.get("status") == "0x1" else ("failed" if rcpt else "unconfirmed"), "fee_paid": fee,
                                  "block_or_slot": _int(rcpt["blockNumber"]) if rcpt else None, "quote_id": quote_id, "raw_receipt_json": rcpt, "kind": "transfer",
-                                 "note": "Ethereum Sepolia ETH transfer from the ephemeral testnet-only desk key"})
+                                 "note": ("Ethereum local validator (loopback)" if eth_is_local() else "Ethereum Sepolia") + " ETH transfer from the ephemeral testnet-only desk key"})
         return {"chain": "ethereum", "network": "Ethereum Sepolia", "tx_hash": h, "msg_sender_nonce": nonce, "transaction": rec}
 
     # ---- status ----

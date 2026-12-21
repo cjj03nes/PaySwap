@@ -91,10 +91,10 @@ def _aid(tmp, email):
 
 
 # ---- M-1: owner-only desk signing ------------------------------------------------------------------------------------------------------
-def test_m1_non_owner_cannot_trigger_desk_faucet_or_trade(srv):
+def test_m1_non_owner_cannot_trigger_desk_trade(srv):
     base, _ = srv
     user = _login(base, "t248u-nonowner@example.com")
-    for path in ("/api/testnet/faucet", "/api/testnet/trade"):
+    for path in ("/api/testnet/trade",):
         st, r, _ = _http(base + path, "POST", {"chain": "stellar"}, cookie=user)
         assert st == 403 and r["error"]["code"] == "OWNER_ONLY", (path, st, r)
         st, r, _ = _http(base + path, "POST", {"chain": "solana"})

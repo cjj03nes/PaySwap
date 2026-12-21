@@ -36,7 +36,7 @@
       "<p><strong>Solana Devnet</strong><br>desk <span class='mono'>" + esc(so.desk) + "</span>: " + esc(bal(so.desk_balance)) +
       "<br>recipient <span class='mono'>" + esc(so.recipient) + "</span></p>" +
       "<p><strong>Ethereum Sepolia</strong><br>desk <span class='mono'>" + esc(e.desk) + "</span>: " + esc(bal(e.desk_balance)) +
-      "<br>recipient <span class='mono'>" + esc(e.recipient) + "</span> <span class='muted'>(Sepolia faucets need a CAPTCHA / sign-in, so a 0 balance is expected until funded by hand)</span></p>";
+      "<br>recipient <span class='mono'>" + esc(e.recipient) + "</span> <span class='muted'>(a 0 balance means the desk is not funded on this test network yet)</span></p>";
   }
   async function loadStatus() {
     try {
@@ -99,11 +99,6 @@
   }
   async function refresh() { await Promise.all([loadStatus(), loadDb(), loadTxs(), loadMig(), loadIpfs()]); }
   $("tn-probe").onclick = async () => { try { const r = await post("/api/db/nodes/probe", {}); renderNodes(r.nodes); } catch (e) { $("tn-action").textContent = e.message; } };
-  document.querySelectorAll("[data-faucet]").forEach((b) => { b.onclick = async () => {
-    $("tn-action").textContent = "Requesting testnet faucet funds…";
-    try { $("tn-action").textContent = JSON.stringify(await post("/api/testnet/faucet", { chain: b.dataset.faucet }), null, 2); } catch (e) { $("tn-action").textContent = e.message; }
-    refresh();
-  }; });
   document.querySelectorAll("[data-trade]").forEach((b) => { b.onclick = async () => {
     const amt = { stellar: "1", solana: "0.01", ethereum: "0.0001" }[b.dataset.trade];
     $("tn-action").textContent = "Sending testnet transaction…";
