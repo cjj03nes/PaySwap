@@ -156,3 +156,44 @@ table.tn th,table.tn td{border-bottom:1px solid rgba(255,255,255,.08);padding:6p
 .ico-28{width:28px;height:28px}
 .ico-32{width:32px;height:32px}
 .ico-36{width:36px;height:36px}
+
+/* t280u / t281u: mobile responsiveness (320px–1280px+) & onchain UI */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,canvas,video{max-width:100%;height:auto}
+pre,code{max-width:100%;overflow-x:auto}
+.mono,.addr,.onchain-addr{overflow-wrap:anywhere;word-break:break-word}
+.wrap{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+footer.site{padding-bottom:max(36px,env(safe-area-inset-bottom))}
+.topbar{max-width:1180px;margin:0 auto;padding:14px max(22px,env(safe-area-inset-right)) 14px max(22px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.topbar .nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.topbar .nav a{color:var(--muted);font-weight:600;padding:6px 10px;border-radius:8px}
+.topbar .nav a.active,.topbar .nav a:hover{color:var(--text);background:var(--panel2);text-decoration:none}
+.container{max-width:1180px;margin:18px auto 0;padding:0 max(22px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.table-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-scroll>table{width:100%;min-width:520px}
+.onchain-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.onchain-rpc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.onchain-card,.onchain-rpc-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.onchain-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.onchain-addr{background:#0a1120;border:1px dashed var(--teal);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:6px}
+.onchain-meta{margin-top:6px}
+@media (max-width:900px){
+  .onchain-grid,.onchain-rpc-grid{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .topbar,.container,.wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .topbar .nav{width:100%;gap:8px}
+}
+@media (max-width:640px){
+  input,select,textarea{font-size:16px;min-height:44px}
+  button,.btn,.tab,.navlinks a,.topbar .nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .actions .btn,.row-actions .btn{flex:1 1 auto;text-align:center}
+  .status-strip{gap:8px;padding:12px 14px}
+  .hero.simple{padding:36px 0 24px}
+  .drawer .panel{width:100%;padding:16px}
+  .table-scroll>table{min-width:480px}
+}
+@media (pointer:coarse){
+  button,.btn,.tab,.navlinks a,.topbar .nav a{min-height:44px}
+}

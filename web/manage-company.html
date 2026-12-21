@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ENCREAZE — Manage Company (Owner Only, PAPER)</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -21,6 +21,18 @@
       <h1>Manage Company — Owner &amp; Founder Console</h1>
       <p class="muted">Strictly restricted to the owner &amp; founder account <code id="owner-email-label">configured on the server</code>. Paper accounting only — all balances start at $0.00. LIVE trading is OFF. Visa ledger, bank/ACH/wire transfers, and debit card rails are <strong>NOT CONNECTED</strong>.</p>
       <div id="company-status" class="muted">Loading company paper overview…</div>
+    </section>
+
+    <section class="card" id="onchain-mainnet-card">
+      <h2>Onchain Compatibility &amp; Mainnet Readiness <span class="badge nc-badge">NONCUSTODIAL</span></h2>
+      <p class="small muted">Connect public wallet addresses via Solana (Phantom / Solflare), Ethereum EVM (EIP-1193 / EIP-6963), or Stellar (Freighter). Never asks for seed phrases or private keys.</p>
+      <div id="oc-wallets-grid" class="onchain-grid"></div>
+      <div id="oc-save-msg" class="small muted mt-8" aria-live="polite"></div>
+      <h3>Your Account Onchain Addresses</h3>
+      <div id="oc-acct-addrs" class="mt-8"><p class="small muted">Loading account public addresses…</p></div>
+      <h3>Live Mainnet RPC Probes</h3>
+      <div class="row-actions"><button type="button" class="btn sm" id="oc-rpc-refresh">Refresh Live Mainnet RPCs</button></div>
+      <div id="oc-rpc-out" class="mt-8"><p class="small muted">Click Refresh Live Mainnet RPCs (owner login required) to probe live Solana, Ethereum, and Stellar mainnet nodes.</p></div>
     </section>
 
     <section class="card" id="company-buckets">
@@ -93,5 +105,6 @@
     </section>
   </main>
   <script src="/static/company.js"></script>
+  <script src="/static/onchain.js"></script>
 </body>
 </html>

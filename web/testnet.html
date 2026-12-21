@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ENCREAZE — Testnet (Stellar Testnet · Solana Devnet · Ethereum Sepolia)</title>
   <link rel="icon" type="image/png" href="/static/encreaze-logo.png">
   <link rel="stylesheet" href="/static/style.css">
@@ -27,11 +27,23 @@
       <div id="tn-status" class="muted">Loading live testnet status…</div>
     </section>
 
+    <section class="card" id="onchain-mainnet-card">
+      <h2>Onchain Compatibility &amp; Mainnet Readiness <span class="badge nc-badge">NONCUSTODIAL</span></h2>
+      <p class="small muted">Connect public wallet addresses via Solana (Phantom / Solflare), Ethereum EVM (EIP-1193 / EIP-6963), or Stellar (Freighter). Never asks for seed phrases or private keys.</p>
+      <div id="oc-wallets-grid" class="onchain-grid"></div>
+      <div id="oc-save-msg" class="small muted mt-8" aria-live="polite"></div>
+      <h3>Your Account Onchain Addresses</h3>
+      <div id="oc-acct-addrs" class="mt-8"><p class="small muted">Loading account public addresses…</p></div>
+      <h3>Live Mainnet RPC Probes</h3>
+      <div class="row-actions"><button type="button" class="btn sm" id="oc-rpc-refresh">Refresh Live Mainnet RPCs</button></div>
+      <div id="oc-rpc-out" class="mt-8"><p class="small muted">Click Refresh Live Mainnet RPCs (owner login required) to probe live Solana, Ethereum, and Stellar mainnet nodes.</p></div>
+    </section>
+
     <section class="card">
       <h2>Live node telemetry</h2>
       <div class="row-actions"><button class="btn sm" id="tn-probe">Probe nodes now</button></div>
-      <table class="tn"><thead><tr><th>Node</th><th>Network</th><th>RPC</th><th>Status</th><th>Block / slot / ledger</th><th>Latency ms</th><th>Chain id</th><th>Checked (UTC)</th></tr></thead>
-        <tbody id="tn-nodes"><tr><td colspan="8" class="muted">…</td></tr></tbody></table>
+      <div class="table-scroll"><table class="tn"><thead><tr><th>Node</th><th>Network</th><th>RPC</th><th>Status</th><th>Block / slot / ledger</th><th>Latency ms</th><th>Chain id</th><th>Checked (UTC)</th></tr></thead>
+        <tbody id="tn-nodes"><tr><td colspan="8" class="muted">…</td></tr></tbody></table></div>
     </section>
 
     <section class="card">
@@ -49,14 +61,14 @@
     <section class="card">
       <h2>msg.sender &amp; node database (SQLite)</h2>
       <div id="tn-db" class="muted">…</div>
-      <table class="tn"><thead><tr><th>msg.sender (public address)</th><th>Chain</th><th>Account</th><th>Ownership signature verified</th><th>Nonce</th><th>Last seen (UTC)</th></tr></thead>
-        <tbody id="tn-senders"><tr><td colspan="6" class="muted">…</td></tr></tbody></table>
+      <div class="table-scroll"><table class="tn"><thead><tr><th>msg.sender (public address)</th><th>Chain</th><th>Account</th><th>Ownership signature verified</th><th>Nonce</th><th>Last seen (UTC)</th></tr></thead>
+        <tbody id="tn-senders"><tr><td colspan="6" class="muted">…</td></tr></tbody></table></div>
     </section>
 
     <section class="card">
       <h2>Testnet transactions</h2>
-      <table class="tn"><thead><tr><th>Chain</th><th>Kind</th><th>Status</th><th>msg.sender</th><th>Amount</th><th>Fee</th><th>Block / slot / ledger</th><th>Transaction</th><th>Note</th></tr></thead>
-        <tbody id="tn-txs"><tr><td colspan="9" class="muted">…</td></tr></tbody></table>
+      <div class="table-scroll"><table class="tn"><thead><tr><th>Chain</th><th>Kind</th><th>Status</th><th>msg.sender</th><th>Amount</th><th>Fee</th><th>Block / slot / ledger</th><th>Transaction</th><th>Note</th></tr></thead>
+        <tbody id="tn-txs"><tr><td colspan="9" class="muted">…</td></tr></tbody></table></div>
     </section>
 
     <section class="card">
@@ -69,8 +81,8 @@
         <button class="btn sm" id="tn-pin-reserves">Pin encrypted reserves snapshot</button>
       </div>
       <pre id="tn-ipfs-action" class="mono small"></pre>
-      <table class="tn"><thead><tr><th>CID</th><th>Type</th><th>Encrypted</th><th>Size (B)</th><th>SHA-256</th><th>Tiers</th><th>Created (UTC)</th></tr></thead>
-        <tbody id="tn-ipfs-rows"><tr><td colspan="7" class="muted">…</td></tr></tbody></table>
+      <div class="table-scroll"><table class="tn"><thead><tr><th>CID</th><th>Type</th><th>Encrypted</th><th>Size (B)</th><th>SHA-256</th><th>Tiers</th><th>Created (UTC)</th></tr></thead>
+        <tbody id="tn-ipfs-rows"><tr><td colspan="7" class="muted">…</td></tr></tbody></table></div>
     </section>
 
     <section class="card">
@@ -79,5 +91,6 @@
     </section>
   </main>
   <script src="/static/testnet.js"></script>
+  <script src="/static/onchain.js"></script>
 </body>
 </html>

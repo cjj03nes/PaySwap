@@ -3,9 +3,9 @@
 let IO = null, WL = null;
 const fam = (c) => c.family;
 function detect() {
-  const w = window, eth = w.ethereum, sol = w.solana || (w.phantom && w.phantom.solana);
+  const w = window, eth = w.ethereum, sol = (w.phantom && w.phantom.solana) || w.solflare || w.solana, xlm = w.freighterApi;
   return {
-    evm: !!eth, solana: !!sol, bitcoin: !!w.unisat, pi: !!w.Pi, stellar: false,
+    evm: !!eth, solana: !!sol, bitcoin: !!w.unisat, pi: !!w.Pi, stellar: !!xlm,
     names: {"Brave": !!((eth && eth.isBraveWallet) || (sol && sol.isBraveWallet)), "MetaMask": !!(eth && eth.isMetaMask && !eth.isBraveWallet), "Zerion": !!((eth && eth.isZerion) || w.zerionWallet),
       "Pi Network": !!w.Pi, "Google (Chrome)": /Chrome\//.test(navigator.userAgent)}
   };

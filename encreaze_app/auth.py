@@ -24,6 +24,7 @@ from . import interop as I
 from . import config as C
 from .encryption import AtRestCipher
 from .noncustodial import NCError, PublicWalletRegistry
+from .account_addresses import generate_account_addresses
 
 ITER = 600_000
 SESSION_TTL = 12 * 3600
@@ -174,7 +175,13 @@ class Auth:
                 aid = secrets.token_hex(8)
             # t205u: every account gets its own random id -> its own ledger directory and balance (starts at $0.00, t206u). No funds are credited.
             # t228u: NO wallet is generated here. The owner creates it in their browser after logging in (noncustodial).
-            d["users"][e] = {"email": e, "id": aid, "pw": new_hash, "created": _now(), "wallets": {}}
+            # t281u: automatically generate cryptographic Solana, Ethereum (EIP-55), and Stellar wallet & asset addresses
+            # upon account creation; private key material is strictly encrypted at rest via AtRestCipher (AES-256-GCM).
+            acct_addrs, acct_keys_zpe = generate_account_addresses(aid, self.zpe)
+            d["users"][e] = {
+                "email": e, "id": aid, "pw": new_hash, "created": _now(),
+                "wallets": {}, "account_addresses": acct_addrs, "account_keys_zpe": acct_keys_zpe,
+            }
             self._save(d)
         return {"email": e, "status": self.SIGNUP_GENERIC}
 
@@ -273,6 +280,32 @@ class Auth:
             return False
         with self.lock:
             return self.sessions.pop(hashlib.sha256(tok.encode()).hexdigest(), None) is not None
+
+    def account_addresses(self, email: str | None) -> dict | None:
+        """t281u: Return the account's public onchain wallet & asset addresses (NEVER any private key material).
+        Lazily provisions addresses if an older pre-t281u account does not have them yet."""
+        if not email:
+            return None
+        e = self.norm_email(email)
+        with self.lock:
+            d = self._load()
+            u = d["users"].get(e)
+            if not isinstance(u, dict):
+                return None
+            if not u.get("account_addresses"):
+                aid = str(u.get("id") or e)
+                acct_addrs, acct_keys_zpe = generate_account_addresses(aid, self.zpe)
+                u["account_addresses"] = acct_addrs
+                u["account_keys_zpe"] = acct_keys_zpe
+                self._save(d)
+            addrs = u["account_addresses"]
+            return {
+                "chains": dict(addrs.get("chains") or {}),
+                "assets": {k: dict(v) for k, v in (addrs.get("assets") or {}).items()},
+                "generated_at": addrs.get("generated_at"),
+                "keys_encrypted_at_rest": True,
+                "cipher": "AES-256-GCM",
+            }
 
     def account_id(self, email: str) -> str:
         """t205u: the account's own id (16 hex chars). Accounts created before t205u get one assigned once (the accounts file was empty when this shipped)."""

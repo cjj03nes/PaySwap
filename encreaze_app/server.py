@@ -232,7 +232,8 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
         "/api/account-wallet": lambda q, u: account_wallet(u),
         "/api/wallet/specs": lambda q, u: wallet_specs(u),
         "/api/wallets": lambda q, u: {"wallets": wl(u), "chains": chains_for(A(u)) if (u and pool is not None) else list(I.CHAINS), "stored": "public addresses only"},
-        "/api/auth/me": lambda q, u: {"logged_in": bool(u), "email": u, "is_owner": auth.is_owner(u), "account": (auth.account_id(u) if (u and pool is not None) else None), "zeropoint_encryption": auth.encryption_status()["enabled"]},
+        "/api/auth/me": lambda q, u: {"logged_in": bool(u), "email": u, "is_owner": auth.is_owner(u), "account": (auth.account_id(u) if (u and pool is not None) else None), "zeropoint_encryption": auth.encryption_status()["enabled"], "account_addresses": (auth.account_addresses(u) if u else None)},
+        "/api/account/addresses": lambda q, u: {"email": u, "account": (auth.account_id(u) if (u and pool is not None) else None), **(auth.account_addresses(u) or {}), "stored": "public addresses exposed; private keys encrypted at rest via zeropointEncryption AES-256-GCM"},
     }
     post_routes = {
         "/api/receive": lambda b, u: A(u).record_receive(b),
