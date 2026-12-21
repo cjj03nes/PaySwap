@@ -25,7 +25,9 @@ from . import launch as LG
 from . import noncustodial as NC
 from . import guard as G
 from .company import CompanyError, CompanyLedger
-from . import visa_adapter as VISA  # t265u: Visa adapter (status only; Visa stays NOT CONNECTED)
+from . import visa_adapter as VISA  # t265u/t273u: Visa Developer mTLS adapter (NOT_CONNECTED by default)
+from . import mainnet as MN        # t273u: multi-factor mainnet arming gate + read-only RPC probes
+from . import live_trading as LT   # t273u: live trading controller + persistent emergency kill-switch
 from . import private_env as PE
 from .aggregators import ReadOnlyAggregators
 from . import migrations as MIG
@@ -333,8 +335,64 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
             raise SiteError(403, "OWNER_ONLY", "Manage Company is restricted to the owner & founder account only")
         return u
 
+    _live_data_dir = Path(auth.path).parent.parent / "data"
+
+    def _ve(fn):
+        try:
+            return fn()
+        except VISA.VisaAdapterError as e:
+            raise SiteError(e.status, e.code, e.message) from None
+
+    def _le(fn):
+        try:
+            return fn()
+        except (LT.LiveTradingError, MN.MainnetError) as e:
+            raise SiteError(e.status, e.code, e.message, e.extra) from None
+
+    def _mainnet_readiness(q, u):
+        require_owner(u)
+        probe_flag = (_q1(q, "probe", "0") or "0").lower() in ("1", "true", "yes")
+        out = {
+            "mainnet": MN.mainnet_arm_status(data_dir=_live_data_dir),
+            "live_trading": LT.live_trading_status(data_dir=_live_data_dir),
+            "visa": VISA.status(data_dir=_live_data_dir),
+            "private_env": PE.private_env_status(),
+        }
+        if probe_flag:
+            out["rpc_probes"] = MN.probe_mainnet_rpcs()
+        return out
+
+    def _live_kill_switch(b, u):
+        require_owner(u)
+        action = str((b or {}).get("action") or "engage").strip().lower()
+        actor = acct_of(u) or "owner"
+        if action == "engage":
+            reason = str((b or {}).get("reason") or "owner emergency halt").strip()
+            ks = LT.engage_kill_switch(reason=reason, actor=actor, data_dir=_live_data_dir)
+        elif action == "disengage":
+            ks = _le(lambda: LT.disengage_kill_switch(actor=actor, data_dir=_live_data_dir))
+        elif action == "status":
+            ks = LT.kill_switch_status(data_dir=_live_data_dir)
+        else:
+            raise SiteError(400, "INVALID_ACTION", "action must be one of: engage, disengage, status")
+        st = LT.live_trading_status(data_dir=_live_data_dir)
+        return {"action": action, "kill_switch": ks, "live_trading_armed": st["armed"], "mainnet_writes_blocked": not st["armed"]}
+
+    def _live_preflight(b, u):
+        require_owner(u)
+        actor = acct_of(u) or "owner"
+        return _le(lambda: LT.evaluate_live_order(b or {}, actor=actor, data_dir=_live_data_dir))
+
+    def _visa_probe(q, u):
+        require_owner(u)
+        return _ve(lambda: VISA.probe_helloworld(data_dir=_live_data_dir))
+
     get_routes["/api/company/overview"] = lambda q, u: (require_owner(u), company.overview())[1]
-    get_routes["/api/company/visa"] = lambda q, u: (require_owner(u), {"visa": VISA.status(), "private_env": PE.private_env_status()})[1]
+    get_routes["/api/company/visa"] = lambda q, u: (require_owner(u), {"visa": VISA.status(data_dir=_live_data_dir), "private_env": PE.private_env_status()})[1]
+    get_routes["/api/company/visa/probe"] = _visa_probe
+    get_routes["/api/mainnet/readiness"] = _mainnet_readiness
+    post_routes["/api/live/kill-switch"] = _live_kill_switch
+    post_routes["/api/live/preflight"] = _live_preflight
     get_routes["/api/company/ledger"] = lambda q, u: (require_owner(u), company.ledger())[1]
     post_routes["/api/company/action"] = lambda b, u: (require_owner(u), company.action(b))[1]
     post_routes["/api/company/distribute-yield"] = lambda b, u: (require_owner(u), company.distribute_yield(b))[1]

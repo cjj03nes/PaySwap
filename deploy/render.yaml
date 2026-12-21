@@ -75,7 +75,24 @@ services:
         sync: false
       - key: ENCREAZE_VISA_KEY_PEM
         sync: false
+      - key: ENCREAZE_VISA_CA_BUNDLE_PEM
+        sync: false
       - key: ENCREAZE_VISA_API_BASE_URL
+        sync: false
+      - key: ENCREAZE_VISA_LIVE_ARMED
+        sync: false
+      # t273u: Multi-factor mainnet & live-trading arming placeholders (all DISARMED / OFF by default).
+      - key: ENCREAZE_MAINNET_ARMED
+        sync: false
+      - key: ENCREAZE_SOLANA_MAINNET_ARMED
+        sync: false
+      - key: ENCREAZE_ETH_MAINNET_ARMED
+        sync: false
+      - key: ENCREAZE_LIVE_MAX_TX_USD
+        sync: false
+      - key: ENCREAZE_LIVE_MAX_DAILY_USD
+        sync: false
+      - key: ENCREAZE_LIVE_MAX_SLIPPAGE_BPS
         sync: false
       # Staging stays PAPER + TESTNET: STELLAR_MAINNET_ARMED is intentionally absent and must remain unset.
 

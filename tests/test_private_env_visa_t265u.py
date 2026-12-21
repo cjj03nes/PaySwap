@@ -96,14 +96,17 @@ def test_visa_not_connected_by_default():
 
 
 def test_visa_sandbox_only_guard(monkeypatch):
+    monkeypatch.delenv("ENCREAZE_VISA_LIVE_ARMED", raising=False)
+    monkeypatch.delenv("ENCREAZE_MAINNET_ARMED", raising=False)
     monkeypatch.setenv("ENCREAZE_VISA_API_BASE_URL", "https://api.visa.com")
     st = VISA.status()
-    assert st["sandbox"] is False and st["guard"] == "BLOCKED_NON_SANDBOX" and st["status"] == "NOT_CONNECTED"
+    assert st["sandbox"] is False and st["guard"] == "BLOCKED_LIVE_UNARMED" and st["status"] == "NOT_CONNECTED"
     with pytest.raises(VISA.VisaAdapterError) as e:
         VISA.request()
-    assert e.value.code == "VISA_SANDBOX_ONLY"
-    monkeypatch.setenv("ENCREAZE_VISA_ARMED", "1")
-    assert VISA.status()["guard"] == "NON_SANDBOX_ARMED" and VISA.status()["connected"] is False
+    assert e.value.code == "VISA_LIVE_BLOCKED" and e.value.status == 403
+    monkeypatch.setenv("ENCREAZE_VISA_LIVE_ARMED", "1")
+    monkeypatch.setenv("ENCREAZE_MAINNET_ARMED", "1")
+    assert VISA.status()["guard"] == "LIVE_ARMED" and VISA.status()["connected"] is False
 
 
 def test_visa_status_never_leaks_secret_values(monkeypatch):

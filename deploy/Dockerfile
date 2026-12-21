@@ -29,7 +29,7 @@ USER encreaze
 
 EXPOSE 8795
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3   CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8795/api/health', timeout=3)" || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3   CMD python3 -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get('PORT', '8795')}/api/health', timeout=3)" || exit 1
 
 # No --port: the server honours the platform PORT env var (Render sets it), defaulting to 8795.
 CMD ["python3", "-m", "encreaze_app", "serve", "--secure-cookies"]

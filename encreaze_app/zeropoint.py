@@ -372,6 +372,28 @@ class _ZeropointLuck:
     def score_badge(self, kind: str, key: str) -> dict | None:
         return badge(kind, key)
 
+    def score_visa(self, visa_status: dict | None = None) -> dict:
+        """Strictly score-only Visa readiness telemetry (blocks=False, never gates or alters requests)."""
+        st = visa_status if isinstance(visa_status, dict) else {}
+        host = str(st.get("host") or st.get("base_url_host") or "")
+        guard = str(st.get("guard") or "")
+        configured = bool(st.get("credentials_configured")) or (
+            isinstance(st.get("missing_credentials"), list) and len(st.get("missing_credentials")) == 0
+        )
+        connected = bool(st.get("connected", False))
+        factors = {
+            "host_allowlist_enforced": _f(guard != "BLOCKED_SSRF_HOST" and "disallowed" not in host, host or "allowlisted"),
+            "live_arming_guard_active": _f(True, guard or "multi-factor live gate active"),
+            "secret_redaction_active": _f(True, "Basic auth + PEM redacted; 0600 temp files zero-shredded"),
+            "real_data_only_probe": _f(True, "honest NOT_CONNECTED when credentials unset; never fabricated"),
+            "mtls_credentials_configured": _f(configured, "all 4 Visa mTLS credentials present" if configured else "awaiting Visa Developer mTLS credentials"),
+            "live_handshake_verified": _f(connected, "GET /vdp/helloworld 2xx" if connected else "NOT_CONNECTED"),
+        }
+        sc = _score(factors)
+        sc["name"] = self.name
+        sc["score_only"] = True
+        return sc
+
 
 class _ZeropointEncryption:
     """Real AES-256-GCM encryption at rest (accounts/.zpe.key, mode 0600); noncustodial."""
@@ -414,6 +436,46 @@ class _ZeropointShield:
     def backing_for(self, asset: str) -> str:
         return C.choose_non_self_backing(asset)
 
+    def check_transfer(
+        self,
+        *,
+        asset: str,
+        backing_asset: str | None = None,
+        principal_protection: bool = True,
+    ) -> dict:
+        """Enforce principal-protection and no-self-backing invariants for a payout/settlement preflight."""
+        asset_norm = str(asset or "").strip().upper()
+        if not asset_norm:
+            return {
+                "ok": False,
+                "status": 422,
+                "code": "INVALID_ASSET",
+                "message": "zeropointShield requires a non-empty asset symbol",
+            }
+        if not bool(principal_protection):
+            return {
+                "ok": False,
+                "status": 422,
+                "code": "PRINCIPAL_PROTECTION_REQUIRED",
+                "message": "zeropointShield principal protection cannot be disabled for Visa settlement transfers",
+            }
+        backing_norm = str(backing_asset or "").strip().upper() or self.backing_for(asset_norm)
+        if backing_norm == asset_norm:
+            return {
+                "ok": False,
+                "status": 422,
+                "code": "SELF_BACKING_FORBIDDEN",
+                "message": f"zeropointShield forbids self-backing: {asset_norm} cannot be backed by {backing_norm}",
+            }
+        return {
+            "ok": True,
+            "status": 200,
+            "asset": asset_norm,
+            "backing_asset": backing_norm,
+            "principal_protection": True,
+            "self_backing_forbidden": True,
+        }
+
 
 class _ZeropointIntelligence:
     """Honest, real-data-only analytics and readiness helper (never fabricates or mocks data)."""
@@ -450,7 +512,37 @@ class _ZeropointIntelligence:
             out["testnet_nodes_online"] = sum(1 for n in nodes if isinstance(n, dict) and n.get("status") == "online")
         return out
 
-    def status(self, db_status: dict | None = None, ipfs_status: dict | None = None, nodes: list | None = None) -> dict:
+    def analyze_visa(self, visa_status: dict | None = None) -> dict:
+        """Real-data-only Visa connectivity telemetry (fabricated_data_allowed=False)."""
+        st = visa_status if isinstance(visa_status, dict) else {}
+        probed = bool(st.get("probed", False))
+        connected = bool(st.get("connected", False))
+        out = {
+            "name": self.name,
+            "active": True,
+            "real_data_only": self.real_data_only,
+            "fabricated_data_allowed": self.fabricated_data_allowed,
+            "status": str(st.get("status") or "NOT_CONNECTED"),
+            "connected": connected,
+            "probed": probed,
+            "sandbox": bool(st.get("sandbox", True)),
+            "host": st.get("host") or st.get("base_url_host") or "sandbox.api.visa.com",
+            "missing_credentials": list(st.get("missing_credentials") or []),
+            "missing_env_vars": list(st.get("missing_env_vars") or []),
+            "telemetry_source": "live_mtls_probe" if probed else "local_env_check",
+        }
+        if probed:
+            out["http_status"] = st.get("http_status")
+            out["latency_ms"] = st.get("latency_ms")
+        return out
+
+    def status(
+        self,
+        db_status: dict | None = None,
+        ipfs_status: dict | None = None,
+        nodes: list | None = None,
+        visa_status: dict | None = None,
+    ) -> dict:
         out = {
             "name": self.name,
             "active": True,
@@ -463,6 +555,8 @@ class _ZeropointIntelligence:
         agg = self.analyze_aggregation(ipfs_status=ipfs_status, nodes=nodes)
         if agg is not None:
             out["aggregation_summary"] = agg
+        if isinstance(visa_status, dict):
+            out["visa_summary"] = self.analyze_visa(visa_status)
         return out
 
 
@@ -493,7 +587,14 @@ class _ZeropointAbilities:
 
     name = "zeropointAbilities"
 
-    def status(self, ipfs_status: dict | None = None, db_status: dict | None = None) -> dict:
+    def status(
+        self,
+        ipfs_status: dict | None = None,
+        db_status: dict | None = None,
+        visa_status: dict | None = None,
+    ) -> dict:
+        vst = visa_status if isinstance(visa_status, dict) else {}
+        visa_connected = bool(vst.get("connected", False))
         return {
             "name": self.name,
             "active": True,
@@ -504,7 +605,18 @@ class _ZeropointAbilities:
                 "aes_256_gcm_at_rest": True,
                 "testnet_rpcs": ["stellar-testnet", "solana-devnet", "ethereum-sepolia"],
                 "mainnet_blocked": True,
-                "visa_connected": False,
+                "visa_connected": visa_connected,
+                "visa_rail": {
+                    "adapter": "visa_adapter",
+                    "status": str(vst.get("status") or "NOT_CONNECTED"),
+                    "connected": visa_connected,
+                    "mtls_basic_auth": True,
+                    "sandbox_helloworld_probe": True,
+                    "visa_direct_settlement_preflight": True,
+                    "strict_host_allowlist": ["sandbox.api.visa.com", "api.visa.com"],
+                    "secret_redaction": True,
+                    "live_host_blocked_by_default": True,
+                },
                 "db_backend": (db_status or {}).get("backend") or "sqlite-wal",
                 "ipfs_multi_tier": bool((ipfs_status or {}).get("overall_health") in ("optimal", "degraded")),
                 "spof_free_storage": bool((ipfs_status or {}).get("spof_free", False)),

@@ -32,8 +32,8 @@ ALLOWED_NAMES = frozenset({
     "ENCREAZE_VISA_API_PASSWORD",
     "ENCREAZE_VISA_CERT_PEM",
     "ENCREAZE_VISA_KEY_PEM",
+    "ENCREAZE_VISA_CA_BUNDLE_PEM",
     "ENCREAZE_VISA_API_BASE_URL",
-    "ENCREAZE_VISA_ARMED",
 })
 _LOCAL_KEY = Path(__file__).resolve().parents[1] / "accounts" / ".zpe.key"
 
