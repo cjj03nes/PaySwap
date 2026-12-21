@@ -158,10 +158,46 @@ def private_env_status() -> dict:
             "master_key_source": ("env" if os.environ.get(MASTER_KEY_ENV, "").strip() else ("local_key_file" if _LOCAL_KEY.is_file() else "none"))}
 
 
+LOCAL_PRIVATE_ENV_FILE = Path(__file__).resolve().parents[1] / ".env.private"   # t288u: local-only (0600, gitignored, never exported)
+LOCAL_PRIVATE_ENV_FILE_ENV = "ENCREAZE_PRIVATE_ENV_FILE"   # optional override of the local file path (tests point it at a temp path)
+
+
+def _local_private_env_path() -> Path:
+    override = os.environ.get(LOCAL_PRIVATE_ENV_FILE_ENV, "").strip()
+    return Path(override) if override else LOCAL_PRIVATE_ENV_FILE
+
+
+def load_local_private_file() -> dict:
+    """t288u: read whitelisted KEY=VALUE lines from the local .env.private file (if present). Never logs or returns values elsewhere.
+    Only ALLOWED_NAMES are accepted, so the file can never arm mainnet or change unrelated settings."""
+    out: dict = {}
+    try:
+        path = _local_private_env_path()
+        if not path.is_file():
+            return out
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip().removeprefix("export ").strip()
+            v = v.strip().strip('"').strip("'")
+            if k in ALLOWED_NAMES and v:
+                out[k] = v
+    except (OSError, UnicodeDecodeError):
+        return {}
+    return out
+
+
 def get_private(name: str, default: str = "") -> str:
-    """Individual environment variable wins when set and non-empty; otherwise the private encrypted bundle; otherwise default."""
+    """Individual environment variable wins when set and non-empty; otherwise the local .env.private file (t288u);
+    otherwise the private encrypted bundle; otherwise default."""
     v = os.environ.get(name, "")
     if isinstance(v, str) and v.strip():
         return v.strip()
+    if name in ALLOWED_NAMES:
+        fv = load_local_private_file().get(name, "")
+        if fv:
+            return fv
     bv = load_private_env().get(name, "")
     return bv.strip() if isinstance(bv, str) and bv.strip() else default

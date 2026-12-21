@@ -9,6 +9,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # t265u: tests always run with synthetic owner / treasury values (public addresses of well-known fixtures), regardless of the operator environment.
+# t288u: tests never read the operator's local .env.private (point the loader at a path that does not exist)
+os.environ["ENCREAZE_PRIVATE_ENV_FILE"] = str(Path(__file__).resolve().parent / "no-such-local-private-env")
 os.environ["ENCREAZE_OWNER_EMAIL"] = "owner@encreaze.example"
 os.environ["ENCREAZE_TREASURY_SOL_ADDRESS"] = "AyeRctPU7GBSgLbVtpUormHBoUGvSbpMtNMR6h8V8Cs1"
 os.environ["ENCREAZE_TREASURY_USDC_ADDRESS"] = "3iUfnjYKZuhDyUbVxFAGjX2bnpuU36gPPn4v9Q22dKEQ"

@@ -325,6 +325,20 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
     # t240u: owner-only Manage Company (owner account from ENCREAZE_OWNER_EMAIL), read-only DEX aggregators, migrations dry-run, async simulationReport, wide-range math, encryption status
     company_root = (pool.root.parent if pool is not None else app.dir)
     company = CompanyLedger(company_root)
+
+    def _owner_account_resolver(email):
+        """t288u: look up the configured owner account (read-only apart from lazy address provisioning) for interest-allocation attribution."""
+        if pool is None or not email:
+            return None
+        try:
+            users = auth._load().get("users", {})
+        except Exception:
+            return None
+        if email not in users:
+            return {"account_id": None, "addresses": None}
+        return {"account_id": auth.account_id(email), "addresses": auth.account_addresses(email)}
+
+    company.owner_resolver = _owner_account_resolver
     aggs = ReadOnlyAggregators()
     sim_runner = SimulationRunner()
 

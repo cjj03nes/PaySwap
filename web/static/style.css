@@ -269,3 +269,18 @@ footer.site{padding-bottom:max(36px,env(safe-area-inset-bottom))}
    without scrolling the prices table sideways. */
 #prices-card td.recv-cell{white-space:normal}
 #prices-card td.recv-cell .recv-addr{white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+
+/* t288u: Manage Company contract interest allocations + Address to */
+.address-to-group{display:grid;gap:8px;grid-template-columns:1fr;border:1px dashed var(--teal);border-radius:10px;padding:10px;margin:8px 0}
+.address-to-group input,.address-to-group select{width:100%;max-width:100%;box-sizing:border-box}
+.interest-rule{border-top:1px solid rgba(255,255,255,.08);padding:8px 0}
+.interest-share{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:3px 0 3px 8px}
+.interest-share .interest-pct{font-weight:700;min-width:3.2em}
+.interest-share .small{flex-basis:100%;overflow-wrap:anywhere}
+.transfer-history td,.transfer-history th{padding:6px 8px;vertical-align:top}
+.transfer-history code.addr{padding:2px 6px;font-size:12.5px}
+@media (min-width:769px){.address-to-group{grid-template-columns:1fr 1fr}.address-to-group label[for="co-address-to"],.address-to-group p{grid-column:1 / -1}}
+/* t288u: transfer history reads horizontally on phones (scroll sideways inside its wrapper, no letter-stacking) */
+.transfer-history{min-width:560px}
+.transfer-history td:not(:nth-child(4)),.transfer-history th{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.transfer-history td:nth-child(4),.transfer-history td:nth-child(4) code{white-space:nowrap;overflow-wrap:normal;word-break:normal}

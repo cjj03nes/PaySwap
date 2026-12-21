@@ -33,6 +33,55 @@
     ).join("");
 
     document.getElementById("ledger-out").textContent = JSON.stringify(ov.recent_entries || [], null, 2);
+
+    // t288u: contract interest allocations connected to the owner account
+    const cia = ov.contract_interest_allocations || {};
+    const conn = cia.owner_connection || {};
+    const ownerEl = document.getElementById("co-interest-owner");
+    if (ownerEl) {
+      ownerEl.textContent = "Owner account: " + (conn.owner_email || ov.owner_and_founder || "configured on the server") +
+        (conn.owner_account_id ? (" · account id " + conn.owner_account_id) : "") +
+        " · connected: " + (conn.connected ? "yes (owner account registered)" : "no (owner account not registered on this server yet)") +
+        " · owner shares are attributed to this account.";
+    }
+    const rulesEl = document.getElementById("co-interest-rules");
+    if (rulesEl) {
+      rulesEl.innerHTML = (cia.rules || []).map(r =>
+        '<div class="interest-rule"><strong>' + esc(r.what) + '</strong> <span class="small muted">(' + esc(r.source) + ')</span>' +
+        (r.shares || []).map(sh =>
+          '<div class="interest-share"><span class="interest-pct">' + esc(sh.pct) + '%</span> <span>' + esc(sh.label) + '</span>' +
+          (sh.address !== undefined ? ('<div class="small">→ <code class="addr">' + esc(sh.address || "not configured") + '</code>' +
+            (sh.address_source ? (' <span class="muted">(' + esc(sh.address_source) + ')</span>') : '') +
+            ' · owner account <code>' + esc(sh.connected_owner_account || "") + '</code></div>') : '') +
+          '</div>').join("") + '</div>'
+      ).join("");
+    }
+
+    // t288u: Address to chain list + quick-fill options
+    const chainSel = document.getElementById("co-address-chain");
+    if (chainSel && chainSel.options.length <= 1) {
+      (ov.transfer_address_chains || []).forEach(c => {
+        const o = document.createElement("option");
+        o.value = c.chain; o.textContent = c.chain + " (" + c.asset + ")";
+        chainSel.appendChild(o);
+      });
+    }
+    const pick = document.getElementById("co-address-pick");
+    if (pick) {
+      pick.innerHTML = '<option value="">Choose a treasury / owner account receiving address…</option>' +
+        (ov.transfer_address_options || []).map((o, i) =>
+          '<option value="' + i + '">' + esc(o.label) + ' — ' + esc(o.address) + '</option>').join("");
+      pick._opts = ov.transfer_address_options || [];
+    }
+
+    const hist = document.getElementById("co-transfer-history");
+    if (hist) {
+      const rows = ov.transfer_history || [];
+      hist.innerHTML = rows.length ? ('<table class="transfer-history"><thead><tr><th>#</th><th>From</th><th>To bucket</th><th>Address to</th><th>Chain</th><th>Amount (USD)</th></tr></thead><tbody>' +
+        rows.slice().reverse().map(r => '<tr><td>' + esc(r.seq) + '</td><td>' + esc(r.from_bucket) + '</td><td>' + esc(r.to_bucket) + '</td><td><code class="addr">' +
+          esc(r.address_to || "—") + '</code></td><td>' + esc(r.address_chain || "—") + '</td><td>' + esc(r.amount_usd) + '</td></tr>').join("") +
+        '</tbody></table>') : '<p class="small muted">No paper transfers recorded yet.</p>';
+    }
   }
 
   async function refreshIpfs() {
@@ -72,8 +121,10 @@
     const toBucket = document.getElementById("co-to-bucket").value;
     const amount = document.getElementById("co-amount").value;
     const note = document.getElementById("co-note").value;
+    const addressTo = (document.getElementById("co-address-to") || {}).value || "";
+    const addressChain = (document.getElementById("co-address-chain") || {}).value || "auto";
     const body = action === "transfer"
-      ? { action, from_bucket: bucket, to_bucket: toBucket, amount_usd: amount, note }
+      ? { action, from_bucket: bucket, to_bucket: toBucket, amount_usd: amount, note, address_to: addressTo.trim(), address_chain: addressChain }
       : { action, bucket, amount_usd: amount, note };
     try {
       const res = await api("/api/company/action", {
@@ -81,7 +132,8 @@
         headers: { "Content-Type": "application/json", "X-Encreaze": "paper" },
         body: JSON.stringify(body),
       });
-      document.getElementById("co-result").textContent = "Recorded entry #" + res.entry.seq;
+      document.getElementById("co-result").textContent = "Recorded entry #" + res.entry.seq +
+        (res.entry.address_to ? (" · Address to: " + res.entry.address_to + " (" + res.entry.address_chain + ")") : "");
       render(res.overview);
     } catch (e) {
       document.getElementById("co-result").textContent = "Error: " + e.message;
@@ -120,6 +172,17 @@
       } catch (e) {
         out.textContent = "Error: " + e.message;
       }
+    });
+  }
+
+  const pickEl = document.getElementById("co-address-pick");
+  if (pickEl) {
+    pickEl.addEventListener("change", () => {
+      const o = (pickEl._opts || [])[Number(pickEl.value)];
+      if (!o) return;
+      document.getElementById("co-address-to").value = o.address;
+      const cs = document.getElementById("co-address-chain");
+      if (cs && Array.from(cs.options).some(op => op.value === o.chain)) cs.value = o.chain;
     });
   }
 

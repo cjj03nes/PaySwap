@@ -64,8 +64,25 @@
             <option value="encreaze_reserves">encreazeReserves</option>
             <option value="pbot_marketcap">$pBOT Paper Marketcap</option>
             <option value="contract_allocations">Contract Allocations</option>
+            <option value="address">Address to (onchain address below)</option>
           </select>
         </label>
+        <div id="co-address-to-group" class="address-to-group">
+          <label for="co-address-chain">Address to: chain
+            <select id="co-address-chain">
+              <option value="auto">Auto-detect from address</option>
+            </select>
+          </label>
+          <label for="co-address-pick">Address to: quick-fill from owner addresses
+            <select id="co-address-pick">
+              <option value="">Choose a treasury / owner account receiving address…</option>
+            </select>
+          </label>
+          <label for="co-address-to">Address to (destination onchain address)
+            <input id="co-address-to" type="text" name="address_to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Destination address (optional)">
+          </label>
+          <p class="small muted">Paper record only: the destination address is validated for its chain and saved in the transfer receipt and ledger. Nothing is signed or broadcast.</p>
+        </div>
         <label>Amount (USD, Paper)
           <input id="co-amount" type="text" placeholder="100.00" required>
         </label>
@@ -75,6 +92,14 @@
         <button type="submit">Record Paper Action</button>
       </form>
       <pre id="co-result" class="muted"></pre>
+      <h3>Transfer History</h3>
+      <div id="co-transfer-history" class="table-scroll"><p class="small muted">No paper transfers recorded yet.</p></div>
+    </section>
+
+    <section class="card" id="company-interest-allocations">
+      <h2>Contract Interest Allocations</h2>
+      <p class="muted" id="co-interest-owner">Loading contract interest allocations…</p>
+      <div id="co-interest-rules" class="table-scroll"></div>
     </section>
 
     <section class="card" id="company-portfolio">
