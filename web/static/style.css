@@ -108,7 +108,7 @@ tr.asset{cursor:pointer}tr.asset:hover{background:var(--panel2)}
   .kv{grid-template-columns:1fr;gap:2px}.kv div:nth-child(odd){margin-top:6px}
   .wl-in{width:100%;margin-top:6px}
   .addr{font-size:12.5px}
-  #assets,#wl-body table,#io-chains table{display:block;overflow-x:auto}
+  #wl-body table,#io-chains table{display:block;overflow-x:auto}
   footer.site .row{flex-direction:column;align-items:flex-start}
   .auth-card{margin:16px auto}
   .btn{padding:11px 16px}.btn.sm{padding:8px 12px}
@@ -197,3 +197,75 @@ footer.site{padding-bottom:max(36px,env(safe-area-inset-bottom))}
 @media (pointer:coarse){
   button,.btn,.tab,.navlinks a,.topbar .nav a{min-height:44px}
 }
+
+/* t286u: keep asset-list text horizontal and readable on phones.
+   #assets is the <tbody> of the Live prices table; an older mobile rule set it to display:block, which split the body
+   from the header columns and, with overflow-wrap:anywhere inherited from .card, squeezed every cell to ~1 character. */
+#prices-card table, #prices-card thead, #prices-card tbody, #prices-card tr{display:revert}
+#prices-card thead{display:table-header-group}
+#prices-card tbody{display:table-row-group}
+#prices-card tr{display:table-row}
+#prices-card th, #prices-card td{display:table-cell;overflow-wrap:normal;word-break:normal;white-space:nowrap;vertical-align:middle}
+#prices-card td.asset-name{white-space:nowrap}
+#prices-card .table-scroll>table{min-width:760px}
+#prices-card td.recv-cell{white-space:nowrap}
+.recv-addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap;overflow-wrap:normal;word-break:normal;display:inline-block;vertical-align:middle}
+.recv-copy{margin-left:8px;vertical-align:middle}
+.recv-none{white-space:nowrap}
+#pw-generated{margin:12px 0}
+#pw-generated .table-scroll>table{min-width:640px}
+#pw-generated th, #pw-generated td{white-space:nowrap;overflow-wrap:normal;word-break:normal;vertical-align:middle}
+.addr-table th, .addr-table td{overflow-wrap:normal;word-break:normal}
+.addr-table td.mono{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+#rc-extra .recv-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+#rc-extra .recv-addr{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+
+.recv-inline{display:none;margin-top:6px;white-space:normal}
+@media (max-width:768px){
+  .recv-inline{display:block}
+  #prices-card th.recv-col, #prices-card td.recv-cell{display:none}
+  #prices-card .table-scroll>table{min-width:0;width:100%}
+  #prices-card td.asset-name{white-space:normal}
+  #prices-card .recv-inline .recv-addr{white-space:normal;overflow-wrap:anywhere;word-break:break-word;display:inline}
+}
+
+/* t286u wallet copy: keep the Copy column visible on phones by letting the address wrap inside its own cell */
+@media (max-width:768px){
+  #pw-generated .table-scroll>table{min-width:0;width:100%}
+  #pw-generated td .recv-addr{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+}
+
+/* t286u: on phones the asset list becomes stacked rows so every column (symbol, chain, amount, balance, price)
+   stays on screen and horizontal. The table was ~640px wide inside a ~390px screen, which pushed those columns off to the side. */
+@media (max-width:768px){
+  #prices-card .table-scroll{overflow-x:visible}
+  #prices-card .table-scroll>table{display:block;width:100%;min-width:0}
+  #prices-card thead{display:none}
+  #prices-card tbody{display:block;width:100%}
+  #prices-card tbody tr.asset{
+    display:grid;
+    grid-template-columns:26px minmax(0,1fr) auto;
+    column-gap:8px;row-gap:3px;
+    width:100%;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    align-items:baseline;
+  }
+  #prices-card tbody tr.asset>td{display:block;width:auto;min-width:0;padding:0;border-bottom:0;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  #prices-card tbody tr.asset>td.recv-cell{display:none}
+  #prices-card tbody tr.asset>td:nth-child(1){grid-column:1;grid-row:1}
+  #prices-card tbody tr.asset>td.asset-name{grid-column:2;grid-row:1;white-space:normal;font-weight:600}
+  #prices-card tbody tr.asset>td:nth-child(7){grid-column:3;grid-row:1;text-align:right;font-weight:600}
+  #prices-card tbody tr.asset>td.sym{grid-column:2;grid-row:2}
+  #prices-card tbody tr.asset>td:nth-child(4){grid-column:3;grid-row:2;text-align:right}
+  #prices-card tbody tr.asset>td:nth-child(5){grid-column:2;grid-row:3;color:var(--muted)}
+  #prices-card tbody tr.asset>td:nth-child(6){grid-column:3;grid-row:3;text-align:right}
+  #prices-card tbody tr.asset .recv-inline{grid-column:1 / -1}
+  #prices-card tbody tr:not(.asset){display:block}
+  #prices-card tbody tr:not(.asset)>td{display:block;white-space:normal}
+}
+
+/* t286u desktop: let the receiving address wrap inside its column so the Copy button stays visible
+   without scrolling the prices table sideways. */
+#prices-card td.recv-cell{white-space:normal}
+#prices-card td.recv-cell .recv-addr{white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}

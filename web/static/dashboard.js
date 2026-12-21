@@ -1,5 +1,48 @@
 "use strict";
 let OV = null;
+
+// t286u: this account's generated public receiving addresses (GET /api/account/addresses). Public addresses only.
+let ACCT_ADDRS = null;
+const RECV_CHAIN_LABEL = {bitcoin: "Bitcoin", solana: "Solana", ethereum: "Ethereum", base: "Base", arbitrum: "Arbitrum", polygon: "Polygon", bnb: "BNB Chain", avalanche: "Avalanche", optimism: "Optimism", cronos: "Cronos", "ethereum-classic": "Ethereum Classic", hyperliquid: "Hyperliquid", robinhood: "Robinhood Chain", stellar: "Stellar", pi: "Pi Network", xrpl: "XRPL", litecoin: "Litecoin", dogecoin: "Dogecoin", tron: "Tron", "bitcoin-cash": "Bitcoin Cash", zcash: "Zcash"};
+function recvEntries(sym) {
+  if (!ACCT_ADDRS || !ACCT_ADDRS.assets) return [];
+  const A = ACCT_ADDRS.assets;
+  if (sym === "USDC") return [["USDC-SPL", "Solana (SPL)"], ["USDC-ERC20", "Ethereum (ERC-20)"], ["USDC-Stellar", "Stellar"]].filter(([k]) => A[k] && A[k].address).map(([k, label]) => ({label, chain: A[k].chain, address: A[k].address}));
+  if (sym === "USDT") return [["USDT-SPL", "Solana (SPL)"], ["USDT-ERC20", "Ethereum (ERC-20)"], ["USDT-TRC20", "Tron (TRC-20)"]].filter(([k]) => A[k] && A[k].address).map(([k, label]) => ({label, chain: A[k].chain, address: A[k].address}));
+  const it = A[sym];
+  if (!it || !it.address) return [];
+  return [{label: RECV_CHAIN_LABEL[it.chain] || it.chain, chain: it.chain, address: it.address}];
+}
+function recvInline(a) {
+  if (a.category || a.fiat) return "";
+  const e = recvEntries(a.symbol);
+  if (!e.length) return "";
+  return "<div class='recv-inline'>" + e.map((g) => "<div class='recv-line'>" + (e.length > 1 ? "<span class='small muted'>" + esc(g.label) + "</span> " : "") + "<span class='recv-addr'>" + esc(g.address) + "</span> <button type='button' class='btn sm ghost recv-copy' data-copy='" + esc(g.address) + "'>Copy</button></div>").join("") + "</div>";
+}
+function recvCell(a) {
+  if (a.category || a.fiat) return "<td class='recv-cell'><span class='recv-none muted'>—</span></td>";
+  const e = recvEntries(a.symbol);
+  if (!e.length) return "<td class='recv-cell'><span class='recv-none muted'>" + (ACCT_ADDRS ? "No address generated for this chain" : "Unavailable") + "</span></td>";
+  const first = e[0];
+  const more = e.length > 1 ? " <span class='small muted'>+" + (e.length - 1) + " more chains</span>" : "";
+  return "<td class='recv-cell'><span class='recv-addr' data-recv-chain='" + esc(first.label) + "'>" + esc(first.address) + "</span>" + more +
+    " <button type='button' class='btn sm ghost recv-copy' data-copy='" + esc(first.address) + "'>Copy</button></td>";
+}
+function copyText(btn) {
+  const val = btn.getAttribute("data-copy") || "";
+  if (!val || !navigator.clipboard || typeof navigator.clipboard.writeText !== "function") return;
+  navigator.clipboard.writeText(val).then(() => { const prev = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = prev; }, 1400); }).catch(() => {});
+}
+function bindCopyButtons(root) {
+  root.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); copyText(b); }));
+}
+function renderGeneratedWallet() {
+  const tb = $("pw-generated-rows"); if (!tb) return;
+  if (!ACCT_ADDRS || !ACCT_ADDRS.chains) { tb.innerHTML = "<tr><td colspan='3' class='muted'>Receiving addresses unavailable.</td></tr>"; return; }
+  const order = ["bitcoin", "solana", "ethereum", "base", "arbitrum", "polygon", "bnb", "avalanche", "optimism", "cronos", "ethereum-classic", "hyperliquid", "robinhood", "stellar", "pi", "xrpl", "litecoin", "dogecoin", "tron", "bitcoin-cash", "zcash"];
+  tb.innerHTML = order.filter((c) => ACCT_ADDRS.chains[c]).map((c) => "<tr><td>" + esc(RECV_CHAIN_LABEL[c] || c) + "</td><td><span class='recv-addr'>" + esc(ACCT_ADDRS.chains[c]) + "</span></td><td><button type='button' class='btn sm ghost recv-copy' data-copy='" + esc(ACCT_ADDRS.chains[c]) + "'>Copy</button></td></tr>").join("");
+  bindCopyButtons(tb);
+}
 const $ = (id) => document.getElementById(id);
 function show(el, obj, ok) { setStatus(el, ok ? "info" : "refused", "", "<pre class='plain'>" + esc(typeof obj === "string" ? obj : JSON.stringify(obj, null, 1)) + "</pre>"); }
 // t222u: results are shown as plain-language states with formatted numbers (no raw JSON / exception text); ghostSign = PAPER approval record
@@ -116,10 +159,11 @@ function renderAssets() {
     const num = a.sub_order || a.order, indent = a.parent ? " class='pl-26'" : "";
     const flag = a.mint_verified === false ? " <span class='err-t small'>(mint unverified)</span>" : "";
     const sep = "";
-    return sep + "<tr class='asset" + (a.parent ? " sub" : "") + "' data-sym='" + esc(a.symbol) + "'><td class='muted'>" + esc(num) + "</td><td" + indent + ">" + logoHtml(a.symbol) + esc(a.name) + flag + (a.category ? " <span class='small muted'>(" + kids.length + " individual stocks below)</span>" : "") + "</td><td class='sym'>" + esc(sym) +
-      "</td><td class='small muted'>" + esc(a.native_chain || (a.category ? "various" : a.fiat ? "fiat (no chain)" : "")) + "</td><td class='num'>" + (a.category ? "—" : fmtUnits(a.amount)) + "</td><td class='num'>" + bal + "</td><td class='num'>" + priceCell(p) + "</td></tr>";
+    return sep + "<tr class='asset" + (a.parent ? " sub" : "") + "' data-sym='" + esc(a.symbol) + "'><td class='muted'>" + esc(num) + "</td><td class='asset-name" + (a.parent ? " pl-26" : "") + "'>" + logoHtml(a.symbol) + esc(a.name) + flag + recvInline(a) + (a.category ? " <span class='small muted'>(" + kids.length + " individual stocks below)</span>" : "") + "</td><td class='sym'>" + esc(sym) +
+      "</td><td class='small muted'>" + esc(a.native_chain || (a.category ? "various" : a.fiat ? "fiat (no chain)" : "")) + "</td><td class='num'>" + (a.category ? "—" : fmtUnits(a.amount)) + "</td><td class='num'>" + bal + "</td><td class='num'>" + priceCell(p) + "</td>" + recvCell(a) + "</tr>";
   }).join("");
   document.querySelectorAll("tr.asset").forEach((tr) => tr.addEventListener("click", () => { location.hash = "asset=" + tr.dataset.sym; }));
+  bindCopyButtons($("assets"));
 }
 function renderForms() {
   const all = OV.assets.filter((a) => !a.category && !a.fiat).map((a) => [a.symbol, (a.symbol === "pBOT" ? "$pBOT" : a.symbol) + " · " + a.name]);
@@ -137,7 +181,23 @@ function renderForms() {
 }
 async function renderReceive() {
   try { const r = await api("/api/receive/" + encodeURIComponent($("rc-asset").value));
+    const gen = recvEntries($("rc-asset").value);
+    const extra = $("rc-extra"); if (extra) extra.innerHTML = "";
+    if (!r.address && gen.length) {
+      $("rc-addr").textContent = gen[0].address;
+      $("rc-label").textContent = "Receiving address — " + $("rc-asset").value + " on " + gen[0].label;
+      $("rc-path").textContent = "";
+      $("rc-chain-box").style.display = "none";
+      if (extra && gen.length > 1) extra.innerHTML = gen.slice(1).map((g) => "<div class='recv-line'><span class='small muted'>" + esc(g.label) + "</span><span class='recv-addr'>" + esc(g.address) + "</span><button type='button' class='btn sm ghost recv-copy' data-copy='" + esc(g.address) + "'>Copy</button></div>").join("");
+      if (extra) bindCopyButtons(extra);
+      $("rc-note").textContent = "Account receiving address generated when this account was created.";
+      return;
+    }
+    if (!r.address && !gen.length && ACCT_ADDRS) {
+      $("rc-addr").textContent = "No receiving address is generated for this asset's chain.";
+    } else {
     $("rc-addr").textContent = r.address || (r.wallet_status === "not_created" ? "Create your wallet first (Your wallet, above). You hold the keys." : "No receive address on file for this chain");
+    }
     $("rc-label").textContent = r.asset_address ? "Asset address — this account's own " + r.symbol + " address on " + r.network + " (receivable address)" :
       (r.personal && r.address ? "Receivable address — this account's own personal address" : "Receivable address");
     $("rc-path").textContent = r.asset_path ? "derivation path " + r.asset_path : "";
@@ -294,6 +354,7 @@ function renderStatus(err) {
 let OV_SEQ = 0, OV_APPLIED = 0, OV_BUSY = false, OV_GOOD_AT = 0;
 async function loadOverview() {
   const my = ++OV_SEQ, d = await api("/api/overview");
+  if (!ACCT_ADDRS) { try { ACCT_ADDRS = await api("/api/account/addresses"); } catch (_) { ACCT_ADDRS = null; } renderGeneratedWallet(); }
   if (my < OV_APPLIED) return false;
   OV_APPLIED = my; OV = d; OV_GOOD_AT = Date.now(); return true;
 }

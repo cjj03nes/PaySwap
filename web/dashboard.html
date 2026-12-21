@@ -6,7 +6,7 @@
   <button class="tab on" data-tab="receive">Receive</button><button class="tab" data-tab="send">Send</button><button class="tab" data-tab="swap">Swap</button><button class="tab" data-tab="farm">Farm</button><button class="tab" data-tab="stake">Stake</button><button class="tab" data-tab="xchain">Cross-chain</button></div>
   <div class="pane on" id="pane-receive"><label>Asset</label><select id="rc-asset"></select><label id="rc-label">Receivable address</label><div class="addr" id="rc-addr">…</div><div class="small muted mono" id="rc-path"></div>
    <div id="rc-chain-box"><label id="rc-chain-label">Chain address</label><div class="addr" id="rc-chain">…</div><div class="small muted mono" id="rc-chain-path"></div></div>
-   <div class="actions"><button class="btn sm ghost" id="rc-copy">Copy address</button></div><p class="small muted" id="rc-note"></p>
+   <div id="rc-extra"></div><div class="actions"><button class="btn sm ghost" id="rc-copy">Copy address</button></div><p class="small muted" id="rc-note"></p>
    <details><summary class="small muted">Record deposit</summary><div class="row2"><div><label>Amount</label><input id="rc-units" inputmode="decimal" placeholder="0.0"></div><div><label>Note (optional)</label><input id="rc-note-in" maxlength="200"></div></div>
    <div class="actions"><button class="btn sm" id="rc-record">Record deposit (paper)</button></div></details><div class="result" id="rc-res"></div></div>
   <div class="pane" id="pane-send"><div class="row2"><div><label>Asset</label><select id="sd-asset"></select></div><div><label>Amount</label><input id="sd-units" inputmode="decimal" placeholder="0.0"></div></div>
@@ -31,8 +31,9 @@
    <div id="xc-cat" class="small"></div>
    <h3>Other-chain positions</h3><div id="xc-pos" class="small muted">Loading…</div></div>
  </div></div>
-<div class="card" id="prices-card"><h2>Live prices</h2><div class="chips" id="asset-categories" role="tablist" aria-label="Asset categories"></div><p class="small muted" id="asset-categories-note"></p><div class="table-scroll"><table><thead><tr><th>#</th><th>Name</th><th>Symbol</th><th>Chain</th><th class="num">Amount</th><th class="num">Balance</th><th class="num">Price</th></tr></thead><tbody id="assets"><tr><td colspan="7" class="muted">Loading live prices…</td></tr></tbody></table></div></div>
+<div class="card" id="prices-card"><h2>Live prices</h2><div class="chips" id="asset-categories" role="tablist" aria-label="Asset categories"></div><p class="small muted" id="asset-categories-note"></p><div class="table-scroll"><table><thead><tr><th>#</th><th>Name</th><th>Symbol</th><th>Chain</th><th class="num">Amount</th><th class="num">Balance</th><th class="num">Price</th><th class="recv-col" aria-label="Receiving address"></th></tr></thead><tbody id="assets"><tr><td colspan="8" class="muted">Loading live prices…</td></tr></tbody></table></div></div>
 <div class="card" id="personal-wallet"><h2>Your wallet <span class="badge nc-badge">NONCUSTODIAL · YOU HOLD THE KEYS</span></h2><p class="small muted" id="pw-custody">You hold the keys. ENCREAZE stores only your public addresses.</p>
+ <div id="pw-generated"><div class="table-scroll"><table class="addr-table"><thead><tr><th></th><th></th><th></th></tr></thead><tbody id="pw-generated-rows"></tbody></table></div></div>
  <div id="pw-create" hidden><h3>Create your wallet in this browser</h3><p class="small muted">Keys are made in this browser. Save the encrypted backup file it downloads.</p>
  <label for="pw-pass">Backup passphrase</label><input id="pw-pass" type="password" autocomplete="new-password" minlength="10">
  <label for="pw-pass2">Confirm backup passphrase</label><input id="pw-pass2" type="password" autocomplete="new-password" minlength="10">
