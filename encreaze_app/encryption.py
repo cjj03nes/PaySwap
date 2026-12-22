@@ -136,9 +136,54 @@ class ZeroPointEncryption:
         self.key_path = self.dir / KEY_FILENAME
         self._lock = threading.Lock()
         self._key: bytes | None = None
+        self._key_source: str = "env" if os.environ.get("ENCREAZE_ZPE_KEY", "").strip() else "file"
+
+    @staticmethod
+    def _decode_env_key(raw_str: str) -> bytes:
+        raw = raw_str.strip().encode("ascii")
+        padded = raw + b"=" * (-len(raw) % 4)
+        try:
+            key = base64.urlsafe_b64decode(padded)
+        except Exception as e:
+            raise EncryptionError("ENCREAZE_ZPE_KEY is not valid base64") from e
+        if len(key) != KEY_LEN:
+            raise EncryptionError("ENCREAZE_ZPE_KEY must decode to exactly 32 bytes")
+        return key
+
+    def _write_key_file(self, key: bytes) -> None:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(self.dir, 0o700)
+        except OSError:
+            pass
+        encoded = base64.urlsafe_b64encode(key)
+        tmp = self.key_path.with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(encoded)
+        os.replace(tmp, self.key_path)
+        try:
+            os.chmod(self.key_path, 0o600)
+        except OSError:
+            pass
 
     def _ensure_key(self) -> bytes:
         with self._lock:
+            env_raw = os.environ.get("ENCREAZE_ZPE_KEY", "").strip()
+            if env_raw:
+                key = self._decode_env_key(env_raw)
+                self._key = key
+                self._key_source = "env"
+                # Best-effort sync to 0600 key file so local helpers stay consistent on restarts
+                try:
+                    existing = self.key_path.read_bytes().strip() if self.key_path.exists() else b""
+                    if existing != base64.urlsafe_b64encode(key):
+                        self._write_key_file(key)
+                    else:
+                        os.chmod(self.key_path, 0o600)
+                except OSError:
+                    pass
+                return key
             if self._key is not None:
                 return self._key
             self.dir.mkdir(parents=True, exist_ok=True)
@@ -148,7 +193,7 @@ class ZeroPointEncryption:
                 pass
             if self.key_path.exists():
                 raw = self.key_path.read_bytes().strip()
-                key = base64.urlsafe_b64decode(raw)
+                key = base64.urlsafe_b64decode(raw + b"=" * (-len(raw) % 4))
                 if len(key) != KEY_LEN:
                     raise EncryptionError("corrupt local encryption key")
                 try:
@@ -156,18 +201,12 @@ class ZeroPointEncryption:
                 except OSError:
                     pass
                 self._key = key
+                self._key_source = "file"
                 return key
             key = os.urandom(KEY_LEN)
-            tmp = self.key_path.with_suffix(".tmp")
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "wb") as f:
-                f.write(base64.urlsafe_b64encode(key))
-            os.replace(tmp, self.key_path)
-            try:
-                os.chmod(self.key_path, 0o600)
-            except OSError:
-                pass
+            self._write_key_file(key)
             self._key = key
+            self._key_source = "file"
             return key
 
     def encrypt_json(self, obj, aad: str = "encreaze:zpe:v1") -> dict:
@@ -193,13 +232,16 @@ class ZeroPointEncryption:
         return json.loads(pt.decode("utf-8"))
 
     def status(self) -> dict:
+        env_set = bool(os.environ.get("ENCREAZE_ZPE_KEY", "").strip())
         exists = self.key_path.exists()
         mode = oct(self.key_path.stat().st_mode & 0o777) if exists else None
         return {
             "enabled": True,
             "name": "zeropointEncryption",
             "algorithm": "AES-256-GCM (OpenSSL EVP)",
-            "key_present": exists,
+            "key_present": exists or env_set,
+            "key_source": "env" if env_set else "file",
+            "survives_ephemeral_restart": env_set,
             "key_mode": mode,
             "key_mode_ok": (mode == "0o600") if exists else True,
             "noncustodial": True,

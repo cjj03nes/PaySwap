@@ -47,6 +47,8 @@ def _is_non_public_ip(host: str) -> bool:
         ip = ipaddress.ip_address(host)
     except ValueError:
         return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
     return bool(
         ip.is_private
         or ip.is_loopback
@@ -106,7 +108,7 @@ def parse_ipfs_database_url(url: str) -> dict[str, Any]:
         h_fmt = f"[{host}]" if ":" in host else host
         rpc_urls = [f"http://{h_fmt}:{p}"]
     elif scheme == "ipfs+https":
-        if not host or host in _LOOPBACK_HOSTS or host.endswith(".local") or host.endswith(".internal"):
+        if not host or host in _LOOPBACK_HOSTS or host in ("ip6-localhost", "metadata.google.internal") or host.endswith(".local") or host.endswith(".internal"):
             raise ValueError(f"ipfs+https:// host {host!r} is forbidden (SSRF guard)")
         if _is_non_public_ip(host):
             raise ValueError(f"ipfs+https:// non-public IP {host!r} is forbidden (SSRF guard)")
@@ -134,9 +136,11 @@ class IpfsDatabase:
         database_url: str,
         *,
         mirror_path: Path | str | None = None,
+        mirror_db: Any = None,
         key_dir: Path | str | None = None,
         gateway_urls: list[str] | None = None,
         timeout: float = 4.0,
+        safe_accounts_provider: Any = None,
     ):
         from .db import DEFAULT_DB, Database
 
@@ -144,7 +148,8 @@ class IpfsDatabase:
         self.database_url = self.parsed["url"]
         self.namespace = self.parsed["namespace"]
         self.mode = self.parsed["mode"]
-        self.mirror = Database(mirror_path or DEFAULT_DB)
+        self.mirror = mirror_db if mirror_db is not None else Database(mirror_path or DEFAULT_DB)
+        self._safe_accounts_provider = safe_accounts_provider
         self.path = self.mirror.path
         self.key_dir = Path(key_dir) if key_dir is not None else (C.ROOT / "accounts")
 
@@ -209,11 +214,9 @@ class IpfsDatabase:
             indent=2,
             sort_keys=True,
         )
-        tmp.write_text(payload, encoding="utf-8")
-        try:
-            os.chmod(tmp, 0o600)
-        except OSError:
-            pass
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(payload)
         os.replace(tmp, self._head_path)
         try:
             os.chmod(self._head_path, 0o600)
@@ -222,13 +225,18 @@ class IpfsDatabase:
 
     # ---- Core IPFS read/write state sync -----------------------------------------------------
     def _build_state_doc(self) -> dict[str, Any]:
-        return {
+        doc: dict[str, Any] = {
             "schema": "encreaze.ipfs_db.v1",
             "namespace": self.namespace,
             "prev_cid": self._head_cid,
             "msg_senders": self.mirror.senders(include_all=True, limit=5000),
             "nodes": self.mirror.nodes(),
         }
+        if callable(self._safe_accounts_provider):
+            summaries = self._safe_accounts_provider()
+            if summaries:
+                doc["account_summaries"] = summaries
+        return doc
 
     def flush_to_ipfs(self) -> dict[str, Any]:
         """Encrypt (AES-256-GCM) and pin the current msg.sender + node database state to IPFS."""
@@ -272,6 +280,8 @@ class IpfsDatabase:
                             metadata=s.get("metadata") if isinstance(s.get("metadata"), dict) else None,
                             touch=False,
                         )
+                        if isinstance(s.get("nonce"), int) and s["nonce"] > 0 and hasattr(self.mirror, "set_sender_nonce"):
+                            self.mirror.set_sender_nonce(str(addr), int(s["nonce"]))
                 for n in nodes:
                     if isinstance(n, dict) and n.get("node_id") and n.get("chain"):
                         self.mirror.upsert_node(

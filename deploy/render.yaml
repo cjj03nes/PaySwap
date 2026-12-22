@@ -27,6 +27,14 @@ services:
         fromDatabase:
           name: encreaze-postgres
           property: connectionString
+      # Combined 3-store mode (Postgres durable primary + SQLite WAL mirror + encrypted IPFS off-box store)
+      - key: ENCREAZE_DATABASE_MODE
+        sync: false
+      - key: ENCREAZE_IPFS_DATABASE_URL
+        sync: false
+      # Stable 32-byte urlsafe-base64 AES-256-GCM key so zeropointEncryption survives ephemeral container restarts
+      - key: ENCREAZE_ZPE_KEY
+        sync: false
       - key: ENCREAZE_REDIS_URL
         fromService:
           type: keyvalue

@@ -46,6 +46,7 @@ PG_TABLES = (
     "testnet_transactions",
     "ledger_events",
     "sessions",
+    "ipfs_snapshots",
 )
 
 
@@ -324,6 +325,21 @@ class PostgresDB:
                     "UPDATE msg_senders SET nonce = nonce + 1, last_seen_at = %s "
                     "WHERE sender_address = %s RETURNING nonce",
                     (now_iso(), address),
+                )
+                row = cur.fetchone()
+            if hasattr(conn, "commit"):
+                conn.commit()
+        if row is None:
+            return 0
+        return int(row[0] if not isinstance(row, dict) else row.get("nonce", 0))
+
+    def set_sender_nonce(self, address: str, nonce: int) -> int:
+        n = max(0, int(nonce))
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE msg_senders SET nonce = GREATEST(nonce, %s) WHERE sender_address = %s RETURNING nonce",
+                    (n, address),
                 )
                 row = cur.fetchone()
             if hasattr(conn, "commit"):
@@ -686,6 +702,109 @@ class PostgresDB:
             if hasattr(conn, "commit"):
                 conn.commit()
         return deleted
+
+    def delete_sessions_for_email(self, email: str) -> int:
+        if not email:
+            return 0
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM sessions WHERE lower(email) = lower(%s)", (email,))
+                count = int(cur.rowcount or 0)
+            if hasattr(conn, "commit"):
+                conn.commit()
+        return count
+
+    def prune_expired_sessions(self) -> int:
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM sessions WHERE expires_at <= NOW()")
+                count = int(cur.rowcount or 0)
+            if hasattr(conn, "commit"):
+                conn.commit()
+        return count
+
+    # ---- durable accounts (PBKDF2 hashes + AES-256-GCM envelopes only; never plaintext passwords/keys) ---
+    @staticmethod
+    def _account_row(r: dict | None) -> dict | None:
+        if not r:
+            return None
+        d = dict(r)
+        for col in ("wallets_zpe", "account_addresses", "account_keys_zpe"):
+            val = d.get(col)
+            if isinstance(val, str):
+                try:
+                    d[col] = json.loads(val) if val else {}
+                except ValueError:
+                    d[col] = {}
+            elif val is None:
+                d[col] = {}
+        for col in ("created_at", "updated_at", "pw_changed"):
+            if isinstance(d.get(col), datetime):
+                d[col] = d[col].isoformat(timespec="seconds")
+        return d
+
+    def upsert_account(
+        self,
+        *,
+        account_id: str,
+        email: str,
+        password_hash: str,
+        role: str = "user",
+        wallets_zpe: dict | None = None,
+        account_addresses: dict | None = None,
+        account_keys_zpe: dict | None = None,
+        created_at: str | None = None,
+        pw_changed: str | None = None,
+    ) -> dict:
+        if not account_id or not email or not password_hash:
+            raise ValueError("account_id, email, and password_hash are required")
+        t = now_iso()
+        created = created_at or t
+        w_json = json.dumps(wallets_zpe or {}, sort_keys=True)
+        a_json = json.dumps(account_addresses or {}, sort_keys=True)
+        k_json = json.dumps(account_keys_zpe or {}, sort_keys=True)
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO accounts (account_id, email, password_hash, role, wallets_zpe, account_addresses, account_keys_zpe, pw_changed, created_at, updated_at) "
+                    "VALUES (%s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s, %s) "
+                    "ON CONFLICT (account_id) DO UPDATE SET "
+                    "email = EXCLUDED.email, password_hash = EXCLUDED.password_hash, role = EXCLUDED.role, "
+                    "wallets_zpe = EXCLUDED.wallets_zpe, account_addresses = EXCLUDED.account_addresses, "
+                    "account_keys_zpe = EXCLUDED.account_keys_zpe, pw_changed = COALESCE(EXCLUDED.pw_changed, accounts.pw_changed), "
+                    "updated_at = EXCLUDED.updated_at "
+                    "RETURNING *",
+                    (account_id, email.strip().lower(), password_hash, role or "user", w_json, a_json, k_json, pw_changed, created, t),
+                )
+                row = self._row_to_dict(cur, cur.fetchone())
+            if hasattr(conn, "commit"):
+                conn.commit()
+        return self._account_row(row) or {}
+
+    def get_account_by_email(self, email: str) -> dict | None:
+        if not email:
+            return None
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM accounts WHERE lower(email) = lower(%s)", (email.strip(),))
+                row = self._row_to_dict(cur, cur.fetchone())
+        return self._account_row(row)
+
+    def get_account_by_id(self, account_id: str) -> dict | None:
+        if not account_id:
+            return None
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM accounts WHERE account_id = %s", (account_id,))
+                row = self._row_to_dict(cur, cur.fetchone())
+        return self._account_row(row)
+
+    def list_accounts(self, limit: int = 1000) -> list[dict]:
+        with self._connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM accounts ORDER BY created_at ASC, account_id ASC LIMIT %s", (max(1, min(int(limit), 5000)),))
+                rows = self._rows_to_dicts(cur, cur.fetchall())
+        return [r for r in (self._account_row(x) for x in rows) if r is not None]
 
     # ---- ipfs_snapshots (multi-tier IPFS + DB mirror) -----------------------------------------
     @staticmethod

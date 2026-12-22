@@ -222,6 +222,12 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
             "status": "ok", "mode": (os.environ.get("ENCREAZE_MODE", C.MODE) or C.MODE).strip().upper(), "bind": C.BIND_HOST, "site": C.SITE,
             "paper_actions_paused": bool(breaker.state().get("paused")),
             "ipfs_multi_tier": True,
+            "db_backend": ("combined" if hasattr(tdb, "pg") and hasattr(tdb, "sqlite") and hasattr(tdb, "ipfs_db") else ("ipfs" if hasattr(tdb, "ipfs_store") and hasattr(tdb, "mirror") else ("postgresql" if hasattr(tdb, "dsn_redacted") else "sqlite"))),
+            "storage_tiers": {
+                "postgres": bool(hasattr(tdb, "pg") or hasattr(tdb, "dsn_redacted")),
+                "sqlite": bool(hasattr(tdb, "sqlite") or hasattr(tdb, "mirror") or hasattr(tdb, "conn")),
+                "ipfs": bool(hasattr(tdb, "ipfs_db") or hasattr(tdb, "ipfs_store") or ipfs_store is not None),
+            },
             "subsystems": {
                 "luck": zeropointLuck.mode,
                 "encryption": zeropointEncryption.cipher,
@@ -501,6 +507,7 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
     _acct_path = Path(auth.path)
     _base = _acct_path.parent.parent
     tdb = DB.open_db(_base / "data" / "encreaze.db", key_dir=_acct_path.parent)
+    auth.attach_db(tdb)
     tengine = TN.TestnetEngine(tdb, keys_path=_acct_path.parent / ".testnet-keys.json",
                                ledger_root=(pool.root.parent if pool is not None else Path(getattr(app, "dir", C.DEFAULT_LEDGER_DIR))),
                                accounts_file=_acct_path)

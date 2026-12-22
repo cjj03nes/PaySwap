@@ -64,7 +64,8 @@ SENSITIVE_SCOPES = frozenset({"reserves", "company", "accounts", "treasury"})
 VALID_CID_RE = re.compile(r"\A(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{30,120}|local-sha256-[0-9a-f]{64})\Z")
 SECRET_VALUE_RE = re.compile(
     r"(-----BEGIN [A-Z ]*PRIVATE KEY-----|sk_live_[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|xprv[1-9A-HJ-NP-Za-km-z]{30,}|"
-    r"\bS[A-Z2-7]{55}\b|\bnsec1[0-9a-z]{30,}\b)",
+    r"\bS[A-Z2-7]{55}\b|\bnsec1[0-9a-z]{30,}\b|"
+    r"(?:postgres(?:ql)?|rediss?)://[^/\s:@]*:[^/\s@]+@)",
 )
 HEX64_RE = re.compile(r"^(?:0x)?[0-9a-fA-F]{64}$")
 SEED_PHRASE_RE = re.compile(r"^[a-z]{3,12}(?:\s+[a-z]{3,12}){11,23}$")
@@ -114,35 +115,43 @@ def _mnemonic_like(s_: str) -> bool:
 
 
 def _zpe_key_forms(key_dir: Path | str | None) -> list[str]:
-    """Load the live zeropointEncryption key file IN MEMORY ONLY and return its textual forms for exact-substring refusal.
+    """Load the live zeropointEncryption key (env ENCREAZE_ZPE_KEY and/or .zpe.key file) IN MEMORY ONLY
+    and return its textual forms for exact-substring refusal.
     The value is never logged, returned, or included in any error message."""
+    raws: list[bytes] = []
+    env_k = os.environ.get("ENCREAZE_ZPE_KEY", "").strip()
+    if env_k:
+        raws.append(env_k.encode("ascii", errors="ignore"))
     try:
         base = Path(key_dir) if key_dir is not None else (C.ROOT / "accounts")
-        raw = (base / ZPE_KEY_FILENAME).read_bytes().strip()
+        f_raw = (base / ZPE_KEY_FILENAME).read_bytes().strip()
+        if f_raw:
+            raws.append(f_raw)
     except Exception:  # noqa: BLE001
-        return []
-    if not raw:
+        pass
+    if not raws:
         return []
     forms = set()
-    try:
-        forms.add(raw.decode("ascii"))
-    except UnicodeDecodeError:
-        pass
-    key = raw
-    try:
-        dec = base64.urlsafe_b64decode(raw + b"=" * (-len(raw) % 4))
-        if len(dec) == 32:
-            key = dec
-    except Exception:  # noqa: BLE001
-        pass
-    if len(raw) == 32:
+    for raw in raws:
+        try:
+            forms.add(raw.decode("ascii"))
+        except UnicodeDecodeError:
+            pass
         key = raw
-    forms.add(key.hex())
-    forms.add(key.hex().upper())
-    for enc in (base64.b64encode, base64.urlsafe_b64encode):
-        b = enc(key).decode("ascii")
-        forms.add(b)
-        forms.add(b.rstrip("="))
+        try:
+            dec = base64.urlsafe_b64decode(raw + b"=" * (-len(raw) % 4))
+            if len(dec) == 32:
+                key = dec
+        except Exception:  # noqa: BLE001
+            pass
+        if len(raw) == 32:
+            key = raw
+        forms.add(key.hex())
+        forms.add(key.hex().upper())
+        for enc in (base64.b64encode, base64.urlsafe_b64encode):
+            b = enc(key).decode("ascii")
+            forms.add(b)
+            forms.add(b.rstrip("="))
     return [f for f in forms if len(f) >= 32]
 
 
@@ -258,10 +267,12 @@ def _remote_url_allowed(u: str) -> bool:
         return False
     host = p.hostname.lower()
     if p.scheme == "https":
-        if host in ("localhost", "ip6-localhost") or host.endswith(".local") or host.endswith(".internal"):
+        if host in ("localhost", "ip6-localhost", "metadata.google.internal") or host.endswith(".local") or host.endswith(".internal"):
             return False
         try:
             ip = ipaddress.ip_address(host)
+            if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+                ip = ip.ipv4_mapped
             if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
                 return False
         except ValueError:

@@ -12,14 +12,20 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 
 CREATE TABLE IF NOT EXISTS accounts (
-    account_id    TEXT PRIMARY KEY,
-    email         TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role          TEXT NOT NULL DEFAULT 'user',
-    wallets_zpe   JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    account_id        TEXT PRIMARY KEY,
+    email             TEXT NOT NULL UNIQUE,
+    password_hash     TEXT NOT NULL,
+    role              TEXT NOT NULL DEFAULT 'user',
+    wallets_zpe       JSONB NOT NULL DEFAULT '{}'::jsonb,
+    account_addresses JSONB NOT NULL DEFAULT '{}'::jsonb,
+    account_keys_zpe  JSONB NOT NULL DEFAULT '{}'::jsonb,
+    pw_changed        TIMESTAMPTZ,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS account_addresses JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS account_keys_zpe  JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS pw_changed        TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS ix_accounts_email_lower ON accounts (lower(email));
 CREATE INDEX IF NOT EXISTS ix_accounts_role ON accounts (role);
 

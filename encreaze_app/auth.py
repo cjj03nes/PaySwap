@@ -61,7 +61,7 @@ def check_pw(pw: str, stored: str) -> bool:
 
 
 class Auth:
-    def __init__(self, path, clock=time.time, iterations: int = ITER, secrets_dir=None, chain_check=None, max_sessions: int = MAX_SESSIONS):
+    def __init__(self, path, clock=time.time, iterations: int = ITER, secrets_dir=None, chain_check=None, max_sessions: int = MAX_SESSIONS, db=None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         # t228u: noncustodial. Public addresses only; no master key, no secrets dir, no ciphertext. (secrets_dir is accepted for old callers and ignored.)
@@ -85,6 +85,72 @@ class Auth:
         except (ValueError, OSError):
             self.fails = {}
         self._dummy = hash_pw(secrets.token_hex(8), iterations=iterations)    # equalise timing for unknown emails
+        self.db = None
+        if db is not None:
+            self.attach_db(db)
+
+    def attach_db(self, db) -> None:
+        """Attach a durable database (PostgresDB / CombinedDatabase / Database) for restart-safe accounts & sessions."""
+        if db is None or not hasattr(db, "upsert_account") or not hasattr(db, "list_accounts"):
+            return
+        with self.lock:
+            self.db = db
+            # Sync local file -> DB and DB -> local file (hydrates ephemeral container after restart)
+            file_data = self._load_file_only()
+            file_users = file_data.get("users") or {}
+            db_rows = self.db.list_accounts(limit=2000)
+            db_by_email = {str(r["email"]).strip().lower(): r for r in db_rows if r.get("email")}
+            merged_users: dict = {}
+            for r in db_rows:
+                em = str(r["email"]).strip().lower()
+                u = self._row_to_user(r)
+                merged_users[em] = u
+            changed_db = False
+            for em, u in file_users.items():
+                if not isinstance(u, dict):
+                    continue
+                em_l = em.strip().lower()
+                if em_l not in db_by_email:
+                    aid = str(u.get("id") or secrets.token_hex(8))
+                    u["id"] = aid
+                    wallets_zpe = self.zpe.encrypt_json(u.get("wallets") or {}, aad="encreaze:wallets:" + aid)
+                    self.db.upsert_account(
+                        account_id=aid,
+                        email=em_l,
+                        password_hash=str(u.get("pw") or ""),
+                        role="owner" if self.is_owner(em_l) else "user",
+                        wallets_zpe=wallets_zpe,
+                        account_addresses=u.get("account_addresses") or {},
+                        account_keys_zpe=u.get("account_keys_zpe") or {},
+                        created_at=u.get("created"),
+                        pw_changed=u.get("pw_changed"),
+                    )
+                    merged_users[em_l] = u
+                    changed_db = True
+            if merged_users and (len(merged_users) != len(file_users) or changed_db):
+                self._save_file_only({"users": merged_users})
+
+    def _row_to_user(self, r: dict) -> dict:
+        aid = str(r.get("account_id") or "")
+        em = str(r.get("email") or "").strip().lower()
+        u: dict = {
+            "email": em,
+            "id": aid,
+            "pw": str(r.get("password_hash") or ""),
+            "created": str(r.get("created_at") or _now()),
+        }
+        if r.get("pw_changed"):
+            u["pw_changed"] = str(r["pw_changed"])
+        wz = r.get("wallets_zpe")
+        if isinstance(wz, dict) and wz.get("zpe_v") == 1:
+            u["wallets"] = self.zpe.decrypt_json(wz, aad="encreaze:wallets:" + aid)
+        else:
+            u["wallets"] = {}
+        if r.get("account_addresses"):
+            u["account_addresses"] = r["account_addresses"]
+        if r.get("account_keys_zpe"):
+            u["account_keys_zpe"] = r["account_keys_zpe"]
+        return u
 
     @staticmethod
     def _fk(email: str) -> str:
@@ -100,7 +166,7 @@ class Auth:
             json.dump({"login_fails": self.fails, "note": "sha256(email) -> failed-login timestamps (15 min window)"}, f)
         os.replace(tmp, self.throttle_path)
 
-    def _load(self) -> dict:
+    def _load_file_only(self) -> dict:
         if not self.path.exists():
             return {"users": {}}
         d = json.loads(self.path.read_text() or '{"users": {}}')
@@ -110,7 +176,7 @@ class Auth:
                 u["wallets"] = self.zpe.decrypt_json(u["wallets_zpe"], aad="encreaze:wallets:" + aid)
         return d
 
-    def _save(self, d: dict) -> None:
+    def _save_file_only(self, d: dict) -> None:
         out = {"users": {}, "zpe": {"enabled": True, "alg": "AES-256-GCM"}}
         for e, u in (d.get("users") or {}).items():
             if isinstance(u, dict):
@@ -126,6 +192,36 @@ class Auth:
             json.dump(out, f, indent=1)
         os.replace(tmp, self.path)
         os.chmod(self.path, 0o600)
+
+    def _load(self) -> dict:
+        if self.db is not None and hasattr(self.db, "list_accounts"):
+            try:
+                rows = self.db.list_accounts(limit=2000)
+                return {"users": {str(r["email"]).strip().lower(): self._row_to_user(r) for r in rows if r.get("email")}}
+            except Exception:  # noqa: BLE001
+                pass
+        return self._load_file_only()
+
+    def _save(self, d: dict) -> None:
+        self._save_file_only(d)
+        if self.db is not None and hasattr(self.db, "upsert_account"):
+            for e, u in (d.get("users") or {}).items():
+                if not isinstance(u, dict):
+                    continue
+                aid = str(u.get("id") or e)
+                em_l = e.strip().lower()
+                wallets_zpe = self.zpe.encrypt_json(u.get("wallets") or {}, aad="encreaze:wallets:" + aid)
+                self.db.upsert_account(
+                    account_id=aid,
+                    email=em_l,
+                    password_hash=str(u.get("pw") or ""),
+                    role="owner" if self.is_owner(em_l) else "user",
+                    wallets_zpe=wallets_zpe,
+                    account_addresses=u.get("account_addresses") or {},
+                    account_keys_zpe=u.get("account_keys_zpe") or {},
+                    created_at=u.get("created"),
+                    pw_changed=u.get("pw_changed"),
+                )
 
     @staticmethod
     def is_owner(email: str | None) -> bool:
@@ -206,6 +302,8 @@ class Auth:
             d["users"][email]["pw_changed"] = _now()
             self._save(d)
             self.sessions = {t: s for t, s in self.sessions.items() if s["email"] != email}
+            if self.db is not None and hasattr(self.db, "delete_sessions_for_email"):
+                self.db.delete_sessions_for_email(email)
         return {"changed": True, "logged_out_everywhere": True}
 
     def set_password_offline(self, email, new) -> dict:
@@ -220,6 +318,8 @@ class Auth:
             d["users"][e]["pw_changed"] = _now()
             self._save(d)
             self.sessions = {t: s for t, s in self.sessions.items() if s["email"] != e}
+            if self.db is not None and hasattr(self.db, "delete_sessions_for_email"):
+                self.db.delete_sessions_for_email(e)
             self.fails.pop(self._fk(e), None)
             self._save_throttle()
         return {"reset": True, "email": e}
@@ -245,7 +345,13 @@ class Auth:
             if self.fails.pop(k, None) is not None:
                 self._save_throttle()
             self._sweep_sessions(now)
-            self.sessions[hashlib.sha256(tok.encode()).hexdigest()] = {"email": e, "exp": now + SESSION_TTL}
+            tok_hash = hashlib.sha256(tok.encode()).hexdigest()
+            exp_ts = now + SESSION_TTL
+            self.sessions[tok_hash] = {"email": e, "exp": exp_ts}
+            if self.db is not None and hasattr(self.db, "put_session"):
+                exp_iso = datetime.fromtimestamp(exp_ts, tz=timezone.utc).isoformat(timespec="seconds")
+                aid = str((u or {}).get("id") or e)
+                self.db.put_session(tok_hash, aid, e, exp_iso)
         return tok, {"email": e}
 
     def _sweep_sessions(self, now: float | None = None) -> int:
@@ -268,18 +374,43 @@ class Auth:
         k = hashlib.sha256(tok.encode()).hexdigest()
         with self.lock:
             s = self.sessions.get(k)
-            if not s:
-                return None
-            if self.clock() > s["exp"]:
-                self.sessions.pop(k, None)
-                return None
-            return s["email"]
+            if s:
+                if self.clock() > s["exp"]:
+                    self.sessions.pop(k, None)
+                    if self.db is not None and hasattr(self.db, "delete_session"):
+                        self.db.delete_session(k)
+                    return None
+                return s["email"]
+            if self.db is not None and hasattr(self.db, "get_session"):
+                row = self.db.get_session(k)
+                if row and row.get("email"):
+                    exp_raw = row.get("expires_at")
+                    if isinstance(exp_raw, datetime):
+                        exp_ts = exp_raw.timestamp()
+                    else:
+                        try:
+                            exp_ts = datetime.fromisoformat(str(exp_raw).replace("Z", "+00:00")).timestamp()
+                        except ValueError:
+                            exp_ts = self.clock() + SESSION_TTL
+                    if self.clock() > exp_ts:
+                        if hasattr(self.db, "delete_session"):
+                            self.db.delete_session(k)
+                        return None
+                    em = str(row["email"]).strip().lower()
+                    self.sessions[k] = {"email": em, "exp": exp_ts}
+                    return em
+            return None
 
     def logout(self, tok) -> bool:
         if not tok:
             return False
+        k = hashlib.sha256(tok.encode()).hexdigest()
         with self.lock:
-            return self.sessions.pop(hashlib.sha256(tok.encode()).hexdigest(), None) is not None
+            removed_mem = self.sessions.pop(k, None) is not None
+            removed_db = False
+            if self.db is not None and hasattr(self.db, "delete_session"):
+                removed_db = bool(self.db.delete_session(k))
+            return removed_mem or removed_db
 
     def account_addresses(self, email: str | None) -> dict | None:
         """t281u: Return the account's public onchain wallet & asset addresses (NEVER any private key material).

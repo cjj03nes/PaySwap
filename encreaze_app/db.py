@@ -288,6 +288,13 @@ class Database:
             r = self.conn.execute("SELECT nonce FROM msg_senders WHERE sender_address=?", (address,)).fetchone()
             return int(r[0]) if r else 0
 
+    def set_sender_nonce(self, address: str, nonce: int) -> int:
+        n = max(0, int(nonce))
+        with self.write_lock:
+            self.conn.execute("UPDATE msg_senders SET nonce = MAX(nonce, ?) WHERE sender_address=?", (n, address))
+            r = self.conn.execute("SELECT nonce FROM msg_senders WHERE sender_address=?", (address,)).fetchone()
+            return int(r[0]) if r else 0
+
     def sender(self, address: str) -> dict | None:
         r = self.conn.execute("SELECT * FROM msg_senders WHERE sender_address=?", (address,)).fetchone()
         return self._sender_row(r) if r else None
@@ -519,6 +526,111 @@ class Database:
             cur = self.conn.execute("DELETE FROM sessions WHERE session_id_hash=?", (session_id_hash,))
             return bool(cur.rowcount and cur.rowcount > 0)
 
+    def delete_sessions_for_email(self, email: str) -> int:
+        if not email:
+            return 0
+        with self.write_lock:
+            self._ensure_sessions_table()
+            cur = self.conn.execute("DELETE FROM sessions WHERE lower(email) = lower(?)", (email,))
+            return int(cur.rowcount or 0)
+
+    def prune_expired_sessions(self) -> int:
+        with self.write_lock:
+            self._ensure_sessions_table()
+            cur = self.conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now_iso(),))
+            return int(cur.rowcount or 0)
+
+    def _ensure_accounts_table(self) -> None:
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS accounts ("
+            "account_id TEXT PRIMARY KEY, "
+            "email TEXT NOT NULL UNIQUE, "
+            "password_hash TEXT NOT NULL, "
+            "role TEXT NOT NULL DEFAULT 'user', "
+            "wallets_zpe TEXT NOT NULL DEFAULT '{}', "
+            "account_addresses TEXT NOT NULL DEFAULT '{}', "
+            "account_keys_zpe TEXT NOT NULL DEFAULT '{}', "
+            "pw_changed TEXT, "
+            "created_at TEXT NOT NULL, "
+            "updated_at TEXT NOT NULL)"
+        )
+
+    @staticmethod
+    def _account_row(r) -> dict | None:
+        if not r:
+            return None
+        d = dict(r)
+        for col in ("wallets_zpe", "account_addresses", "account_keys_zpe"):
+            val = d.get(col)
+            if isinstance(val, str):
+                try:
+                    d[col] = json.loads(val) if val else {}
+                except ValueError:
+                    d[col] = {}
+            elif val is None:
+                d[col] = {}
+        return d
+
+    def upsert_account(
+        self,
+        *,
+        account_id: str,
+        email: str,
+        password_hash: str,
+        role: str = "user",
+        wallets_zpe: dict | None = None,
+        account_addresses: dict | None = None,
+        account_keys_zpe: dict | None = None,
+        created_at: str | None = None,
+        pw_changed: str | None = None,
+    ) -> dict:
+        if not account_id or not email or not password_hash:
+            raise ValueError("account_id, email, and password_hash are required")
+        t = now_iso()
+        created = created_at or t
+        w_json = json.dumps(wallets_zpe or {}, sort_keys=True)
+        a_json = json.dumps(account_addresses or {}, sort_keys=True)
+        k_json = json.dumps(account_keys_zpe or {}, sort_keys=True)
+        with self.write_lock:
+            self._ensure_accounts_table()
+            self.conn.execute(
+                "INSERT INTO accounts(account_id, email, password_hash, role, wallets_zpe, account_addresses, account_keys_zpe, pw_changed, created_at, updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(account_id) DO UPDATE SET "
+                "email=excluded.email, password_hash=excluded.password_hash, role=excluded.role, "
+                "wallets_zpe=excluded.wallets_zpe, account_addresses=excluded.account_addresses, "
+                "account_keys_zpe=excluded.account_keys_zpe, pw_changed=COALESCE(excluded.pw_changed, accounts.pw_changed), "
+                "updated_at=excluded.updated_at",
+                (account_id, email.strip().lower(), password_hash, role or "user", w_json, a_json, k_json, pw_changed, created, t),
+            )
+            row = self.conn.execute("SELECT * FROM accounts WHERE account_id=?", (account_id,)).fetchone()
+        return self._account_row(row) or {}
+
+    def get_account_by_email(self, email: str) -> dict | None:
+        if not email:
+            return None
+        with self.write_lock:
+            self._ensure_accounts_table()
+            row = self.conn.execute("SELECT * FROM accounts WHERE lower(email) = lower(?)", (email.strip(),)).fetchone()
+        return self._account_row(row)
+
+    def get_account_by_id(self, account_id: str) -> dict | None:
+        if not account_id:
+            return None
+        with self.write_lock:
+            self._ensure_accounts_table()
+            row = self.conn.execute("SELECT * FROM accounts WHERE account_id=?", (account_id,)).fetchone()
+        return self._account_row(row)
+
+    def list_accounts(self, limit: int = 1000) -> list[dict]:
+        with self.write_lock:
+            self._ensure_accounts_table()
+            rows = self.conn.execute(
+                "SELECT * FROM accounts ORDER BY created_at ASC, account_id ASC LIMIT ?",
+                (max(1, min(int(limit), 5000)),),
+            ).fetchall()
+        return [r for r in (self._account_row(x) for x in rows) if r is not None]
+
     # ---- ipfs_snapshots (multi-tier IPFS + DB mirror) -----------------------------------------
     @staticmethod
     def _ipfs_row(r: dict, include_mirror: bool = False) -> dict:
@@ -603,33 +715,92 @@ _DB: Database | None = None
 _DB_LOCK = threading.Lock()
 
 
-def open_db(path=None, database_url: str | None = None, *, key_dir=None):
-    """Backend selector driven by ENCREAZE_DATABASE_URL.
-    - ipfs://, ipfs+http://, ipfs+https:// -> IpfsDatabase (encrypted IPFS msg.sender/node DB + SQLite WAL mirror)
-    - postgresql:// or postgres://         -> PostgresDB (pooled PostgreSQL adapter)
-    - sqlite:///path or unset              -> SQLite WAL Database (data/encreaze.db, mode 0600)
+def open_db(
+    path=None,
+    database_url: str | None = None,
+    *,
+    key_dir=None,
+    ipfs_url: str | None = None,
+    postgres_url: str | None = None,
+    mode: str | None = None,
+    pg_pool=None,
+):
+    """Backend selector driven by ENCREAZE_DATABASE_URL (+ optional ENCREAZE_DATABASE_MODE=combined / ENCREAZE_IPFS_DATABASE_URL / ENCREAZE_POSTGRES_URL).
+    - Combined mode (Postgres durable primary + SQLite WAL local mirror + encrypted IPFS off-box store):
+        * activated when ENCREAZE_DATABASE_MODE=combined, OR when both a PostgreSQL URL and an IPFS URL are configured.
+        * never silently drops a required store in explicit combined mode.
+    - Single-backend modes (backward-compatible):
+        * ipfs://, ipfs+http://, ipfs+https:// -> IpfsDatabase (encrypted IPFS msg.sender/node DB + SQLite WAL mirror)
+        * postgresql:// or postgres://         -> PostgresDB (pooled PostgreSQL adapter)
+        * sqlite:///path or unset              -> SQLite WAL Database (data/encreaze.db, mode 0600)
     """
+    from .db_combined import CombinedDatabase
     from .db_ipfs import IpfsDatabase, is_ipfs_url
     from .db_pg import PostgresDB, is_postgres_url
 
     url = (database_url if database_url is not None else os.environ.get("ENCREAZE_DATABASE_URL", "")).strip()
+    env_mode = (mode if mode is not None else os.environ.get("ENCREAZE_DATABASE_MODE", "")).strip().lower()
+    env_ipfs = (ipfs_url if ipfs_url is not None else os.environ.get("ENCREAZE_IPFS_DATABASE_URL", "")).strip()
+    env_pg = (postgres_url if postgres_url is not None else os.environ.get("ENCREAZE_POSTGRES_URL", "")).strip()
+    mirror_env = os.environ.get("ENCREAZE_SQLITE_MIRROR_PATH", "").strip()
+    mirror_path = Path(path) if path is not None else (Path(mirror_env) if mirror_env else DEFAULT_DB)
+
+    resolved_pg = url if is_postgres_url(url) else (env_pg if is_postgres_url(env_pg) else "")
+    resolved_ipfs = url if is_ipfs_url(url) else (env_ipfs if is_ipfs_url(env_ipfs) else "")
+
+    if env_mode == "combined" or (resolved_pg and resolved_ipfs):
+        if not resolved_pg:
+            raise ValueError(
+                "ENCREAZE_DATABASE_MODE=combined requires a PostgreSQL URL in ENCREAZE_DATABASE_URL or ENCREAZE_POSTGRES_URL"
+            )
+        if not resolved_ipfs:
+            resolved_ipfs = "ipfs://pinata/encreaze" if os.environ.get("ENCREAZE_PINATA_JWT", "").strip() else "ipfs://local/encreaze"
+        return CombinedDatabase(
+            postgres_dsn=resolved_pg,
+            sqlite_path=mirror_path,
+            ipfs_url=resolved_ipfs,
+            key_dir=key_dir,
+            pg_pool=pg_pool,
+        )
+
     if is_ipfs_url(url):
-        return IpfsDatabase(url, mirror_path=path or DEFAULT_DB, key_dir=key_dir)
+        return IpfsDatabase(url, mirror_path=mirror_path, key_dir=key_dir)
     if is_postgres_url(url):
-        return PostgresDB(url)
+        return PostgresDB(url, pool=pg_pool)
     if url.lower().startswith("sqlite:///"):
         return Database(Path(url[len("sqlite:///"):]))
     if url.lower().startswith("sqlite://"):
         rel = url[len("sqlite://"):]
-        return Database(Path(rel) if rel else (path or DEFAULT_DB))
-    return Database(path or DEFAULT_DB)
+        return Database(Path(rel) if rel else mirror_path)
+    return Database(mirror_path)
 
 
-def get_db(path=None, database_url: str | None = None, *, key_dir=None):
-    """Process-wide database (ENCREAZE_DATABASE_URL if set, else SQLite WAL data/encreaze.db)."""
+def get_db(
+    path=None,
+    database_url: str | None = None,
+    *,
+    key_dir=None,
+    ipfs_url: str | None = None,
+    postgres_url: str | None = None,
+    mode: str | None = None,
+):
+    """Process-wide database (ENCREAZE_DATABASE_URL / combined mode if set, else SQLite WAL data/encreaze.db)."""
     global _DB
-    if path is not None or database_url is not None or os.environ.get("ENCREAZE_DATABASE_URL", "").strip():
-        return open_db(path=path, database_url=database_url, key_dir=key_dir)
+    has_env = bool(
+        os.environ.get("ENCREAZE_DATABASE_URL", "").strip()
+        or os.environ.get("ENCREAZE_DATABASE_MODE", "").strip()
+        or os.environ.get("ENCREAZE_IPFS_DATABASE_URL", "").strip()
+        or os.environ.get("ENCREAZE_POSTGRES_URL", "").strip()
+    )
+    if any(x is not None for x in (path, database_url, ipfs_url, postgres_url, mode)) or has_env:
+        return open_db(
+            path=path,
+            database_url=database_url,
+            key_dir=key_dir,
+            ipfs_url=ipfs_url,
+            postgres_url=postgres_url,
+            mode=mode,
+        )
     with _DB_LOCK:
         if _DB is None:
             _DB = Database(DEFAULT_DB)
