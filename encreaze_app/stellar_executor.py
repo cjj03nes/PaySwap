@@ -280,7 +280,7 @@ def _horizon_request(
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     t0 = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with MN.build_safe_https_opener().open(req, timeout=timeout) as r:
             raw = r.read(1_000_000)
             status = r.status
     except urllib.error.HTTPError as e:
@@ -431,6 +431,8 @@ def execute_swap(
         fee=200,
     )
     signed_info = sign_stellar_tx(tx_xdr, signer_seed32) if signer_seed32 is not None else None
+    if signed_info is not None and signed_info["signer"] != source_address:
+        raise StellarExecutorError(400, "SIGNER_ADDRESS_MISMATCH", f"signer {signed_info['signer']} does not match source_address {source_address}")
     result: dict[str, Any] = {
         "chain": "stellar",
         "kind": "swap",
@@ -455,7 +457,7 @@ def execute_swap(
             "chain": "stellar",
             "asset": src_code,
             "backing_asset": dst_code,
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": int(slippage_bps),
             "simulated": True,
             "principal_protected": True,
@@ -522,6 +524,8 @@ def execute_transfer(
         memo=memo,
     )
     signed_info = sign_stellar_tx(tx_xdr, signer_seed32) if signer_seed32 is not None else None
+    if signed_info is not None and signed_info["signer"] != source_address:
+        raise StellarExecutorError(400, "SIGNER_ADDRESS_MISMATCH", f"signer {signed_info['signer']} does not match source_address {source_address}")
     result: dict[str, Any] = {
         "chain": "stellar",
         "kind": "transfer",
@@ -548,7 +552,7 @@ def execute_transfer(
             "chain": "stellar",
             "asset": code,
             "backing_asset": "USDC" if code != "USDC" else "XLM",
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": 0,
             "simulated": True,
             "principal_protected": True,

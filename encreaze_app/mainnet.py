@@ -280,6 +280,36 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         raise MainnetError(403, "RPC_REDIRECT_BLOCKED", "HTTP redirects are disabled for mainnet RPC probes")
 
 
+def build_safe_https_opener() -> urllib.request.OpenerDirector:
+    """Return a TLS >= 1.2 HTTPS opener with HTTP redirects disabled (blocks SSRF redirect bypasses)."""
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), _NoRedirectHandler())
+
+
+def resolve_live_notional_usd(notional_usd: float | int | str | None) -> float:
+    """Validate notional_usd for live broadcast preflight.
+    - Rejects NaN, Inf, or negative values (400 INVALID_NOTIONAL_USD).
+    - In CAPPED mode, refuses missing/zero notional_usd (400 NOTIONAL_USD_REQUIRED) so callers cannot bypass caps.
+    - In UNLIMITED caps mode, defaults 0/omitted to 1.0 so evaluate_live_order's positive-number check passes.
+    """
+    try:
+        val = float(notional_usd if notional_usd is not None else 0.0)
+    except (TypeError, ValueError):
+        raise MainnetError(400, "INVALID_NOTIONAL_USD", "notional_usd must be a finite non-negative number") from None
+    if not math.isfinite(val) or val < 0:
+        raise MainnetError(400, "INVALID_NOTIONAL_USD", "notional_usd must be a finite non-negative number")
+    if val <= 0:
+        if _is_unlimited_caps():
+            return 1.0
+        raise MainnetError(
+            400,
+            "NOTIONAL_USD_REQUIRED",
+            "notional_usd > 0 is required when ENCREAZE_LIVE_CAPS_MODE is not UNLIMITED",
+        )
+    return val
+
+
 def _https_json(url: str, payload: dict | None = None, timeout: float = 5.0) -> tuple[dict, float]:
     """Perform a strictly read-only HTTPS GET or JSON-RPC POST with TLS verification, no redirects, and short timeout."""
     clean_url = validate_https_rpc_url(url)

@@ -427,7 +427,7 @@ def _btc_http(path: str, method: str = "GET", raw_body: bytes | None = None, api
         req = urllib.request.Request(url, data=raw_body, headers=headers, method=method)
         t0 = time.perf_counter()
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with MN.build_safe_https_opener().open(req, timeout=timeout) as r:
                 raw = r.read(1_000_000).decode("utf-8", "replace")
                 ms = round((time.perf_counter() - t0) * 1000, 1)
                 return r.status, raw, base, ms
@@ -593,6 +593,9 @@ def execute_transfer(
 
     signed_tx = None
     if priv32 is not None:
+        derived_from, _, _ = p2wpkh_address_from_priv(priv32)
+        if derived_from != from_address:
+            raise BitcoinExecutorError(400, "SIGNER_ADDRESS_MISMATCH", f"signer address {derived_from} does not match from_address {from_address}")
         signed_tx = build_and_sign_p2wpkh_tx(
             priv32=priv32,
             utxos=utxos,
@@ -633,7 +636,7 @@ def execute_transfer(
             "chain": "bitcoin",
             "asset": "BTC",
             "backing_asset": "USDC",
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": 0,
             "simulated": True,
             "principal_protected": True,

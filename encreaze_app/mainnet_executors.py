@@ -14,6 +14,7 @@ SAFETY INVARIANT:
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,33 @@ class MainnetExecutorError(Exception):
         self.code = str(code)
         self.message = str(message)
         self.extra = extra or {}
+
+
+def _parse_slippage_bps(raw: Any, default: int = 50) -> int:
+    val = default if raw is None else raw
+    if isinstance(val, bool):
+        raise MainnetExecutorError(400, "INVALID_SLIPPAGE_BPS", "slippage_bps must be an integer between 0 and 5000")
+    try:
+        bps = int(val)
+    except (TypeError, ValueError):
+        raise MainnetExecutorError(400, "INVALID_SLIPPAGE_BPS", "slippage_bps must be an integer between 0 and 5000") from None
+    if bps < 0 or bps > 5000:
+        raise MainnetExecutorError(400, "INVALID_SLIPPAGE_BPS", "slippage_bps must be between 0 and 5000 (0%-50%)")
+    return bps
+
+
+def _parse_notional_usd(raw: Any) -> float:
+    if raw is None or raw == "":
+        return 0.0
+    if isinstance(raw, bool):
+        raise MainnetExecutorError(400, "INVALID_NOTIONAL_USD", "notional_usd must be a finite non-negative number")
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        raise MainnetExecutorError(400, "INVALID_NOTIONAL_USD", "notional_usd must be a finite non-negative number") from None
+    if not math.isfinite(val) or val < 0:
+        raise MainnetExecutorError(400, "INVALID_NOTIONAL_USD", "notional_usd must be a finite non-negative number")
+    return val
 
 
 def _wrap(fn):
@@ -83,7 +111,7 @@ def quote_mainnet(payload: dict[str, Any]) -> dict[str, Any]:
                 input_asset=str(payload.get("input_asset") or payload.get("from_asset") or "SOL"),
                 output_asset=str(payload.get("output_asset") or payload.get("to_asset") or "USDC"),
                 amount_ui=payload.get("amount", "0.1"),
-                slippage_bps=int(payload.get("slippage_bps", 50)),
+                slippage_bps=_parse_slippage_bps(payload.get("slippage_bps", 50)),
             ).items() if k != "quote_response"
         })
     if chain == "ethereum":
@@ -121,8 +149,8 @@ def execute_mainnet_swap(
     broadcast = bool(payload.get("broadcast", False)) and not dry_run
     noncustodial = bool(payload.get("noncustodial", False))
     chains_map = (account_addresses or {}).get("chains") or {}
-    slippage_bps = int(payload.get("slippage_bps", 50))
-    notional_usd = float(payload.get("notional_usd", 0.0) or 0.0)
+    slippage_bps = _parse_slippage_bps(payload.get("slippage_bps", 50))
+    notional_usd = _parse_notional_usd(payload.get("notional_usd", 0.0))
 
     if chain == "solana":
         user_pubkey = str(payload.get("from_address") or chains_map.get("solana") or "").strip()
@@ -198,7 +226,7 @@ def execute_mainnet_transfer(
     to_addr = str(payload.get("to_address") or payload.get("address_to") or "").strip()
     if not to_addr:
         raise MainnetExecutorError(400, "TO_ADDRESS_REQUIRED", "to_address is required")
-    notional_usd = float(payload.get("notional_usd", 0.0) or 0.0)
+    notional_usd = _parse_notional_usd(payload.get("notional_usd", 0.0))
 
     if chain == "solana":
         from_addr = str(payload.get("from_address") or chains_map.get("solana") or "").strip()
@@ -270,3 +298,70 @@ def execute_mainnet_transfer(
             data_dir=data_dir,
         ))
     raise MainnetExecutorError(400, "UNSUPPORTED_CHAIN", f"unsupported chain: {chain}")
+
+
+def execute_mainnet_buy(
+    payload: dict[str, Any],
+    *,
+    account_addresses: dict[str, Any] | None = None,
+    unsealed_keys: dict[str, Any] | None = None,
+    actor: str = "owner",
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Buy a supported asset by swapping quote_asset (default USDC) -> asset. Default dry_run=True, broadcast=False."""
+    p = dict(payload or {})
+    target = str(p.get("asset") or p.get("output_asset") or "").strip()
+    if not target:
+        raise MainnetExecutorError(400, "ASSET_REQUIRED", "asset to buy is required")
+    quote_asset = str(p.get("quote_asset") or p.get("pay_asset") or "USDC").strip()
+    p["input_asset"] = quote_asset
+    p["output_asset"] = target
+    res = execute_mainnet_swap(p, account_addresses=account_addresses, unsealed_keys=unsealed_keys, actor=actor, data_dir=data_dir)
+    return {**res, "action": "buy", "asset": target, "quote_asset": quote_asset}
+
+
+def execute_mainnet_sell(
+    payload: dict[str, Any],
+    *,
+    account_addresses: dict[str, Any] | None = None,
+    unsealed_keys: dict[str, Any] | None = None,
+    actor: str = "owner",
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Sell a supported asset by swapping asset -> quote_asset (default USDC). Default dry_run=True, broadcast=False."""
+    p = dict(payload or {})
+    source = str(p.get("asset") or p.get("input_asset") or "").strip()
+    if not source:
+        raise MainnetExecutorError(400, "ASSET_REQUIRED", "asset to sell is required")
+    quote_asset = str(p.get("quote_asset") or p.get("receive_asset") or "USDC").strip()
+    p["input_asset"] = source
+    p["output_asset"] = quote_asset
+    res = execute_mainnet_swap(p, account_addresses=account_addresses, unsealed_keys=unsealed_keys, actor=actor, data_dir=data_dir)
+    return {**res, "action": "sell", "asset": source, "quote_asset": quote_asset}
+
+
+def plan_mainnet_mint(
+    payload: dict[str, Any],
+    *,
+    account_addresses: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build an unsigned custom token mint deployment plan on Solana (never signs or broadcasts)."""
+    p = dict(payload or {})
+    chain = _wrap(lambda: MN.normalize_chain(str(p.get("chain") or "solana")))
+    if chain != "solana":
+        raise MainnetExecutorError(400, "UNSUPPORTED_MINT_CHAIN", f"custom token mint planning is currently supported on solana (got {chain})")
+    chains_map = (account_addresses or {}).get("chains") or {}
+    payer = str(p.get("payer_pubkey") or p.get("from_address") or chains_map.get("solana") or "").strip()
+    if not payer:
+        raise MainnetExecutorError(400, "PAYER_REQUIRED", "Solana payer_pubkey is required")
+    return _wrap(lambda: SOL.build_solana_token_deploy_plan(
+        symbol=str(p.get("symbol") or "pBOT"),
+        name=str(p.get("name") or "Prediction Market Optimizer"),
+        max_supply=int(p.get("max_supply", 100_000_000)),
+        requested_decimals=int(p.get("decimals", 18)),
+        starting_price_usd=float(p.get("starting_price_usd", 5.0)),
+        payer_pubkey=payer,
+        mint_pubkey=p.get("mint_pubkey") or None,
+        program=str(p.get("program") or "token2022"),
+        decimals_override=int(p["decimals_override"]) if p.get("decimals_override") is not None else None,
+    ))

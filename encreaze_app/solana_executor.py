@@ -61,6 +61,12 @@ VERIFIED_SOLANA_MINTS: dict[str, dict[str, Any]] = {
     "USDC": {"mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "decimals": 6, "program": "spl"},
     "USDT": {"mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", "decimals": 6, "program": "spl"},
     "GBZS": {"mint": "C5cGHzFBVpVtdER8ap5hbQUtsURBC5MEzVqvzAEZn3T2", "decimals": 6, "program": "token2022"},
+    "JUP": {"mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", "decimals": 6, "program": "spl"},
+    "MSOL": {"mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So", "decimals": 9, "program": "spl"},
+    "JITOSOL": {"mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", "decimals": 9, "program": "spl"},
+    "BONK": {"mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "decimals": 5, "program": "spl"},
+    "WIF": {"mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "decimals": 6, "program": "spl"},
+    "USDY": {"mint": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6", "decimals": 6, "program": "spl"},
 }
 
 
@@ -157,11 +163,31 @@ def resolve_solana_asset(symbol_or_mint: str) -> dict[str, Any]:
     if not raw:
         raise SolanaExecutorError(400, "INVALID_ASSET", "asset symbol or mint is required")
     up = raw.upper()
+    if up == "PBOT":
+        pbot_mint = (os.environ.get("PBOT_SOLANA_MINT") or "").strip()
+        if pbot_mint:
+            pbot_dec = int(os.environ.get("PBOT_SOLANA_DECIMALS") or "9")
+            pbot_prog = (os.environ.get("PBOT_SOLANA_PROGRAM") or "token2022").strip().lower()
+            return {"symbol": "pBOT", "mint": pbot_mint, "decimals": pbot_dec, "program": pbot_prog}
+        raise SolanaExecutorError(400, "PBOT_NOT_DEPLOYED_YET", "$pBOT has no deployed Solana mint yet; run POST /api/mainnet/mint/plan to prepare deployment")
     if up in VERIFIED_SOLANA_MINTS:
         return {"symbol": up, **VERIFIED_SOLANA_MINTS[up]}
+    for gsym, gm in AS.GIVEN_MINTS.items():
+        if gsym.upper() == up:
+            if not gm.get("verified") or gm.get("decimals") is None:
+                raise SolanaExecutorError(
+                    400,
+                    "UNVERIFIED_ONCHAIN_MINT",
+                    f"{gsym} ({gm.get('mint')}) is not verified on Solana mainnet (no on-chain mint account found)",
+                )
+            prog = "token2022" if str(gm.get("program") or "").lower().replace("-", "") == "token2022" else "spl"
+            return {"symbol": gsym, "mint": str(gm["mint"]), "decimals": int(gm["decimals"]), "program": prog}
     for sym, _name, _chain, _cg, extra in AS.OWNER_42:
         if sym.upper() == up and extra and extra.get("sol"):
-            dec = int(extra.get("decimals", 6))
+            raw_dec = extra.get("decimals")
+            if raw_dec is None:
+                raise SolanaExecutorError(400, "UNVERIFIED_ONCHAIN_MINT", f"{sym} has no verified on-chain decimals on Solana mainnet")
+            dec = int(raw_dec)
             prog = "token2022" if extra.get("token2022") else "spl"
             return {"symbol": sym.upper(), "mint": str(extra["sol"]), "decimals": dec, "program": prog}
     for sym, _name, mint, dec, _pair in AS.TOKENIZED_STOCKS:
@@ -415,7 +441,7 @@ def _http_json(url: str, method: str = "GET", payload: dict | None = None, timeo
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     t0 = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with MN.build_safe_https_opener().open(req, timeout=timeout) as r:
             raw = r.read(2_000_000)
             status = r.status
     except urllib.error.HTTPError as e:
@@ -654,7 +680,7 @@ def execute_swap(
             "chain": "solana",
             "asset": in_meta["symbol"],
             "backing_asset": resolve_solana_asset(output_asset)["symbol"],
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": int(slippage_bps),
             "simulated": True,
             "principal_protected": True,
@@ -765,7 +791,7 @@ def execute_transfer(
             "chain": "solana",
             "asset": meta["symbol"],
             "backing_asset": "USDC" if meta["symbol"] != "USDC" else "SOL",
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": 0,
             "simulated": True,
             "principal_protected": True,
@@ -788,3 +814,182 @@ def execute_transfer(
         "preflight_audit_hash": preflight["audit_entry_hash"],
     })
     return result
+
+
+# ---- Unsigned Solana SPL / Token-2022 Custom Token Deployment Planner (t298u) --------------------------------------------
+U64_MAX = (1 << 64) - 1
+MINT_ACCOUNT_SIZE = 82
+ATA_ACCOUNT_SIZE = 165
+BASE_FEE_PER_SIG_LAMPORTS = 5_000
+
+
+def build_solana_token_deploy_plan(
+    *,
+    symbol: str = "pBOT",
+    name: str = "Prediction Market Optimizer",
+    max_supply: int = 100_000_000,
+    requested_decimals: int = 18,
+    starting_price_usd: float = 5.0,
+    payer_pubkey: str,
+    mint_pubkey: str | None = None,
+    program: str = "token2022",
+    decimals_override: int | None = None,
+    rpc_url: str | None = None,
+) -> dict[str, Any]:
+    """Build an UNSIGNED Solana custom token deployment plan + transaction (CreateAccount + InitializeMint2 +
+    CreateATAIdempotent + MintTo) using live mainnet rent-exemption and blockhash.
+    NEVER signs, NEVER broadcasts, NEVER spends SOL.
+    """
+    payer_b = b58decode(payer_pubkey)
+    if len(payer_b) != 32:
+        raise SolanaExecutorError(400, "INVALID_PAYER", "payer_pubkey must be a valid 32-byte Solana address")
+    if max_supply <= 0:
+        raise SolanaExecutorError(400, "INVALID_SUPPLY", "max_supply must be positive")
+    if requested_decimals < 0 or requested_decimals > 18:
+        raise SolanaExecutorError(400, "INVALID_DECIMALS", "requested_decimals must be between 0 and 18")
+
+    # Compute maximum decimals that fit max_supply inside Solana's u64 raw amount limit
+    max_u64_decimals = 0
+    for d in range(19):
+        if max_supply * (10 ** d) <= U64_MAX:
+            max_u64_decimals = d
+    u64_overflow = (max_supply * (10 ** requested_decimals)) > U64_MAX
+
+    if decimals_override is not None:
+        effective_decimals = int(decimals_override)
+        if effective_decimals < 0 or (max_supply * (10 ** effective_decimals)) > U64_MAX:
+            raise SolanaExecutorError(
+                400,
+                "U64_SUPPLY_OVERFLOW",
+                f"max_supply={max_supply} at decimals={effective_decimals} overflows Solana SPL u64::MAX ({U64_MAX}); max decimals for this supply is {max_u64_decimals}",
+            )
+    else:
+        effective_decimals = min(requested_decimals, 9) if u64_overflow else requested_decimals
+
+    raw_supply = max_supply * (10 ** effective_decimals)
+    prog_id = TOKEN_2022_PROGRAM_ID if str(program or "token2022").lower().replace("-", "") == "token2022" else TOKEN_PROGRAM_ID
+    prog_label = "Token-2022" if prog_id == TOKEN_2022_PROGRAM_ID else "SPL Token"
+
+    # Use provided mint_pubkey or generate a fresh ephemeral placeholder pubkey (private key immediately discarded; unsigned plan only)
+    if mint_pubkey:
+        mint_b = b58decode(mint_pubkey)
+        if len(mint_b) != 32:
+            raise SolanaExecutorError(400, "INVALID_MINT_PUBKEY", "mint_pubkey must be a valid 32-byte Solana address")
+        mint_b58 = mint_pubkey
+        mint_ephemeral = False
+    else:
+        mint_seed = os.urandom(32)
+        mint_b = ed25519_public(mint_seed)
+        del mint_seed
+        mint_b58 = b58encode(mint_b)
+        mint_ephemeral = True
+
+    ata_b = derive_ata(payer_b, mint_b, prog_id)
+    ata_b58 = b58encode(ata_b)
+
+    # Live mainnet rent exemption + blockhash + payer balance
+    r_mint, _ = solana_rpc("getMinimumBalanceForRentExemption", [MINT_ACCOUNT_SIZE], rpc_url=rpc_url)
+    r_ata, _ = solana_rpc("getMinimumBalanceForRentExemption", [ATA_ACCOUNT_SIZE], rpc_url=rpc_url)
+    rent_mint = int(r_mint["result"])
+    rent_ata = int(r_ata["result"])
+    bh = get_latest_blockhash(rpc_url=rpc_url)
+    payer_bal_lamports = get_sol_balance_lamports(payer_pubkey, rpc_url=rpc_url)
+
+    # Instruction 1: SystemProgram::CreateAccount (index 0: u32=0, u64 lamports, u64 space, 32-byte owner)
+    ix_create = (
+        SYSTEM_PROGRAM_ID,
+        [(payer_b, True, True), (mint_b, True, True)],
+        struct.pack("<IQQ", 0, rent_mint, MINT_ACCOUNT_SIZE) + prog_id,
+    )
+    # Instruction 2: TokenProgram::InitializeMint2 (opcode 20: u8=20, u8 decimals, 32B mint_authority, u8 has_freeze=0)
+    ix_init_mint = (
+        prog_id,
+        [(mint_b, False, True)],
+        bytes([20, effective_decimals]) + payer_b + bytes([0]),
+    )
+    # Instruction 3: AssociatedTokenProgram::CreateIdempotent (opcode 1)
+    ix_create_ata = (
+        ASSOCIATED_TOKEN_PROGRAM_ID,
+        [
+            (payer_b, True, True),
+            (ata_b, False, True),
+            (payer_b, False, False),
+            (mint_b, False, False),
+            (SYSTEM_PROGRAM_ID, False, False),
+            (prog_id, False, False),
+        ],
+        bytes([1]),
+    )
+    # Instruction 4: TokenProgram::MintTo (opcode 7: u8=7, u64 raw_supply)
+    ix_mint_to = (
+        prog_id,
+        [(mint_b, False, True), (ata_b, False, True), (payer_b, True, False)],
+        bytes([7]) + struct.pack("<Q", raw_supply),
+    )
+
+    unsigned_tx = _compile_legacy_tx(payer_b, bh["blockhash"], [ix_create, ix_init_mint, ix_create_ata, ix_mint_to])
+    base_fee_lamports = 2 * BASE_FEE_PER_SIG_LAMPORTS  # 2 required signers: payer + mint keypair
+    total_min_lamports = rent_mint + rent_ata + base_fee_lamports
+    recommended_lamports = max(total_min_lamports + 5_000_000, 10_000_000)  # >= 0.01 SOL buffer
+
+    return {
+        "chain": "solana",
+        "kind": "custom_token_deploy_plan",
+        "signed": False,
+        "broadcast": False,
+        "dry_run": True,
+        "non_pumpfun_custom_mint": True,
+        "token": {
+            "symbol": symbol,
+            "name": name,
+            "program": prog_label,
+            "program_id": b58encode(prog_id),
+            "max_supply": max_supply,
+            "starting_price_usd": float(starting_price_usd),
+            "requested_decimals": requested_decimals,
+            "effective_decimals_in_tx": effective_decimals,
+            "raw_supply_u64": raw_supply,
+            "u64_max": U64_MAX,
+            "u64_overflow_at_requested_decimals": u64_overflow,
+            "max_decimals_for_supply_u64": max_u64_decimals,
+            "decimals_note": (
+                f"Solana SPL/Token-2022 uses u64 raw supply (max {U64_MAX}). "
+                f"{max_supply:,} tokens at {requested_decimals} decimals = 10^{len(str(max_supply * (10 ** requested_decimals))) - 1} > u64::MAX. "
+                f"Unsigned tx built at {effective_decimals} decimals (max possible for {max_supply:,} supply is {max_u64_decimals} decimals)."
+                if u64_overflow else "Fits within Solana u64 raw supply limit."
+            ),
+        },
+        "accounts": {
+            "payer_pubkey": payer_pubkey,
+            "mint_pubkey_placeholder": mint_b58,
+            "mint_pubkey_is_ephemeral_placeholder": mint_ephemeral,
+            "recipient_ata": ata_b58,
+            "mint_authority": payer_pubkey,
+            "freeze_authority": None,
+        },
+        "fees_and_rent_live": {
+            "mint_account_bytes": MINT_ACCOUNT_SIZE,
+            "mint_rent_lamports": rent_mint,
+            "ata_account_bytes": ATA_ACCOUNT_SIZE,
+            "ata_rent_lamports": rent_ata,
+            "base_tx_fee_lamports": base_fee_lamports,
+            "total_min_lamports": total_min_lamports,
+            "total_min_sol": round(total_min_lamports / 1e9, 9),
+            "recommended_sol": round(recommended_lamports / 1e9, 9),
+            "payer_balance_lamports": payer_bal_lamports,
+            "payer_balance_sol": round(payer_bal_lamports / 1e9, 9),
+            "payer_funded_enough": payer_bal_lamports >= total_min_lamports,
+            "shortfall_lamports": max(0, total_min_lamports - payer_bal_lamports),
+            "shortfall_sol": round(max(0, total_min_lamports - payer_bal_lamports) / 1e9, 9),
+        },
+        "blockhash": bh["blockhash"],
+        "instruction_count": 4,
+        "instructions": [
+            "SystemProgram::CreateAccount (82 bytes mint)",
+            f"{prog_label}::InitializeMint2 (decimals={effective_decimals}, mint_authority=payer, freeze_authority=None)",
+            "AssociatedTokenProgram::CreateIdempotent (payer ATA)",
+            f"{prog_label}::MintTo (amount={raw_supply} raw = {max_supply:,} {symbol})",
+        ],
+        "unsigned_tx_b64": base64.b64encode(unsigned_tx).decode("ascii"),
+        "unsigned_tx_bytes": len(unsigned_tx),
+    }

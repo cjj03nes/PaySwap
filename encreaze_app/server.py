@@ -439,9 +439,35 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
         actor = acct_of(u) or "owner"
         return _me(lambda: MEX.execute_mainnet_transfer(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
 
+    def _mainnet_buy(b, u):
+        require_owner(u)
+        payload = dict(b or {})
+        addrs = auth.account_addresses(u)
+        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
+        keys = auth.unseal_account_keys(u) if want_sign else None
+        actor = acct_of(u) or "owner"
+        return _me(lambda: MEX.execute_mainnet_buy(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+
+    def _mainnet_sell(b, u):
+        require_owner(u)
+        payload = dict(b or {})
+        addrs = auth.account_addresses(u)
+        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
+        keys = auth.unseal_account_keys(u) if want_sign else None
+        actor = acct_of(u) or "owner"
+        return _me(lambda: MEX.execute_mainnet_sell(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+
+    def _mainnet_mint_plan(b, u):
+        require_owner(u)
+        addrs = auth.account_addresses(u)
+        return _me(lambda: MEX.plan_mainnet_mint(b or {}, account_addresses=addrs))
+
     post_routes["/api/mainnet/quote"] = _mainnet_quote
     post_routes["/api/mainnet/swap"] = _mainnet_swap
     post_routes["/api/mainnet/transfer"] = _mainnet_transfer
+    post_routes["/api/mainnet/buy"] = _mainnet_buy
+    post_routes["/api/mainnet/sell"] = _mainnet_sell
+    post_routes["/api/mainnet/mint/plan"] = _mainnet_mint_plan
     get_routes["/api/company/ledger"] = lambda q, u: (require_owner(u), company.ledger())[1]
     def _company_action(b, u):
         require_owner(u)
@@ -474,11 +500,11 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
     # t244u: relational msg.sender / node database (SQLite WAL) + real TESTNET engine (Stellar Testnet, Solana Devnet, Ethereum Sepolia). Mainnet BLOCKED.
     _acct_path = Path(auth.path)
     _base = _acct_path.parent.parent
-    tdb = DB.open_db(_base / "data" / "encreaze.db")
+    tdb = DB.open_db(_base / "data" / "encreaze.db", key_dir=_acct_path.parent)
     tengine = TN.TestnetEngine(tdb, keys_path=_acct_path.parent / ".testnet-keys.json",
                                ledger_root=(pool.root.parent if pool is not None else Path(getattr(app, "dir", C.DEFAULT_LEDGER_DIR))),
                                accounts_file=_acct_path)
-    ipfs_store = IPFS.IpfsStore(tdb, key_dir=_acct_path.parent)
+    ipfs_store = getattr(tdb, "ipfs_store", None) or IPFS.IpfsStore(tdb, key_dir=_acct_path.parent)
     try:
         tengine.backfill_senders()
     except Exception:  # noqa: BLE001

@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -255,9 +256,18 @@ def _remote_url_allowed(u: str) -> bool:
         return False
     if p.username or p.password or not p.hostname:
         return False
+    host = p.hostname.lower()
     if p.scheme == "https":
+        if host in ("localhost", "ip6-localhost") or host.endswith(".local") or host.endswith(".internal"):
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+                return False
+        except ValueError:
+            pass
         return True
-    return p.scheme == "http" and p.hostname in ("127.0.0.1", "localhost", "::1")
+    return p.scheme == "http" and host in ("127.0.0.1", "localhost", "::1")
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -716,6 +726,98 @@ class IpfsStore:
             "decrypted": decrypted,
             "attempts": attempts,
             "payload": obj,
+        }
+
+    def retrieve_encrypted_db_state(self, cid: str) -> dict:
+        """Fetch an AES-256-GCM encrypted ipfs_db_state document directly from IPFS tiers (for IpfsDatabase hydration).
+        Cryptographically authenticates with zeropointEncryption AAD 'encreaze:ipfs:ipfs_db_state' even if the local mirror is empty."""
+        cid = cid if isinstance(cid, str) else str(cid or "")
+        if not VALID_CID_RE.fullmatch(cid):
+            raise IpfsError(400, "BAD_CID", "invalid IPFS CID format")
+        row = self.db.get_ipfs_snapshot(cid, account_id=None)
+        expected_sha = row["sha256"] if (row and row.get("sha256")) else None
+        is_local_fallback = cid.startswith("local-sha256-")
+
+        attempts: list[dict] = []
+        raw_bytes: bytes | None = None
+        served_by: str | None = None
+
+        def _accept(tier_name: str, data: bytes, ms: float | None = None) -> bool:
+            nonlocal raw_bytes, served_by
+            actual = hashlib.sha256(data).hexdigest()
+            if expected_sha and actual != expected_sha:
+                attempts.append({"tier": tier_name, "status": "integrity_mismatch", "sha256": actual, "latency_ms": ms})
+                return False
+            raw_bytes = data
+            served_by = tier_name
+            attempts.append({"tier": tier_name, "status": "ok", "sha256": actual, "latency_ms": ms})
+            return True
+
+        if not is_local_fallback:
+            for idx, rpc_url in enumerate(self.rpc_urls):
+                tier_name = "kubo_rpc_primary" if idx == 0 else f"kubo_rpc_secondary_{idx}"
+                try:
+                    data, ms = self._post_rpc(rpc_url, f"/api/v0/cat?arg={urllib.parse.quote(cid, safe='')}")
+                    if _accept(tier_name, data, ms):
+                        break
+                except Exception as e:  # noqa: BLE001
+                    attempts.append({"tier": tier_name, "status": "unavailable", "error": _safe_err(e)})
+        if raw_bytes is None and not is_local_fallback:
+            for idx, gw_url in enumerate(self.gateway_urls):
+                tier_name = "kubo_gateway_local" if idx == 0 else f"ipfs_gateway_{idx}"
+                try:
+                    data, ms = self._get_gateway(gw_url, cid)
+                    if _accept(tier_name, data, ms):
+                        break
+                except Exception as e:  # noqa: BLE001
+                    attempts.append({"tier": tier_name, "status": "unavailable", "error": _safe_err(e)})
+        if raw_bytes is None and not is_local_fallback:
+            for idx, gw_url in enumerate(self.remote_gateway_urls):
+                tier_name = f"remote_gateway_{idx + 1}"
+                try:
+                    data, ms = self._get_gateway(gw_url, cid)
+                    if _accept(tier_name, data, ms):
+                        break
+                except Exception as e:  # noqa: BLE001
+                    attempts.append({"tier": tier_name, "status": "unavailable", "error": _safe_err(e)})
+        if raw_bytes is None and row and row.get("payload_mirror"):
+            t0 = time.perf_counter()
+            mirror_bytes = row["payload_mirror"].encode("utf-8")
+            _accept("db_mirror", mirror_bytes, round((time.perf_counter() - t0) * 1000.0, 2))
+
+        if raw_bytes is None or served_by is None:
+            raise IpfsError(404, "NOT_FOUND", "IPFS database state unavailable across all tiers", {"attempts": attempts})
+
+        actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+        try:
+            env = json.loads(raw_bytes.decode("utf-8"))
+        except ValueError:
+            raise IpfsError(502, "BAD_SNAPSHOT", "retrieved IPFS database state is not valid JSON") from None
+        if not isinstance(env, dict) or env.get("alg") != "AES-256-GCM":
+            raise IpfsError(502, "ENCRYPTION_REQUIRED", "IPFS database state must be AES-256-GCM encrypted")
+        try:
+            payload = self._cipher().decrypt_json(env, aad="encreaze:ipfs:ipfs_db_state")
+        except EncryptionError as e:
+            raise IpfsError(500, "DECRYPTION_FAILED", str(e)) from None
+
+        if row is None:
+            self.db.record_ipfs_snapshot(
+                cid=cid,
+                snapshot_type="ipfs_db_state",
+                account_id="owner",
+                encrypted=True,
+                sha256=actual_sha,
+                size_bytes=len(raw_bytes),
+                tiers=[{"tier": served_by, "status": "hydrated"}],
+                payload_mirror=raw_bytes.decode("utf-8"),
+            )
+        return {
+            "cid": cid,
+            "served_by": served_by,
+            "sha256": actual_sha,
+            "encrypted": True,
+            "payload": payload,
+            "attempts": attempts,
         }
 
     # ---- Optimal aggregation summary ---------------------------------------------------------

@@ -603,14 +603,18 @@ _DB: Database | None = None
 _DB_LOCK = threading.Lock()
 
 
-def open_db(path=None, database_url: str | None = None):
+def open_db(path=None, database_url: str | None = None, *, key_dir=None):
     """Backend selector driven by ENCREAZE_DATABASE_URL.
-    - postgresql:// or postgres:// -> PostgresDB (pooled PostgreSQL adapter)
-    - sqlite:///path or unset      -> SQLite WAL Database (data/encreaze.db, mode 0600)
+    - ipfs://, ipfs+http://, ipfs+https:// -> IpfsDatabase (encrypted IPFS msg.sender/node DB + SQLite WAL mirror)
+    - postgresql:// or postgres://         -> PostgresDB (pooled PostgreSQL adapter)
+    - sqlite:///path or unset              -> SQLite WAL Database (data/encreaze.db, mode 0600)
     """
+    from .db_ipfs import IpfsDatabase, is_ipfs_url
     from .db_pg import PostgresDB, is_postgres_url
 
     url = (database_url if database_url is not None else os.environ.get("ENCREAZE_DATABASE_URL", "")).strip()
+    if is_ipfs_url(url):
+        return IpfsDatabase(url, mirror_path=path or DEFAULT_DB, key_dir=key_dir)
     if is_postgres_url(url):
         return PostgresDB(url)
     if url.lower().startswith("sqlite:///"):
@@ -621,11 +625,11 @@ def open_db(path=None, database_url: str | None = None):
     return Database(path or DEFAULT_DB)
 
 
-def get_db(path=None, database_url: str | None = None):
+def get_db(path=None, database_url: str | None = None, *, key_dir=None):
     """Process-wide database (ENCREAZE_DATABASE_URL if set, else SQLite WAL data/encreaze.db)."""
     global _DB
     if path is not None or database_url is not None or os.environ.get("ENCREAZE_DATABASE_URL", "").strip():
-        return open_db(path=path, database_url=database_url)
+        return open_db(path=path, database_url=database_url, key_dir=key_dir)
     with _DB_LOCK:
         if _DB is None:
             _DB = Database(DEFAULT_DB)

@@ -54,6 +54,19 @@ VERIFIED_ETH_TOKENS: dict[str, dict[str, Any]] = {
     "USDT": {"address": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "decimals": 6, "native": False},
     "WBTC": {"address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", "decimals": 8, "native": False},
     "DAI": {"address": "0x6B175474E89094C44Da98b954EedeAC495271d0F", "decimals": 18, "native": False},
+    "LINK": {"address": "0x514910771AF9Ca656af840dff83E8264EcF986CA", "decimals": 18, "native": False},
+    "ONDO": {"address": "0xfAbA6f8e4a5E8Ab82F62fe7C39859FA577269BE3", "decimals": 18, "native": False},
+    "UNI": {"address": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", "decimals": 18, "native": False},
+    "PEPE": {"address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933", "decimals": 18, "native": False},
+    "AAVE": {"address": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9", "decimals": 18, "native": False},
+    "EURC": {"address": "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c", "decimals": 6, "native": False},
+    "PYUSD": {"address": "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8", "decimals": 6, "native": False},
+    "XAUT": {"address": "0x68749665FF8D2d112Fa859AA293F07A622782F38", "decimals": 6, "native": False},
+    "PAXG": {"address": "0x45804880De22913dAFE09f4980848ECE6EcbAf78", "decimals": 18, "native": False},
+    "TUSD": {"address": "0x0000000000085d4780B73119b644AE5ecd22b376", "decimals": 18, "native": False},
+    "SHIB": {"address": "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE", "decimals": 18, "native": False},
+    "USDY": {"address": "0x96F6eF951840721AdBF46Ac996b59E0235CB985C", "decimals": 18, "native": False},
+    "USYC": {"address": "0x136471a34f6ef19fE571EFFC1CA711fdb8E49f2b", "decimals": 6, "native": False},
 }
 
 
@@ -344,7 +357,7 @@ def eth_rpc(method: str, params: list | None = None, rpc_url: str | None = None,
         )
         t0 = time.perf_counter()
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with MN.build_safe_https_opener().open(req, timeout=timeout) as r:
                 raw = r.read(1_000_000)
             ms = round((time.perf_counter() - t0) * 1000, 1)
             body = json.loads(raw.decode("utf-8", "replace"))
@@ -553,6 +566,9 @@ def execute_swap(
     }
     signed_bundle = None
     if priv32 is not None:
+        signer_check = evm_address(secp_pub_from_priv(priv32))
+        if signer_check.lower() != sender.lower():
+            raise EvmExecutorError(400, "SIGNER_ADDRESS_MISMATCH", f"signer address {signer_check} does not match from_address {sender}")
         signed_bundle = build_and_sign_eip1559_tx(
             priv32=priv32,
             chain_id=fees["chain_id"],
@@ -587,7 +603,7 @@ def execute_swap(
             "chain": "ethereum",
             "asset": in_meta["symbol"],
             "backing_asset": out_meta["symbol"],
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": int(slippage_bps),
             "simulated": True,
             "principal_protected": True,
@@ -675,6 +691,9 @@ def execute_transfer(
 
     signed_bundle = None
     if priv32 is not None:
+        signer_check = evm_address(secp_pub_from_priv(priv32))
+        if signer_check.lower() != sender.lower():
+            raise EvmExecutorError(400, "SIGNER_ADDRESS_MISMATCH", f"signer address {signer_check} does not match from_address {sender}")
         signed_bundle = build_and_sign_eip1559_tx(
             priv32=priv32,
             chain_id=fees["chain_id"],
@@ -723,7 +742,7 @@ def execute_transfer(
             "chain": "ethereum",
             "asset": meta["symbol"],
             "backing_asset": "USDC" if meta["symbol"] != "USDC" else "ETH",
-            "notional_usd": float(notional_usd) if notional_usd > 0 else 1.0,
+            "notional_usd": MN.resolve_live_notional_usd(notional_usd),
             "slippage_bps": 0,
             "simulated": True,
             "principal_protected": True,
