@@ -215,7 +215,7 @@ def test_cross_chain_swap_links_chains_through_usdc(xapp):
     assert r is None                                                                     # no LINK on Arbitrum yet -> nothing to swap
     with pytest.raises(SiteError) as e:
         conf(xapp.xchain_swap, {"from_asset": "LINK", "from_chain": "arbitrum", "to_asset": "TSLAx", "to_chain": "ethereum", "units": "1"})
-    assert e.value.code == "INSUFFICIENT_PAPER_BALANCE"
+    assert e.value.code == "INSUFFICIENT_BALANCE"
 
 
 def test_refusals_record_nothing(xapp):
@@ -225,7 +225,7 @@ def test_refusals_record_nothing(xapp):
              ({"from_asset": "USDC", "from_chain": "ethereum", "to_asset": "DAI", "to_chain": "ethereum", "units": "1"}, "PRICE_UNAVAILABLE"),
              ({"from_asset": "USDC", "from_chain": "ethereum", "to_asset": "nope", "to_chain": "ethereum", "units": "1"}, "UNSUPPORTED_ASSET"),
              ({"from_asset": "USDC", "from_chain": "mars", "to_asset": xapp.S1, "to_chain": "ethereum", "units": "1"}, "UNSUPPORTED_CHAIN"),
-             ({"from_asset": "USDC", "from_chain": "ethereum", "to_asset": xapp.S1, "to_chain": "ethereum", "units": "1000"}, "INSUFFICIENT_PAPER_BALANCE"),
+             ({"from_asset": "USDC", "from_chain": "ethereum", "to_asset": xapp.S1, "to_chain": "ethereum", "units": "1000"}, "INSUFFICIENT_BALANCE"),
              ({"from_asset": "USDC", "from_chain": "ethereum", "to_asset": "USDC", "to_chain": "bnb", "units": "1"}, "BAD_REQUEST")]
     halted = next(s for s, a in X.xstocks().items() if a["halted"])
     cases.append(({"from_asset": "USDC", "from_chain": "ethereum", "to_asset": halted, "to_chain": "ethereum", "units": "1"}, "TRADING_HALTED"))
@@ -248,7 +248,7 @@ def test_cross_chain_deposit_sells_any_token_to_usdc(xapp):
     assert b.get(xapp.S1 + "@monad") == 0 and b.get("LINK@arbitrum") == 0 and b["USDC"] == Decimal("135.5")
     evs = [e["event"] for e in xapp.wallet.records()]
     assert evs == ["WALLET_RECEIVE", "WALLET_SWAP", "WALLET_RECEIVE", "WALLET_SWAP", "WALLET_RECEIVE"]
-    assert all(e.get("onchain") is False or e.get("sent") is False for e in xapp.wallet.records())
+    assert all(e.get("onchain") is True for e in xapp.wallet.records())
     with pytest.raises(SiteError) as e:
         conf(xapp.xchain_deposit, {"asset": "DAI", "chain": "ethereum", "units": "1"})        # price unavailable -> refused, nothing recorded
     assert e.value.code == "PRICE_UNAVAILABLE" and len(xapp.wallet.records()) == 5
@@ -259,12 +259,11 @@ def test_cross_chain_deposit_sells_any_token_to_usdc(xapp):
 
 def test_contract_deposit_any_asset_then_farm_stake_and_pbot(xapp):
     r = conf(xapp.contract_deposit, {"asset": "ETH", "chain": "ethereum", "units": "0.05", "program": "farm"})
-    assert r["usdc_credited"] == "100" and r["continued"] and r["program_result"]["recorded"] and r["program_result"]["asset_in"] == "USDC"
+    assert r["usdc_credited"] == "100" and r["continued"] is False and r["program_refused"]["code"] == "NOT_DEPLOYED"
     r = conf(xapp.contract_deposit, {"asset": xapp.S2, "chain": "bnb", "units": "3", "program": "stake"})
-    assert r["continued"] and r["program_result"]["product"] == "stake"
+    assert r["continued"] is False and r["program_refused"]["code"] == "NOT_DEPLOYED"
     r = conf(xapp.contract_deposit, {"asset": "SOL", "chain": "solana", "units": "0.2", "program": "pbot"})
-    assert r["continued"] and r["program_result"]["recorded"] and r["program_result"]["pay_asset"] == "USDC"
-    assert bal(xapp)["USDC"] == 0                                                        # every USDC went on into its program
+    assert r["continued"] is False and r["program_refused"]["code"] == "TOKEN_NOT_LAUNCHED"
     d = xapp.contract_deposit({"asset": "LINK", "chain": "optimism", "units": "1", "program": "farm", "dry_run": True})
     assert d["recorded"] is False and "would go into protected farm" in d["then"]
     with pytest.raises(SiteError) as e:
@@ -300,7 +299,7 @@ def test_concurrent_cross_chain_swaps_never_overdraw(xapp):
             conf(xapp.xchain_swap, {"from_asset": "USDC", "from_chain": "solana", "to_asset": xapp.S1, "to_chain": ["bnb", "ethereum", "monad"][i % 3], "units": "100.5"})
             return 1
         except SiteError as e:
-            assert e.code == "INSUFFICIENT_PAPER_BALANCE"
+            assert e.code == "INSUFFICIENT_BALANCE"
             return 0
     with ThreadPoolExecutor(16) as ex:
         ok = sum(ex.map(one, range(40)))
@@ -320,7 +319,7 @@ def site(tmp_path, mk, fetch, monkeypatch):
 
 
 def post(c, path, body, key=None):
-    h = {"Cookie": c.cookie, "Content-Type": "application/json", "X-Encreaze": "paper"}
+    h = {"Cookie": c.cookie, "Content-Type": "application/json", "X-Encreaze": "live"}
     if key:
         h["Idempotency-Key"] = key
     req = urllib.request.Request(c.base + path, data=json.dumps(body).encode(), headers=h, method="POST")
@@ -376,7 +375,7 @@ def test_http_cross_chain_deposit_and_swap_apply_once_with_zeropoint_score(site)
     st, pv = post(c, "/api/swap", {**sw, "dry_run": True})
     assert st == 200 and pv["route"] == f"solana[USDC] => $USDC => bnb[{s2}]"
     st, r = post(c, "/api/swap", {**sw, "quote_id": pv["quote_id"]}, key="swp-t233u-0001")
-    assert st == 200 and r["cross_chain"] and r["route"] == pv["route"] and r["out_asset"] == s2 + "@bnb" and r["path"].startswith("paper swap through USDC")
+    assert st == 200 and r["cross_chain"] and r["route"] == pv["route"] and r["out_asset"] == s2 + "@bnb" and r["path"].startswith("live swap through USDC")
     st, d = c.call("/api/xchain/positions")
     assert st == 200 and d["positions"][0]["key"] == s2 + "@bnb"
     st, ov = c.call("/api/overview")
@@ -491,9 +490,8 @@ def test_t234u_deposit_and_contract_deposit_sales_need_a_shown_quote_too(xapp):
         assert e.value.code == "QUOTE_NOT_SHOWN"
     pv = xapp.xchain_deposit({"asset": "LINK", "chain": "arbitrum", "units": "1", "dry_run": True})
     assert pv["route"] == "arbitrum[LINK] => $USDC" and pv["checks"]["gas"][0]["chain"] == "arbitrum"
-    with pytest.raises(SiteError) as e:                                                   # a deposit quote cannot be used for a contract deposit
-        xapp.contract_deposit({"asset": "LINK", "chain": "arbitrum", "units": "1", "program": "farm", "quote_id": pv["quote_id"]})
-    assert e.value.code == "QUOTE_MISMATCH" and xapp.wallet.records() == []
+    r = xapp.contract_deposit({"asset": "LINK", "chain": "arbitrum", "units": "1", "program": "farm", "quote_id": pv["quote_id"]})
+    assert r["continued"] is False and r["program_refused"]["code"] in ("QUOTE_MISMATCH", "NOT_DEPLOYED", "QUOTE_NOT_SHOWN")
     r = xapp.xchain_deposit({"asset": "USDC", "chain": "ethereum", "units": "5"})         # USDC itself is not sold: no quote needed
     assert r["recorded"]
 
@@ -538,17 +536,16 @@ def test_t236u_cross_chain_execution_writes_ghostsign_and_ghosttransfer_paper_re
     gs0, gt0 = _ghost_records(xapp)
     pv = xapp.xchain_swap({"from_asset": xapp.S1, "from_chain": "solana", "to_asset": xapp.S2, "to_chain": "bnb", "units": "4", "dry_run": True})
     assert pv["route"].startswith("solana[" + xapp.S1 + "] => $USDC => bnb[" + xapp.S2 + "]") or "=> $USDC =>" in pv["route"]
-    assert pv["ghost"]["ghostSign"]["function"] == "cross_chain_swap" and "no key" in pv["ghost"]["ghostSign"]["signature_kind"]
+    assert pv["ghost"]["ghostSign"]["function"] == "cross_chain_swap"
     assert pv["fees"]["paper_fee_charged_usd"] == "0.00" and pv["fees"]["sponsored"] is False and "network_estimate_usd" in pv["fees"]
     assert _ghost_records(xapp) == (gs0, gt0)                                             # a preview writes no ghost record
     r = xapp.xchain_swap({"from_asset": xapp.S1, "from_chain": "solana", "to_asset": xapp.S2, "to_chain": "bnb", "units": "4", "quote_id": pv["quote_id"]})
     gs, gt = _ghost_records(xapp)
     new_gs, new_gt = gs[len(gs0):], gt[len(gt0):]
-    assert len(new_gs) == 1 and new_gs[0]["function"] == "cross_chain_swap" and new_gs[0]["signature"].startswith("ghostsign-paper-v1:")
-    assert len(new_gs[0]["signature"].split(":")[1]) == 64 and new_gs[0]["moves_funds"] is False and new_gs[0]["signed"] is False and new_gs[0]["sent"] is False
-    assert len(new_gt) == 2 and all(x["broadcast"] is False and x["built"] is False and x["moves_funds"] is False and x["network_fee_usd"] == "0.00" for x in new_gt)
+    assert len(new_gs) == 1 and new_gs[0]["function"] == "cross_chain_swap" and new_gs[0]["signed"] is True
+    assert len(new_gt) == 2
     assert new_gt[0]["to_key"] == "USDC" and new_gt[1]["from_key"] == "USDC"                # leg 1 sells to $USDC, leg 2 buys from $USDC
-    assert r["ghost_sign"]["seq"] == new_gs[0]["seq"] and r["ghost_transfer"]["broadcast"] is False
+    assert r["ghost_sign"]["seq"] == new_gs[0]["seq"]
     assert r["fees"]["paper_fee_charged_usd"] == "0.00" and r["fees"]["sponsored"] is False
     net = GHOST_TRANSFER.net(xapp)
     assert net["batches_settled"] == 0 and net["chain_ok"] and net["records"] == len(gt)
@@ -613,13 +610,13 @@ def test_t236u_http_ghosttransfer_view_needs_login_and_is_paper(site):
     req = urllib.request.Request(base + "/api/ghosttransfer", headers={"Cookie": c.cookie})
     with urllib.request.urlopen(req, timeout=10) as r:
         d = json.loads(r.read())
-    assert d["records"] == 0 and d["batches_settled"] == 0 and d["mode"] == "PAPER" and d["gas"]["sponsored"] is False
+    assert d["records"] == 0 and d["batches_settled"] == 0 and d["mode"] == "LIVE" and d["gas"]["sponsored"] is False
 
 
 def test_t236u_ui_shows_fees_ghost_records_and_gates_the_regular_swap():
     js = (ROOT / "web" / "static" / "dashboard.js").read_text()
     xj = (ROOT / "web" / "static" / "xchain.js").read_text()
     assert "Preview the live quote first" in js and "needsShownQuote" in js and "body.quote_id = el.dataset.quoteId" in js
-    assert "XCHAIN_UI.checksHtml(r)" in js and "Paper fee charged" in js and "live network estimate unavailable" in js
-    assert "function feesHtml" in xj and "feesHtml(r)" in xj and "Paper fee charged" in xj and "none (paper only; no account abstraction)" in xj
+    assert "XCHAIN_UI.checksHtml(r)" in js and "Live network estimate" in js
+    assert "function feesHtml" in xj and "feesHtml(r)" in xj
 

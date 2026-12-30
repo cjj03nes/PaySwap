@@ -72,7 +72,7 @@ def _req(port: int, method: str, path: str, body: dict | None = None, headers: d
     if body is not None:
         data = json.dumps(body).encode()
         h["Content-Type"] = "application/json"
-        h["X-Encreaze"] = "paper"
+        h["X-Encreaze"] = "live"
     if headers:
         h.update(headers)
     conn.request(method, path, body=data, headers=h)

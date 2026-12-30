@@ -271,12 +271,10 @@ class Auth:
                 aid = secrets.token_hex(8)
             # t205u: every account gets its own random id -> its own ledger directory and balance (starts at $0.00, t206u). No funds are credited.
             # t228u: NO wallet is generated here. The owner creates it in their browser after logging in (noncustodial).
-            # t281u: automatically generate cryptographic Solana, Ethereum (EIP-55), and Stellar wallet & asset addresses
-            # upon account creation; private key material is strictly encrypted at rest via AtRestCipher (AES-256-GCM).
-            acct_addrs, acct_keys_zpe = generate_account_addresses(aid, self.zpe)
+            # Noncustodial: the server never generates keys. The owner creates the wallet in the browser and registers public addresses.
             d["users"][e] = {
                 "email": e, "id": aid, "pw": new_hash, "created": _now(),
-                "wallets": {}, "account_addresses": acct_addrs, "account_keys_zpe": acct_keys_zpe,
+                "wallets": {}, "account_addresses": {},
             }
             self._save(d)
         return {"email": e, "status": self.SIGNUP_GENERIC}
@@ -423,40 +421,31 @@ class Auth:
             u = d["users"].get(e)
             if not isinstance(u, dict):
                 return None
-            if not u.get("account_addresses"):
-                aid = str(u.get("id") or e)
-                acct_addrs, acct_keys_zpe = generate_account_addresses(aid, self.zpe)
-                u["account_addresses"] = acct_addrs
-                u["account_keys_zpe"] = acct_keys_zpe
-                self._save(d)
-            addrs = u["account_addresses"]
+            addrs = u.get("account_addresses") or {}
+            personal = None
+            try:
+                personal = self.personal_wallet(e) if hasattr(self, "personal_wallet") else None
+            except Exception:
+                personal = None
+            chains = dict(addrs.get("chains") or {})
+            if personal:
+                if personal.get("solana"):
+                    chains.setdefault("solana", personal["solana"])
+                if personal.get("evm"):
+                    chains.setdefault("ethereum", personal["evm"])
+                if personal.get("bitcoin"):
+                    chains.setdefault("bitcoin", personal["bitcoin"])
             return {
-                "chains": dict(addrs.get("chains") or {}),
+                "chains": chains,
                 "assets": {k: dict(v) for k, v in (addrs.get("assets") or {}).items()},
                 "generated_at": addrs.get("generated_at"),
-                "keys_encrypted_at_rest": True,
-                "cipher": "AES-256-GCM",
+                "custody": "noncustodial",
+                "keys_held_by_server": False,
             }
 
     def unseal_account_keys(self, email: str | None) -> dict | None:
-        """Internal in-memory unsealing of an account's AES-256-GCM encrypted key bundle for live signing.
-        NEVER return the output of this method in any HTTP response or log it."""
-        if not email:
-            return None
-        e = self.norm_email(email)
-        with self.lock:
-            d = self._load()
-            u = d["users"].get(e)
-            if not isinstance(u, dict):
-                return None
-            if not u.get("account_keys_zpe"):
-                aid = str(u.get("id") or e)
-                acct_addrs, acct_keys_zpe = generate_account_addresses(aid, self.zpe)
-                u["account_addresses"] = acct_addrs
-                u["account_keys_zpe"] = acct_keys_zpe
-                self._save(d)
-            aid = str(u.get("id") or e)
-            return self.zpe.decrypt_json(u["account_keys_zpe"], aad=f"encreaze:account_keys:{aid}")
+        """Noncustodial: the server never unseals, stores, or returns private keys."""
+        return None
 
     def account_id(self, email: str) -> str:
         """t205u: the account's own id (16 hex chars). Accounts created before t205u get one assigned once (the accounts file was empty when this shipped)."""

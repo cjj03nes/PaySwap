@@ -60,7 +60,8 @@ def test_categories_cover_every_supported_asset():
     assert not set(C.FIAT_SYMBOLS) & set(C.WALLET_ASSETS)
 
 
-def test_base_rate_is_usd_denomination_over_usd(mk):
+def test_base_rate_is_usd_denomination_over_usd(mk, monkeypatch):
+    monkeypatch.setattr(FIAT, "rate_is_stale", lambda *a, **k: False)
     p = pb(mk, FrankfurterFetch())
     rates = {r["quote"]: r for r in RATES}
     for code in ("EUR", "JPY", "GBP", "IRR", "USD"):
@@ -96,7 +97,8 @@ def test_fiat_history_is_base_rate(mk):
     assert abs(Decimal(g["points"][0][1]) - Decimal(1) / Decimal(str(first["rate"]))) < Decimal("1e-9")
 
 
-def test_default_principal_protection_quote_for_fiat(app):
+def test_default_principal_protection_quote_for_fiat(app, monkeypatch):
+    monkeypatch.setattr(FIAT, "rate_is_stale", lambda *a, **k: False)
     app.prices = pb(app.prices.market, FrankfurterFetch())
     app.interop.prices = app.prices
     q = app.interop_protection({"asset": "EUR", "units": "100"})

@@ -1,24 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ENCREAZE Dashboard</title><link rel="icon" type="image/png" href="/static/encreaze-logo.png"><link rel="stylesheet" href="/static/style.css"></head>
-<body><div id="banner"></div><div class="wrap"><nav class="top"><a class="brand" href="/"><img class="brand-logo" src="/static/encreaze-logo.png" alt="ENCREAZE"></a><span class="navlinks"><span class="badge">PAPER MODE</span><span class="small muted" id="me"></span><button class="btn sm ghost" id="logout">Log out</button></span></nav>
+<body><div id="banner"></div><div class="wrap"><nav class="top"><a class="brand" href="/"><img class="brand-logo" src="/static/encreaze-logo.png" alt="ENCREAZE"></a><span class="navlinks"><span class="badge">LIVE</span><span class="small muted" id="me"></span><button class="btn sm ghost" id="logout">Log out</button></span></nav>
 <div class="card paused-banner" id="paused-banner" role="status" hidden></div>
-<div class="card status-strip" id="live-status" role="status" aria-live="polite"><span class="dot" id="ls-dot"></span><b id="ls-state">Connecting…</b><span id="ls-prices"></span><span id="ls-time"></span><span class="badge">PAPER</span><span class="badge red">LIVE TRADING OFF</span></div>
+<div class="card status-strip" id="live-status" role="status" aria-live="polite"><span class="dot" id="ls-dot"></span><b id="ls-state">Connecting…</b><span id="ls-prices"></span><span id="ls-time"></span><span class="badge">LIVE</span><span class="badge red">NONCUSTODIAL</span></div>
 <div class="grid2"><div class="card" id="balance-card"><h2>Balance</h2><div class="muted small">Total (live)</div><div class="total" id="total">…</div><div id="denom" class="muted small"></div><div class="chips" id="breakdown"></div><div id="incomplete"></div><p class="small muted" id="basis"></p></div><div class="card" id="actions-card"><div class="tabs" id="tabs">
   <button class="tab on" data-tab="receive">Receive</button><button class="tab" data-tab="send">Send</button><button class="tab" data-tab="swap">Swap</button><button class="tab" data-tab="farm">Farm</button><button class="tab" data-tab="stake">Stake</button><button class="tab" data-tab="xchain">Cross-chain</button></div>
   <div class="pane on" id="pane-receive"><label>Asset</label><select id="rc-asset"></select><label id="rc-label">Receivable address</label><div class="addr" id="rc-addr">…</div><div class="small muted mono" id="rc-path"></div>
    <div id="rc-chain-box"><label id="rc-chain-label">Chain address</label><div class="addr" id="rc-chain">…</div><div class="small muted mono" id="rc-chain-path"></div></div>
    <div id="rc-extra"></div><div class="actions"><button class="btn sm ghost" id="rc-copy">Copy address</button></div><p class="small muted" id="rc-note"></p>
    <details><summary class="small muted">Record deposit</summary><div class="row2"><div><label>Amount</label><input id="rc-units" inputmode="decimal" placeholder="0.0"></div><div><label>Note (optional)</label><input id="rc-note-in" maxlength="200"></div></div>
-   <div class="actions"><button class="btn sm" id="rc-record">Record deposit (paper)</button></div></details><div class="result" id="rc-res"></div></div>
+   <div class="actions"><button class="btn sm" id="rc-record">Confirm deposit</button></div></details><div class="result" id="rc-res"></div></div>
   <div class="pane" id="pane-send"><div class="row2"><div><label>Asset</label><select id="sd-asset"></select></div><div><label>Amount</label><input id="sd-units" inputmode="decimal" placeholder="0.0"></div></div>
    <label>To address (Solana)</label><input id="sd-to" placeholder="Recipient Solana address"><p class="small muted" id="sd-net" role="note"></p><label>Memo (optional)</label><input id="sd-memo" maxlength="120">
-   <div class="actions"><button class="btn sm ghost" data-run="send" data-dry="1">Preview</button><button class="btn sm" data-run="send">Record withdrawal (paper)</button></div><div class="result" id="sd-res"></div></div>
+   <div class="actions"><button class="btn sm ghost" data-run="send" data-dry="1">Preview</button><button class="btn sm" data-run="send">Send</button></div><div class="result" id="sd-res"></div></div>
   <div class="pane" id="pane-swap"><div class="row2"><div><label>From</label><select id="sw-from"></select></div><div><label>To</label><select id="sw-to"></select></div></div>
    <div class="row2"><div><label>Amount (units of the from asset; blank = whole lot)</label><input id="sw-units" inputmode="decimal" placeholder="0.0"></div><div><label>Backing (for $pBOT buys / lots)</label><select id="sw-backing"><option value="">automatic (USYC / USDY)</option><option>USYC</option><option>USDY</option><option>OUSG</option><option>USDC</option></select></div></div>
    <label><input type="checkbox" id="sw-protect" checked class="w-auto"> Principal-protection backing on $pBOT buys</label>
-   <div class="actions"><button class="btn sm ghost" data-run="swap" data-dry="1">Preview</button><button class="btn sm" data-run="swap">Record swap (paper)</button></div>
+   <div class="actions"><button class="btn sm ghost" data-run="swap" data-dry="1">Preview</button><button class="btn sm" data-run="swap">Swap</button></div>
    <div class="result" id="sw-res"></div></div>
   <div class="pane" id="pane-farm"></div><div class="pane" id="pane-stake"></div>
-  <div class="pane" id="pane-xchain"><p class="small" id="xc-intro">Linked by $USDC. Paper only.</p>
+  <div class="pane" id="pane-xchain"><p class="small" id="xc-intro">Linked by $USDC. Same-chain swaps execute on-chain.</p>
    <label for="xc-mode">Action</label><select id="xc-mode"><option value="swap">Swap via USDC</option><option value="deposit">Deposit, sell to USDC</option><option value="farm">Deposit, then farm</option><option value="stake">Deposit, then stake</option><option value="pbot">Deposit, then $pBOT</option></select>
    <div class="row2"><div><label for="xc-from">Asset</label><input id="xc-from" list="xc-list" autocomplete="off" placeholder="e.g. AAPLx, LINK, USDC"></div><div><label for="xc-from-chain">Chain</label><select id="xc-from-chain"><option value="">—</option></select></div></div>
    <div class="small muted" id="xc-from-info"></div>
@@ -52,12 +52,12 @@
  <label for="pw-fpass">Backup passphrase</label><input id="pw-fpass" type="password" autocomplete="current-password">
  <div class="actions"><button class="btn sm" id="pw-use">Open backup in this browser</button></div></details>
  <div class="result" id="pw-res" aria-live="polite"></div></div>
-<details class="more" id="more-tools"><summary>More tools</summary><div class="grid2"><div class="card" id="ghostsign-card"><h2>ghostSign approvals <span class="pill">paper</span></h2>
+<details class="more" id="more-tools"><summary>More tools</summary><div class="grid2"><div class="card" id="ghostsign-card"><h2>ghostSign approvals</h2>
   
   <div class="gas-note small" id="gs-gas">Network fee $0.00 — paper mode, nothing is broadcast. No gas sponsorship or paymaster exists.</div>
   <div class="row2"><div><label for="gs-fn">Action</label><select id="gs-fn"></select></div><div><label for="gs-amount">Amount</label><input id="gs-amount" inputmode="decimal" placeholder="0.0" autocomplete="off"></div></div>
   <label for="gs-asset">Asset (optional)</label><select id="gs-asset"><option value="">none</option></select>
-  <div class="actions"><button class="btn sm ghost" id="gs-preview">Preview</button><button class="btn sm" id="gs-approve">Approve (ghostSign, paper)</button></div>
+  <div class="actions"><button class="btn sm ghost" id="gs-preview">Preview</button><button class="btn sm" id="gs-approve">Sign in wallet</button></div>
   <div class="result" id="gs-res"></div><h3>Recent approvals</h3><div id="gs-list" class="small muted">Loading…</div></div><div class="card" id="contracts-card"><h2>Paper contracts</h2>
   
   <div id="ct-list" class="small muted">Loading…</div>
@@ -77,9 +77,9 @@
   <div class="row2"><div><label>Asset</label><select id="ag-asset"></select></div><div class="align-end"><button class="btn sm" id="ag-run">Compare live prices</button></div></div><div id="ag-out" class="small"></div></div></div><div class="grid2"><div class="card" id="io-route"><h2>Deposit by chain (routing)</h2>
   <div class="row2"><div><label>Chain</label><select id="rt-chain"></select></div><div><label>Asset</label><select id="rt-asset"></select></div></div>
   <div class="row2"><div><label>Units</label><input id="rt-units" inputmode="decimal"></div><div><label>Mode</label><select id="rt-mode"><option value="route">route to its token address (bounce if none)</option><option value="swap_to_usdc">swap to USDC and route</option></select></div></div>
-  <div class="actions"><button class="btn sm ghost" id="rt-preview">Preview</button><button class="btn sm" id="rt-record">Record route (paper)</button></div><div class="result" id="rt-res"></div></div><div class="card" id="io-prot"><h2>Universal principal protection</h2>
+  <div class="actions"><button class="btn sm ghost" id="rt-preview">Preview</button><button class="btn sm" id="rt-record">Route deposit</button></div><div class="result" id="rt-res"></div></div><div class="card" id="io-prot"><h2>Universal principal protection</h2>
   <div class="row2"><div><label>Asset</label><select id="pq-asset"></select></div><div><label>Units</label><input id="pq-units" inputmode="decimal"></div></div>
-  <div class="actions"><button class="btn sm" id="pq-run">Quote protection (paper)</button></div><div id="pq-out" class="small"></div></div></div><div class="grid2"><div class="card" id="activity"><h2>Activity</h2><div class="muted">Loading…</div></div><div class="card" id="account-card"><h2>Account &amp; security</h2>
+  <div class="actions"><button class="btn sm" id="pq-run">Quote protection</button></div><div id="pq-out" class="small"></div></div></div><div class="grid2"><div class="card" id="activity"><h2>Activity</h2><div class="muted">Loading…</div></div><div class="card" id="account-card"><h2>Account &amp; security</h2>
  <div class="row2"><div><label>Current password</label><input id="cp-cur" type="password" autocomplete="current-password"></div><div><label>New password (10+ characters)</label><input id="cp-new" type="password" autocomplete="new-password"></div></div>
  <div class="actions"><button class="btn sm" id="cp-go">Change password</button></div><div class="result" id="cp-res"></div></div></div></details>
 </div>

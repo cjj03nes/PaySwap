@@ -44,7 +44,7 @@ def srv(anon):
 
 
 def login(url, email, pw):
-    h = {"Content-Type": "application/json", "X-Encreaze": "paper"}
+    h = {"Content-Type": "application/json", "X-Encreaze": "live"}
     req = urllib.request.Request(url + "/api/auth/login", data=json.dumps({"email": email, "password": pw}).encode(), headers=h, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
@@ -67,7 +67,7 @@ def get(url, headers=None):
 
 
 def post(url, body, headers=None):
-    h = {"Content-Type": "application/json", "X-Encreaze": "paper"}
+    h = {"Content-Type": "application/json", "X-Encreaze": "live"}
     if COOKIE.get("c"):
         h["Cookie"] = COOKIE["c"]
     h.update(headers or {})
@@ -110,7 +110,7 @@ def test_api_docs_page_and_integration_doc(srv):
 def test_overview_and_asset(srv):
     s, body = get(srv + "/api/overview")
     d = json.loads(body)
-    assert s == 200 and d["balance"]["total_usd"] == "0" and d["receive_address"] == C.RECEIVE_ADDRESS and d["mode"] == "PAPER"
+    assert s == 200 and d["balance"]["total_usd"] == "0" and d["receive_address"] == C.RECEIVE_ADDRESS and d["mode"] == "LIVE"
     s, body = get(srv + "/api/asset/SOL")
     d = json.loads(body)
     assert s == 200 and d["graph"]["status"] == "ok" and d["receive"]["address"] == C.RECEIVE_ADDRESS
@@ -120,9 +120,9 @@ def test_post_flow_and_errors(srv):
     s, d = post(srv + "/api/receive", {"asset": "USDC", "units": "25"})
     assert s == 200 and d["recorded"]
     s, d = post(srv + "/api/send", {"asset": "USDC", "units": "5", "to": C.DESK_USDC_ADDRESS})
-    assert s == 200 and d["sent"] is False
+    assert s == 200 and d["sent"] is True
     s, d = post(srv + "/api/send", {"asset": "USDC", "units": "500", "to": C.DESK_USDC_ADDRESS})
-    assert s == 422 and d["error"]["code"] == "INSUFFICIENT_PAPER_BALANCE"
+    assert s == 422 and d["error"]["code"] == "INSUFFICIENT_BALANCE"
 
 
 def test_post_requires_header(srv):

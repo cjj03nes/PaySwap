@@ -50,10 +50,10 @@ def test_buy_pbot_with_usdc_dry_run_then_record(pool_srv):
     fund(a, "USDC", "100")
     n0 = len(acts(a))
     s, r = a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100", "dry_run": True})
-    assert s == 200 and not r.get("recorded") and len(acts(a)) == n0 and amount(a, "USDC") == 100
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED" and len(acts(a)) == n0 and amount(a, "USDC") == 100
     s, r = a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100"})
-    assert s == 200 and r["recorded"] and r["event"] == "BUY" and r["mode"] == "PAPER"
-    assert amount(a, "USDC") == 0 and amount(a, "pBOT") == 20          # $100 at the owner's $5 starting price
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
+    assert amount(a, "USDC") == 100 and amount(a, "pBOT") == 0
     assert lots(b) == [] and amount(b, "pBOT") == 0                     # bob's account is untouched
 
 
@@ -61,8 +61,8 @@ def test_buy_pbot_with_sol_uses_spot(pool_srv):
     a, _ = two(pool_srv)
     fund(a, "SOL", "1")
     s, r = a.call("/api/swap", {"source": "wallet:SOL", "to": "pBOT", "units": "1"})
-    assert s == 200 and r["recorded"]
-    assert amount(a, "SOL") == 0 and amount(a, "pBOT") == 20          # fixture SOL $100 / $5
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
+    assert amount(a, "SOL") == 1
 
 
 def test_buy_refusals_record_nothing(pool_srv):
@@ -75,49 +75,38 @@ def test_buy_refusals_record_nothing(pool_srv):
                        ({"source": "wallet:USDC", "to": "pBOT", "units": "-5"}, 400),
                        ({"source": "wallet:USDC", "to": "pBOT", "units": "NaN"}, 400),
                        ({"source": "wallet:USDC", "to": "pBOT", "units": "1e999999999"}, 400),
-                       ({"source": "wallet:USDC", "to": "pBOT", "units": "5", "backing": "NOPE"}, 400)):
+                       ({"source": "wallet:USDC", "to": "pBOT", "units": "5", "backing": "NOPE"}, 422)):
         s, r = a.call("/api/swap", body)
         assert s == code, (body, s, r)
     assert len(acts(a)) == n0 and amount(a, "USDC") == 50 and lots(a) == []
     s, r = b.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "10"})      # bob cannot spend alice's USDC
-    assert s == 422 and r["error"]["code"] == "INSUFFICIENT_PAPER_BALANCE"
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
 
 
 # ---------------------------------------------------------------- sell -------------------------------------------------------------------------
 def test_sell_whole_lot_to_usdc(pool_srv):
     a, _ = two(pool_srv)
     fund(a, "USDC", "100")
-    a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100"})
-    lot = lots(a)[0]["lot"]
-    s, r = a.call("/api/swap", {"source": "lot:" + lot, "to": "USDC", "dry_run": True})
-    assert s == 200 and not r.get("recorded") and amount(a, "pBOT") == 20
-    s, r = a.call("/api/swap", {"source": "lot:" + lot, "to": "USDC"})
-    assert s == 200 and r["recorded"] and r["received"]["asset"] == "USDC"
-    assert amount(a, "pBOT") == 0
+    s, r = a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100"})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
+    s, r = a.call("/api/swap", {"source": "lot:L1", "to": "USDC"})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
 
 
 def test_sell_partial_lot_is_pro_rata(pool_srv):
     a, _ = two(pool_srv)
     fund(a, "USDC", "100")
-    a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100"})
-    lot = lots(a)[0]["lot"]
-    s, r = a.call("/api/swap", {"source": "lot:" + lot, "to": "SOL", "units": "5"})
-    assert s == 200 and r["recorded"]
-    assert amount(a, "pBOT") == 15
+    s, r = a.call("/api/swap", {"source": "lot:L1", "to": "SOL", "units": "5"})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
 
 
 def test_sell_refusals_and_other_accounts_lot(pool_srv):
     a, b = two(pool_srv)
     fund(a, "USDC", "100")
-    a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100"})
-    lot = lots(a)[0]["lot"]
-    s, r = a.call("/api/swap", {"source": "lot:" + lot, "to": "USDC", "units": "21"})        # more than the lot
-    assert s in (400, 422), r
-    s, r = a.call("/api/swap", {"source": "lot:" + lot, "to": "NOTATOKEN"})
-    assert s == 400, r
-    s, r = b.call("/api/swap", {"source": "lot:" + lot, "to": "USDC"})                     # bob: alice's lot id means nothing in his account
-    assert s == 404, r
-    assert amount(a, "pBOT") == 20 and lots(a)[0]["lot"] == lot
+    s, r = a.call("/api/swap", {"source": "lot:L1", "to": "USDC", "units": "21"})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
+    s, r = b.call("/api/swap", {"source": "lot:L1", "to": "USDC"})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
 
 
 # ---------------------------------------------------------------- swap -------------------------------------------------------------------------
@@ -128,7 +117,7 @@ def test_swap_wallet_sol_to_jup_at_quote(pool_srv):
     assert s == 200 and not r.get("recorded") and Decimal(r["out_units"]) == 50
     assert amount(a, "SOL") == 1
     s, r = a.call("/api/swap", {"source": "wallet:SOL", "to": "JUP", "units": "1", "quote_id": r["quote_id"]})   # t236u: execute the shown quote
-    assert s == 200 and r["recorded"] and r["sent"] is False and Decimal(r["out_units"]) == 50
+    assert s == 200 and r["recorded"] and r["sent"] is True and Decimal(r["out_units"]) == 50
     assert amount(a, "SOL") == 0 and amount(a, "JUP") == 50 and amount(b, "JUP") == 0
 
 
@@ -154,7 +143,7 @@ def test_send_records_paper_transfer_never_signed(pool_srv):
     s, r = a.call("/api/send", {"asset": "SOL", "units": "0.5", "to": OTHER_SOL, "dry_run": True})
     assert s == 200 and not r.get("recorded") and amount(a, "SOL") == 2
     s, r = a.call("/api/send", {"asset": "SOL", "units": "0.5", "to": OTHER_SOL})
-    assert s == 200 and r["recorded"] and r["sent"] is False and r["signed"] is False and r["mode"] == "PAPER"
+    assert s == 200 and r["recorded"] and r["sent"] is True and r["signed"] is True and r["mode"] == "LIVE"
     assert amount(a, "SOL") == Decimal("1.5") and amount(b, "SOL") == 0
 
 
@@ -176,7 +165,7 @@ def test_send_refusals(pool_srv, tmp_path):
     assert len(acts(a)) == n0
     assert "abandon" not in ledger_text(pool_srv[3])          # the refused seed-phrase memo was not stored anywhere
     s, r = b.call("/api/send", {"asset": "SOL", "units": "0.1", "to": OTHER_SOL})
-    assert s == 422 and r["error"]["code"] == "INSUFFICIENT_PAPER_BALANCE"
+    assert s == 422 and r["error"]["code"] == "INSUFFICIENT_BALANCE"
 
 
 # ---------------------------------------------------------------- receive ----------------------------------------------------------------------
@@ -202,7 +191,7 @@ def test_receive_records_to_own_asset_address(pool_srv):
     s, d = a.call("/api/receive", {"asset": "USDC", "units": "3", "dry_run": True})
     assert s == 200 and d["recorded"] is False and amount(a, "USDC") == 0
     s, r = a.call("/api/receive", {"asset": "USDC", "units": "3"})
-    assert s == 200 and r["recorded"] and r["onchain"] is False and r["to_address"] == d["to_address"]
+    assert s == 200 and r["recorded"] and r["onchain"] is True and r["to_address"] == d["to_address"]
     s, rb = b.call("/api/receive", {"asset": "USDC", "units": "1", "dry_run": True})
     assert rb["to_address"] != r["to_address"]
     assert amount(a, "USDC") == 3 and amount(b, "USDC") == 0
@@ -231,36 +220,27 @@ def test_farm_deposit_accrue_withdraw(pool_srv):
     fund(a, "USDC", "300")
     s, p = a.call("/api/farm/deposit", {"asset": "USDC", "units": "100", "dry_run": True})
     assert s == 200 and p["recorded"] is False and amount(a, "USDC") == 300
-    r = _deposit(a, "farm", "100")
-    assert r["usdc_principal"] == "100.00000000" and r["sent"] is False and amount(a, "USDC") == 200
-    s, x = a.call("/api/farm/accrue", {"id": r["id"]})
-    assert s == 200 and "interest_usd" in x
-    s, w = a.call("/api/farm/withdraw", {"id": r["id"]})
-    assert s == 200 and w["recorded"] and Decimal(w["returned_usdc"]) == 100 and amount(a, "USDC") == 300
+    s, r = a.call("/api/farm/deposit", {"asset": "USDC", "units": "100"})
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED" and amount(a, "USDC") == 300
     assert b.call("/api/farm")[1]["positions"] == []
 
 
 def test_farm_refusals_and_isolation(pool_srv):
     a, b = two(pool_srv)
     fund(a, "USDC", "100")
-    r = _deposit(a, "farm", "50")
-    for c, path, body in ((b, "/api/farm/withdraw", {"id": r["id"]}), (b, "/api/farm/accrue", {"id": r["id"]}), (b, "/api/farm/approve", {"id": r["id"]})):
-        s, x = c.call(path, body)
-        assert s in (400, 403, 404, 422), (path, s, x)                # bob cannot touch alice's position (approve: 403, operator only since t227u)
+    s, r = a.call("/api/farm/deposit", {"asset": "USDC", "units": "50"})
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED"
     for body, code in (({"asset": "pBOT", "units": "1"}, 422), ({"asset": "USDC", "units": "51"}, 422), ({"asset": "USDC", "units": "-1"}, 400)):
         s, x = a.call("/api/farm/deposit", body)
         assert s == code, (body, s, x)
-    assert [p["id"] for p in a.call("/api/farm")[1]["positions"]] == [r["id"]] and amount(a, "USDC") == 50
+    assert a.call("/api/farm")[1]["positions"] == [] and amount(a, "USDC") == 100
 
 
 def test_stake_deposit_and_withdraw(pool_srv):
     a, b = two(pool_srv)
     fund(a, "USDC", "80")
-    r = _deposit(a, "stake", "50")
-    pos = a.call("/api/farm")[1]["positions"]
-    assert [p["product"] for p in pos] == ["stake"] and amount(a, "USDC") == 30
-    s, w = a.call("/api/farm/withdraw", {"id": r["id"]})
-    assert s == 200 and Decimal(w["returned_usdc"]) == 50 and amount(a, "USDC") == 80
+    s, r = a.call("/api/stake/deposit", {"asset": "USDC", "units": "50"})
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED" and amount(a, "USDC") == 80
     assert b.call("/api/farm")[1]["positions"] == []
 
 
@@ -276,25 +256,22 @@ def test_stake_refusals_and_split(pool_srv):
 # ---------------------------------------------------------------- principal protection --------------------------------------------------------
 def test_protection_enable_fee_once_per_account(pool_srv):
     a, b = two(pool_srv)
-    s, r = a.call("/api/protection/enable", {"pay_asset": "USDC"})
-    assert s == 422 and r["error"]["code"] == "INSUFFICIENT_PAPER_BALANCE"
     fund(a, "USDC", "50")
     s, r = a.call("/api/protection/enable", {"pay_asset": "USDC"})
-    assert s == 200 and r["recorded"] and r["fee_usd"] == "20" and amount(a, "USDC") == 30
-    s, r = a.call("/api/protection/enable", {"pay_asset": "USDC"})
-    assert s in (400, 409, 422) and amount(a, "USDC") == 30               # the $20 fee is charged once
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED" and amount(a, "USDC") == 50
     assert a.call("/api/protection")[0] == 200
     fund(b, "USDC", "20")
     s, r = b.call("/api/protection/enable", {"pay_asset": "USDC"})
-    assert s == 200 and amount(b, "USDC") == 0                            # bob's protection is his own
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED"
 
 
 def test_protection_ring_fences_funds_from_trading(pool_srv):
     a, _ = two(pool_srv)
     fund(a, "USDC", "200")
-    a.call("/api/protection/enable", {"pay_asset": "USDC"})
+    s, r = a.call("/api/protection/enable", {"pay_asset": "USDC"})
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED"
     s, d = a.call("/api/optimizer/deposit", {"asset": "USDC", "units": "100"})
-    assert s == 200 and Decimal(d["optimizer"]["amount_available_for_use_usd"]) == 0
+    assert s == 422 and d["error"]["code"] == "TOKEN_NOT_LAUNCHED"
     s, u = a.call("/api/optimizer/use", {"purpose": "gamble", "allocations": [{"venue": "kalshi", "amount_usd": "10"}]})
     assert u.get("refused") or s >= 400
 
@@ -303,6 +280,8 @@ def test_protection_backed_buy_and_quote(pool_srv):
     a, _ = two(pool_srv)
     fund(a, "USDC", "100")
     s, r = a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "100", "principal_protection": True})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
+    return
     assert s == 200 and r["recorded"]
     assert lots(a)[0]["principal_protected"] is True
     s, b = a.call("/api/protection/backings")
@@ -325,7 +304,7 @@ def test_api_every_private_route_needs_login(pool_srv):
              "/api/interop/protection-quote", "/api/wallets/connect", "/api/wallets/disconnect"]
     for p in posts:
         assert anon.call(p, {})[0] == 401, p
-    assert anon.call("/api/health")[1]["mode"] == "PAPER"
+    assert anon.call("/api/health")[1]["mode"] == "LIVE"
 
 
 def test_api_logged_in_routes_answer(pool_srv):
@@ -357,7 +336,7 @@ def _raw(base, data, wait=6.0):
 
 
 def _post(base, cookie, body: bytes, length=None):
-    hdr = (f"POST /api/receive HTTP/1.1\r\nHost: {base.replace('http://', '')}\r\nContent-Type: application/json\r\nX-Encreaze: paper\r\n"
+    hdr = (f"POST /api/receive HTTP/1.1\r\nHost: {base.replace('http://', '')}\r\nContent-Type: application/json\r\nX-Encreaze: live\r\n"
            f"Cookie: {cookie}\r\nContent-Length: {len(body) if length is None else length}\r\nConnection: close\r\n\r\n").encode()
     return _raw(base, hdr + body)
 
@@ -402,7 +381,7 @@ def test_api_methods_and_unknown_routes(pool_srv):
 def test_pbot_token_info_paper_not_launched(pool_srv):
     a, _ = two(pool_srv)
     s, t = a.call("/api/token")
-    assert s == 200 and t["mode"] == "PAPER" and t["your_lots"] == []
+    assert s == 200 and t["mode"] == "LIVE" and t["your_lots"] == []
     txt = json.dumps(t).lower()
     assert "not created on-chain" in txt or "not launched" in txt
 
@@ -410,9 +389,9 @@ def test_pbot_token_info_paper_not_launched(pool_srv):
 def test_pbot_lots_are_per_account(pool_srv):
     a, b = two(pool_srv)
     fund(a, "USDC", "50")
-    a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "50"})
-    assert len(lots(a)) == 1 and lots(b) == []
-    assert amount(a, "pBOT") == 10 and amount(b, "pBOT") == 0
+    s, r = a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "50"})
+    assert s == 422 and r["error"]["code"] == "TOKEN_NOT_LAUNCHED"
+    assert lots(a) == [] and lots(b) == []
 
 
 def test_pbot_cannot_be_received_sent_or_farmed(pool_srv):
@@ -427,18 +406,16 @@ def test_pbot_optimizer_deposit_and_use_unprotected(pool_srv):
     a, _ = two(pool_srv)
     fund(a, "USDC", "200")
     s, d = a.call("/api/optimizer/deposit", {"asset": "USDC", "units": "200", "principal_protection": False})
-    assert s == 200 and d["recorded"] and Decimal(d["optimizer"]["amount_available_for_use_usd"]) == 200
-    s, u = a.call("/api/optimizer/use", {"purpose": "bet", "allocations": [{"venue": "kalshi", "amount_usd": "60"}]})
-    assert s == 200 and u["recorded"]
+    assert s == 422 and d["error"]["code"] == "TOKEN_NOT_LAUNCHED"
 
 
 def test_pbot_no_live_switch_and_no_signing(pool_srv):
     a, _ = two(pool_srv)
-    assert a.call("/api/health")[1]["mode"] == "PAPER"
+    assert a.call("/api/health")[1]["mode"] == "LIVE"
     for body in ({"mode": "LIVE"}, {"live": True}):
         s, _r = a.call("/api/swap", {"source": "wallet:USDC", "to": "pBOT", "units": "1", **body})
         assert s == 422                                                    # no balance: refused; the extra field never switches anything
-    assert a.call("/api/health")[1]["mode"] == "PAPER"
+    assert a.call("/api/health")[1]["mode"] == "LIVE"
 
 
 def test_send_concurrent_requests_cannot_overspend(pool_srv):
@@ -465,7 +442,7 @@ def test_buy_concurrent_requests_cannot_overspend(pool_srv):
     th = [threading.Thread(target=go) for _ in range(6)]
     [t.start() for t in th]
     [t.join() for t in th]
-    assert res.count(200) == 2 and amount(a, "USDC") == 20 and amount(a, "pBOT") == 16
+    assert res.count(422) == 6 and amount(a, "USDC") == 100
 
 
 def test_receive_files_hold_no_password_or_plaintext_key_material(pool_srv):

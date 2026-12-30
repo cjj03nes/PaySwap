@@ -31,7 +31,7 @@ def _http(url, method="GET", body=None, cookie=None):
     from urllib.parse import urlsplit
     u = urlsplit(url)
     c = http.client.HTTPConnection(u.hostname, u.port, timeout=20)
-    hd = {"X-Encreaze": "paper"}
+    hd = {"X-Encreaze": "live"}
     data = None
     if body is not None:
         data = json.dumps(body)

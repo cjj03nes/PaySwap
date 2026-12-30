@@ -317,7 +317,7 @@ def test_api_db_status_and_migrations_readiness_fields(tmp_path, monkeypatch):
             req = urllib.request.Request(
                 base + ep,
                 data=json.dumps({"email": "pgtest@example.com", "password": "TestPassword!123"}).encode(),
-                headers={"Content-Type": "application/json", "Origin": base, "X-Encreaze": "paper"},
+                headers={"Content-Type": "application/json", "Origin": base, "X-Encreaze": "live"},
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=10) as r:

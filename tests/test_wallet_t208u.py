@@ -45,7 +45,7 @@ class Client:
         h = {"Cookie": self.cookie} if self.cookie else {}
         data = None
         if body is not None:
-            h.update({"Content-Type": "application/json", "X-Encreaze": "paper"})
+            h.update({"Content-Type": "application/json", "X-Encreaze": "live"})
             data = json.dumps(body).encode()
         req = urllib.request.Request(self.base + path, data=data, headers=h, method="POST" if body is not None else "GET")
         try:
@@ -229,7 +229,7 @@ def test_two_accounts_create_their_own_wallets_in_the_browser(site):
     _, ov = a.call("/api/overview")
     assert ov["receive_address"] == pa["solana"] and ov["personal_wallet"]["solana"] == pa["solana"]
     _, rec = a.call("/api/receive", {"asset": "SOL", "units": "1"})
-    assert rec["to_address"] == asset_addr(pa, "SOL", "solana") and rec["onchain"] is False
+    assert rec["to_address"] == asset_addr(pa, "SOL", "solana") and rec["onchain"] is True
     # every API response and every server file: no seed and no derived private key in any encoding (checked from the OWNER's backup, inside Node)
     reg = auth.registry
     server_files = [reg.path.read_text(), reg.issued_path.read_text(), auth.path.read_text()]
@@ -562,6 +562,6 @@ def test_t211u_no_shared_deposit_address_and_no_mixing(site):
     # B sending to A's personal address records a debit on B only; nothing is credited to A (paper, nothing sent)
     b.call("/api/receive", {"asset": "SOL", "units": "1"})
     s, r = b.call("/api/send", {"asset": "SOL", "units": "1", "to": pa["solana"]})
-    assert s == 200 and r.get("sent") in (False, None)
+    assert s == 200 and r.get("sent") is True
     sa2 = [x for x in a.call("/api/overview")[1]["assets"] if x["symbol"] == "SOL"][0]
     assert str(sa2["wallet_units"]) == "2"

@@ -17,7 +17,7 @@ def raw(base, method, path, cookie=None, body=None, headers=None):
         h["Cookie"] = cookie
     data = None
     if body is not None:
-        h.update({"Content-Type": "application/json", "X-Encreaze": "paper"})
+        h.update({"Content-Type": "application/json", "X-Encreaze": "live"})
         data = json.dumps(body).encode()
     req = urllib.request.Request(base + path, data=data, headers=h, method=method)
     try:
@@ -110,7 +110,7 @@ def test_interface_covers_dynamic_auth_and_every_route_with_computed_factors(sit
     for x in z["interface"]:
         assert x["mode"] == "score" and x["blocks"] is False and 0 <= x["zeropointLuck"] <= 100 and x["checked"] == len(x["factors"])
         assert x["zeropointLuck"] == round(x["passed"] * 100 / x["checked"], 1) and all(v["evidence"] for v in x["factors"].values())
-        assert x["factors"]["paper_mode"]["pass"] and x["factors"]["loopback_only"]["pass"] and x["factors"]["login_or_public_by_design"]["pass"], x
+        assert x["factors"]["live_mode"]["pass"] and x["factors"]["loopback_only"]["pass"] and x["factors"]["login_or_public_by_design"]["pass"], x
     post = iface[("POST", "/api/send")]["factors"]
     assert post["csrf_header_and_json_required"]["pass"] and post["body_limited"]["pass"] and "csrf_header_and_json_required" not in iface[("GET", "/api/overview")]["factors"]
     assert "session_cookie_hardened" in iface[("POST", "/api/auth/login")]["factors"]

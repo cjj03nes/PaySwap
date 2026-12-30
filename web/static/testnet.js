@@ -12,7 +12,7 @@
     return d;
   }
   function post(path, body) {
-    return api(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Encreaze": "paper" }, body: JSON.stringify(body || {}) });
+    return api(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Encreaze": "live" }, body: JSON.stringify(body || {}) });
   }
   function bal(b) {
     if (!b) return "unavailable";

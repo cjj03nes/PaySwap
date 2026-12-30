@@ -89,7 +89,7 @@ def test_secure_cookie_flag_option(app, tmp_path):
     s = make_server(app, port, auth=auth, secure_cookies=True)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     req = urllib.request.Request(f"http://127.0.0.1:{port}/api/auth/login", data=json.dumps({"email": "s@example.com", "password": pw}).encode(),
-                                 headers={"Content-Type": "application/json", "X-Encreaze": "paper"}, method="POST")
+                                 headers={"Content-Type": "application/json", "X-Encreaze": "live"}, method="POST")
     with urllib.request.urlopen(req, timeout=10) as r:
         ck = r.headers["Set-Cookie"]
     s.shutdown()
@@ -109,4 +109,4 @@ def test_no_live_switch_anywhere(pool_srv):  # noqa: F811
     c = Client(base).signup_login("live@example.com")
     for p in ("/api/live", "/api/mode", "/api/live/enable", "/api/settings"):
         assert c.call(p, {"mode": "LIVE"})[0] == 404
-    assert c.call("/api/health")[1]["mode"] == "PAPER"
+    assert c.call("/api/health")[1]["mode"] == "LIVE"

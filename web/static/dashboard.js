@@ -66,11 +66,13 @@ function summaryHtml(r) {
   if (r.quote) { const q = r.quote; rows.push(["Quote", esc((q.source || "") + (q.out_units ? " · " + fmtUnits(q.out_units) + " out" : ""))]);
     if (q.price_impact_pct !== undefined) rows.push(["Price impact", fmtPct(q.price_impact_pct)]); if (q.slippage_bps !== undefined) rows.push(["Max slippage", fmtBps(q.slippage_bps)]);
     if (q.route) rows.push(["Venue route", fmtVal("route", q.route)]); }
-  rows.push(["Network fee", esc(PAPER_FEE_NOTE)]);
-  rows.push(["On-chain", "Not sent. No block-explorer link: this is a paper record only."]);
+  rows.push(["Network fee", esc((r.fees && (r.fees.network_fee_usd || r.fees.network_fee)) || LIVE_FEE_NOTE)]);
+  if (r.confirmation) rows.push(["Confirm", esc("Amount " + (r.confirmation.amount || r.units || r.in_units || "") + " · destination " + (r.confirmation.destination || r.to_address || ""))]);
+  if (r.signature || r.hash) rows.push(["Signature", "<span class='mono'>" + esc(r.signature || r.hash) + "</span>" + (r.explorer ? " · <a href='" + esc(r.explorer) + "' target='_blank' rel='noopener'>explorer</a>" : "")]);
+  else rows.push(["On-chain", r.dry_run ? "Preview only. Nothing is signed until you approve in your wallet." : "Waiting for your wallet signature."]);
   // t236u: the regular swap shows the same live display as the cross-chain quote (route, gas, liquidity; unavailable when a source gives none)
   const extra = r.checks && window.XCHAIN_UI ? window.XCHAIN_UI.checksHtml(r) : "";
-  if (r.fees) rows.push(["Paper fee charged", "$" + esc(r.fees.paper_fee_charged_usd) + (r.fees.network_estimate_usd ? " · live network estimate ≈ $" + esc(r.fees.network_estimate_usd) + " (not charged)" : r.checks ? " · live network estimate unavailable" : "")]);
+  if (r.fees && r.fees.network_estimate_usd) rows.push(["Live network estimate", "$" + esc(r.fees.network_estimate_usd)]);
   return "<div class='kv small'>" + rows.map(([a, b]) => "<div>" + esc(a) + "</div><div>" + b + "</div>").join("") + "</div>" + extra;
 }
 // t236u: a DEX-quoted swap executes only the live quote that was shown (Preview), for the same inputs, within its time window
@@ -83,15 +85,36 @@ function gsAsset(body, r) { const s = body.asset || (body.source && body.source.
 async function ghostApproveAndRecord(el, path, body, after) {
   const real = Object.assign({}, body); delete real.dry_run;
   if (needsShownQuote(path, real) && el.dataset.quoteId) { real.quote_id = el.dataset.quoteId; delete el.dataset.quoteId; }
-  setStatus(el, "loading", "Recording your ghostSign approval, then the paper action…");
+  setStatus(el, "loading", "Waiting for your wallet to sign the confirmation, then the live action…");
   let g;
   try { g = await api("/api/ghostsign", {function: GS_FN[path], amount: String(el.dataset.gsAmount), asset: el.dataset.gsAsset || undefined}); }
   catch (e) { return setError(el, e); }
-  try { const r = await api(path, real);
-    setStatus(el, "confirmed", "Approved with ghostSign and recorded on this account's paper ledger.",
-      "<div class='kv small'><div>ghostSign</div><div>record #" + esc(g.seq) + " · " + esc(g.function_label) + " · " + esc(fmtUnits(g.amount)) + (g.asset ? " " + esc(g.asset) : "") + "<br><span class='mono small muted'>" + esc(g.signature.slice(0, 34)) + "…</span> <span class='small muted'>(paper digest, not a key signature)</span></div></div>" + summaryHtml(r));
+  try {
+    let r = await api(path, real);
+    if (r.status === "awaiting_signature") {
+      const signed = await signLiveTransaction(r);
+      r = await api(path, {intent_id: r.intent_id, signed_tx: signed, quote_id: real.quote_id});
+    }
+    setStatus(el, "confirmed", "Signed in your wallet and submitted on-chain.",
+      "<div class='kv small'><div>ghostSign</div><div>record #" + esc(g.seq) + " · " + esc(g.function_label) + " · " + esc(fmtUnits(g.amount)) + (g.asset ? " " + esc(g.asset) : "") + "<br><span class='mono small muted'>" + esc(String(g.signature || "").slice(0, 34)) + "…</span> <span class='small muted'>(wallet signature)</span></div></div>" + summaryHtml(r));
     await refresh(); renderGhost(); if (after) after(); }
   catch (e) { setError(el, e, "<p class='small muted'>Your ghostSign approval #" + esc(g.seq) + " was recorded, but the action itself was refused, so nothing else changed.</p>"); renderGhost(); }
+}
+async function signLiveTransaction(r) {
+  const chain = r.chain || (r.confirmation && r.confirmation.chain) || "solana";
+  if (chain === "solana") {
+    const provider = (window.phantom && window.phantom.solana) || window.solana;
+    if (!provider || !provider.signTransaction) throw Object.assign(new Error("Connect Phantom or Solflare to sign this transaction."), {data: {error: {code: "WALLET_REQUIRED"}}});
+    const raw = Uint8Array.from(atob(r.unsigned_tx_b64), (c) => c.charCodeAt(0));
+    const tx = { serialize: () => raw };
+    const signed = await provider.signTransaction(tx);
+    const bytes = signed.serialize ? signed.serialize() : signed;
+    let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s);
+  }
+  if (chain === "ethereum" && window.ethereum && r.tx_params) {
+    return await window.ethereum.request({method: "eth_sendTransaction", params: [r.tx_params]});
+  }
+  throw Object.assign(new Error("Connect a wallet for " + chain + " to sign this transaction."), {data: {error: {code: "WALLET_REQUIRED"}}});
 }
 async function run(el, path, body, after, btn) {
   if (!body.dry_run && needsShownQuote(path, body)) {
@@ -108,15 +131,15 @@ async function runInner(el, path, body, after) {
     if (body.dry_run) {
       if (r.quote_id) { el.dataset.quoteId = r.quote_id; el.dataset.quoteSig = quoteSig(body); el.dataset.quoteUntil = String(Date.now() + (Number(r.expires_in_s) || 90) * 1000 - 3000); }
       const fn = GS_FN[path], amt = gsAmount(path, body, r);
-      const gs = fn && amt && Number(amt) > 0 ? "<div class='actions'><button class='btn sm' data-gs-go>Approve with ghostSign &amp; record (paper)</button></div><p class='small muted'>ghostSign records your approval (amount, action, paper reference) on this account's paper ledger. It is not a key signature and moves no funds.</p>" : "";
-      setStatus(el, "preview", "Nothing is recorded yet. Check the numbers below.", summaryHtml(r) + gs);
+      const gs = fn && amt && Number(amt) > 0 ? "<div class='actions'><button class='btn sm' data-gs-go>Confirm amount, fees and destination, then sign</button></div><p class='small muted'>Check the amount, fees and destination. Your browser wallet signs the transaction. ENCREAZE never holds your keys.</p>" : "";
+      setStatus(el, "preview", "Nothing is sent yet. Check the amount, fees and destination.", summaryHtml(r) + gs);
       const b = el.querySelector("[data-gs-go]");
       if (b) { el.dataset.gsAmount = String(amt); el.dataset.gsAsset = gsAsset(body, r);
-        b.onclick = () => { setStatus(el, "pending", "Approve " + fmtUnits(amt) + (el.dataset.gsAsset ? " " + el.dataset.gsAsset : "") + " for " + fn.replace(/_/g, " ") + "?",
-          summaryHtml(r) + "<div class='actions'><button class='btn sm' data-gs-yes>Approve (ghostSign, paper)</button><button class='btn sm ghost' data-gs-no>Cancel</button></div>");
+        b.onclick = () => { setStatus(el, "pending", "Sign " + fmtUnits(amt) + (el.dataset.gsAsset ? " " + el.dataset.gsAsset : "") + " for " + fn.replace(/_/g, " ") + "?",
+          summaryHtml(r) + "<div class='actions'><button class='btn sm' data-gs-yes>Sign in wallet</button><button class='btn sm ghost' data-gs-no>Cancel</button></div>");
           el.querySelector("[data-gs-yes]").onclick = () => ghostApproveAndRecord(el, path, body, after);
-          el.querySelector("[data-gs-no]").onclick = () => setStatus(el, "info", "Cancelled. Nothing was recorded."); }; }
-    } else { setStatus(el, "confirmed", "Recorded on this account's paper ledger.", summaryHtml(r)); await refresh(); if (after) after(); }
+          el.querySelector("[data-gs-no]").onclick = () => setStatus(el, "info", "Cancelled. Nothing was sent."); }; }
+    } else { setStatus(el, "confirmed", r.explorer ? "Confirmed on-chain." : "Submitted.", summaryHtml(r)); await refresh(); if (after) after(); }
   } catch (e) { setError(el, e, e.data && e.data.error && e.data.error.quote ? summaryHtml({quote: e.data.error.quote}) : ""); }
 }
 function optionList(sel, items, keep) { const v = sel.value; sel.innerHTML = items.map(([val, txt]) => "<option value='" + esc(val) + "'>" + esc(txt) + "</option>").join(""); if (keep && [...sel.options].some((o) => o.value === v)) sel.value = v; }
@@ -242,7 +265,7 @@ async function renderEco() {
   } else $("eco-token").innerHTML = "<h2>$pBOT token</h2><p class='err-t'>" + esc(friendly(tok.reason).title) + "</p>";
   if (prot.status === "fulfilled") { const p = prot.value;
     $("eco-protection").innerHTML = "<h2>Principal protection</h2>" + kv({Status: p.protection_enabled ? "<span class='ok-t'>ENABLED</span> (since seq " + esc(p.since_seq) + ")" : "not enabled", Fee: "$" + esc(p.fee_usd) + " once per holder → reserves", "Held (ring-fenced)": fmtUsd(p.holder_held_usd), "Counted in bet pool": fmtUsd(p.holder_still_counted_in_bet_pool_usd), Backings: "USDY · USYC · OUSG · USDC"}) +
-      (p.protection_enabled ? "" : "<div class='actions'><select id='pp-pay' class='w-auto'><option>USDC</option><option>SOL</option></select><button class='btn sm ghost' id='pp-prev'>Preview</button><button class='btn sm' id='pp-go'>Enable ($20, paper)</button></div>") +
+      (p.protection_enabled ? "" : "<div class='actions'><select id='pp-pay' class='w-auto'><option>USDC</option><option>SOL</option></select><button class='btn sm ghost' id='pp-prev'>Preview</button><button class='btn sm' id='pp-go'>Enable ($20)</button></div>") +
       (p.lots.length ? "<h3>Lots</h3><table><tbody>" + p.lots.map((l) => "<tr><td class='mono'>" + esc(l.lot) + "</td><td>" + esc(fmtUnits(l.units) + " " + l.asset) + "</td><td>" + (l.principal_protected ? "protected" : "no backing") + "</td><td><button class='btn sm ghost' data-lot='" + esc(l.lot) + "'>Interest</button></td></tr>").join("") + "</tbody></table>" : "<p class='small muted'>No lots yet.</p>") +
       "<div class='actions'><button class='btn sm ghost' id='pp-backings'>Load live backing prices</button></div><div class='result' id='pp-res'></div>";
     if ($("pp-go")) { $("pp-prev").onclick = () => run($("pp-res"), "/api/protection/enable", {pay_asset: $("pp-pay").value, dry_run: true}); $("pp-go").onclick = () => run($("pp-res"), "/api/protection/enable", {pay_asset: $("pp-pay").value}); }
@@ -253,9 +276,9 @@ async function renderEco() {
     const venues = Object.entries(OV.venues).filter(([k, v]) => v.usable).map(([k]) => k);
     $("eco-optimizer").innerHTML = "<h2>Prediction market optimizer</h2>" + kv({"Available for use": fmtUsd(h.available_for_use_usd), "Held (protected)": fmtUsd(h.held_protected_usd), Deployed: fmtUsd(h.deployed_usd),
       "Used by venue": Object.keys(o.used_by_venue_usd).length ? esc(Object.entries(o.used_by_venue_usd).map(([k, v]) => k + " $" + v).join(", ")) : "none"}) +
-      "<h3>Deposit</h3><div class='row2'><select id='op-asset'>" + OV.pay_assets.map((a) => "<option>" + esc(a) + "</option>").join("") + "</select><input id='op-units' inputmode='decimal' placeholder='amount'></div><div class='actions'><button class='btn sm ghost' id='op-dep-prev'>Preview</button><button class='btn sm' id='op-dep'>Deposit (paper)</button></div>" +
+      "<h3>Deposit</h3><div class='row2'><select id='op-asset'>" + OV.pay_assets.map((a) => "<option>" + esc(a) + "</option>").join("") + "</select><input id='op-units' inputmode='decimal' placeholder='amount'></div><div class='actions'><button class='btn sm ghost' id='op-dep-prev'>Preview</button><button class='btn sm' id='op-dep'>Deposit</button></div>" +
       "<h3>Use funds</h3><div class='row2'><select id='op-purpose'>" + OV.purposes.map((p) => "<option>" + esc(p) + "</option>").join("") + "</select><select id='op-venue'>" + venues.map((v) => "<option>" + esc(v) + "</option>").join("") + "</select></div><input id='op-amt' inputmode='decimal' placeholder='amount USD' class='mt-8'>" +
-      "<div class='actions'><button class='btn sm ghost' id='op-use-prev'>Preview</button><button class='btn sm' id='op-use'>Record use (paper)</button></div><p class='small muted'>Polymarket is research only. Protected funds are never used for trading, betting or gambling.</p><div class='result' id='op-res'></div>";
+      "<div class='actions'><button class='btn sm ghost' id='op-use-prev'>Preview</button><button class='btn sm' id='op-use'>Use funds</button></div><p class='small muted'>Polymarket is research only. Protected funds are never used for trading, betting or gambling.</p><div class='result' id='op-res'></div>";
     const dep = (dry) => run($("op-res"), "/api/optimizer/deposit", {asset: $("op-asset").value, units: $("op-units").value, dry_run: dry});
     const use = (dry) => run($("op-res"), "/api/optimizer/use", {purpose: $("op-purpose").value, allocations: [{venue: $("op-venue").value, amount_usd: $("op-amt").value}], dry_run: dry});
     $("op-dep-prev").onclick = () => dep(true); $("op-dep").onclick = () => dep(false); $("op-use-prev").onclick = () => use(true); $("op-use").onclick = () => use(false);

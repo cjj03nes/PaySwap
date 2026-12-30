@@ -29,7 +29,7 @@ async function api(path, body) {
   }
   const text = JSON.stringify(body), key = path + "\n" + text;
   if (inflight.has(key)) return inflight.get(key);          // the same action is already on its way: share its answer, do not send it twice
-  const opt = {method: "POST", headers: {"Content-Type": "application/json", "X-Encreaze": "paper", "Idempotency-Key": newRequestId()}, body: text};
+  const opt = {method: "POST", headers: {"Content-Type": "application/json", "X-Encreaze": "live", "Idempotency-Key": newRequestId()}, body: text};
   const p = apiOnce(path, opt, API_TIMEOUT.POST).finally(() => inflight.delete(key));
   inflight.set(key, p);
   return p;
@@ -88,7 +88,8 @@ const FRIENDLY = {
   NO_WALLET: "Create your wallet in this browser first.",
   NETWORK: "Can't reach the ENCREAZE server right now. Check that it is running, then try again.",
   LOGIN_REQUIRED: "Please log in to do this.",
-  INSUFFICIENT_PAPER_BALANCE: "Not enough paper balance for this. Nothing was recorded.",
+  INSUFFICIENT_BALANCE: "Not enough balance for this. Nothing was sent.",
+  INSUFFICIENT_PAPER_BALANCE: "Not enough balance for this. Nothing was sent.",
   BAD_ADDRESS: "That address doesn't match this asset's network. Nothing was recorded.",
   SOURCE_FAILURE: "A live price or quote source didn't answer. Nothing was recorded. Try again in a minute.",
   REFUSED_OR_SOURCE_FAILURE: "This was refused, or a live price source didn't answer. Nothing was recorded.",
@@ -135,7 +136,7 @@ function friendly(e) {
   return {code, title: FRIENDLY[code] || (ex.recorded === false ? "That didn't go through. Nothing was recorded." : "That didn't go through. Check Activity before trying again."),
           detail: SAFE_DETAIL.has(code) ? msg : "", fallback: typeof ex.fallback === "string" ? ex.fallback.slice(0, 300) : "", scenario: typeof ex.scenario_label === "string" ? ex.scenario_label : ""};
 }
-const STATE_LABEL = {loading: "Working", preview: "Preview", pending: "Waiting for your approval", confirmed: "Confirmed · paper recorded", done: "Done", refused: "Refused", unavailable: "Unavailable", info: "Note"};
+const STATE_LABEL = {loading: "Working", preview: "Preview", pending: "Waiting for your wallet signature", confirmed: "Confirmed on-chain", done: "Done", refused: "Refused", unavailable: "Unavailable", info: "Note"};
 function setStatus(el, state, title, bodyHtml) {
   if (!el) return;
   el.className = "result st st-" + state;
@@ -145,4 +146,5 @@ function setStatus(el, state, title, bodyHtml) {
 function setError(el, e, extraHtml) { const f = friendly(e); setStatus(el, f.code === "NETWORK" || /SOURCE|PAUSED|BUSY|RATE_LIMITED|TIMEOUT|BAD_RESPONSE|NOT_QUOTED|DUPLICATE_IN_PROGRESS/.test(f.code) ? "unavailable" : f.code === "OPERATOR_APPROVAL_REQUIRED" ? "pending" : "refused", f.title, (f.detail ? "<p class='small muted'>" + esc(f.detail) + "</p>" : "") + (f.fallback ? "<p class='small st-fallback'><b>What you can do:</b> " + esc(f.fallback) + "</p>" : "") + (extraHtml || "")); }
 function fmtPct(s) { const n = Number(s); return isFinite(n) ? n.toLocaleString("en-US", {maximumFractionDigits: 2}) + "%" : esc(s); }
 function fmtBps(s) { const n = Number(s); return isFinite(n) ? (n / 100).toLocaleString("en-US", {maximumFractionDigits: 2}) + "%" : esc(s); }
-const PAPER_FEE_NOTE = "Network fee $0.00 — paper mode, nothing is broadcast. No gas sponsorship or paymaster exists.";
+const PAPER_FEE_NOTE = "Network fee is quoted live before you sign. No gas sponsorship or paymaster exists.";
+const LIVE_FEE_NOTE = PAPER_FEE_NOTE;

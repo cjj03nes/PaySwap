@@ -181,7 +181,7 @@ def _http(url, method="GET", body=None, cookie=None):
     req = urllib.request.Request(url, data=data, method=method)
     if data is not None:
         req.add_header("Content-Type", "application/json")
-        req.add_header("X-Encreaze", "paper")
+        req.add_header("X-Encreaze", "live")
     if cookie:
         req.add_header("Cookie", cookie)
     try:

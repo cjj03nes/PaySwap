@@ -45,7 +45,7 @@ class Client:
         h = {"Cookie": self.cookie} if self.cookie else {}
         data = None
         if body is not None:
-            h.update({"Content-Type": "application/json", "X-Encreaze": "paper"})
+            h.update({"Content-Type": "application/json", "X-Encreaze": "live"})
             data = json.dumps(body).encode()
         req = urllib.request.Request(self.base + path, data=data, headers=h, method="POST" if body is not None else "GET")
         try:
@@ -106,7 +106,7 @@ def test_new_accounts_start_at_zero_and_are_separate(pool_srv):
     assert [x for x in b.call("/api/activity")[1]["activity"] if x["event"] != "TOKEN_DEFINED"] == []   # only the token's own definition record
     assert b.call("/api/asset/SOL")[1]["asset"]["amount"] == "0"
     s, r = b.call("/api/send", {"asset": "SOL", "units": "1", "to": C.RECEIVE_ADDRESS})
-    assert s == 422 and r["error"]["code"] == "INSUFFICIENT_PAPER_BALANCE"
+    assert s == 422 and r["error"]["code"] == "INSUFFICIENT_BALANCE"
     assert [x["event"] for x in a.call("/api/activity")[1]["activity"] if x["ledger"] == "wallet"] == ["WALLET_RECEIVE"]
     # alice's ledger files hold her records; bob's wallet ledger is empty
     assert (tmp / "led" / "accounts" / da["account"] / "wallet-paper.jsonl").read_text().count("WALLET_RECEIVE") == 1
@@ -122,7 +122,7 @@ def test_balance_moves_with_withdrawals_and_live_price_changes(pool_srv, mk):
     a.call("/api/receive", {"asset": "SOL", "units": "2"})
     assert total(a)[0] == Decimal("200")
     s, r = a.call("/api/send", {"asset": "SOL", "units": "0.5", "to": C.RECEIVE_ADDRESS})
-    assert s == 200 and r["sent"] is False and r["signed"] is False
+    assert s == 200 and r["sent"] is True and r["signed"] is True
     assert total(a)[0] == Decimal("150")
     mk.usd["SOL"] = Decimal(120)                      # market moves: marketPrice = avg(120 market, 100 DefiLlama) = 110
     t, d = total(a)

@@ -385,7 +385,7 @@ def _req(base, method, path, body=None, cookie=None):
     headers = {}
     if body is not None:
         headers["Content-Type"] = "application/json"
-        headers["X-Encreaze"] = "paper"
+        headers["X-Encreaze"] = "live"
     if cookie:
         headers["Cookie"] = cookie
     req = urllib.request.Request(base + path, data=data, headers=headers, method=method)

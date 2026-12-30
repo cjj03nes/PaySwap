@@ -77,7 +77,7 @@ def test_security_headers(anon):
 
 
 def test_negative_or_bad_content_length(anon):
-    hdr = {"Content-Type": "application/json", "X-Encreaze": "paper"}
+    hdr = {"Content-Type": "application/json", "X-Encreaze": "live"}
     assert raw(anon, "POST", "/api/auth/login", headers={**hdr, "Content-Length": "-1"})[0] == 400
     assert raw(anon, "POST", "/api/auth/login", headers={**hdr, "Content-Length": "abc"})[0] == 400
     assert raw(anon, "POST", "/api/auth/login", headers={**hdr, "Content-Length": "999999"})[0] == 413
@@ -85,7 +85,7 @@ def test_negative_or_bad_content_length(anon):
 
 def test_csrf_and_host_guards(anon):
     assert raw(anon, "POST", "/api/auth/logout", b"{}", {"Content-Type": "application/json", "Content-Length": "2"})[0] == 403          # no X-Encreaze
-    assert raw(anon, "POST", "/api/auth/logout", b"{}", {"Content-Type": "text/plain", "X-Encreaze": "paper", "Content-Length": "2"})[0] == 403
+    assert raw(anon, "POST", "/api/auth/logout", b"{}", {"Content-Type": "text/plain", "X-Encreaze": "live", "Content-Length": "2"})[0] == 403
     assert raw(anon, "GET", "/", headers={"Host": "evil.example"})[0] == 421
 
 
@@ -118,7 +118,7 @@ def test_login_revokes_previous_session(anon):
     login(anon, "fix@example.com", pw)
     old = COOKIE["c"]
     s, h, _ = raw(anon, "POST", "/api/auth/login", json.dumps({"email": "fix@example.com", "password": pw}).encode(),
-                  {"Content-Type": "application/json", "X-Encreaze": "paper", "Cookie": old,
+                  {"Content-Type": "application/json", "X-Encreaze": "live", "Cookie": old,
                    "Content-Length": str(len(json.dumps({"email": "fix@example.com", "password": pw})))})   # the login request carries the old cookie
     assert s == 200
     new = h["Set-Cookie"].split(";")[0]
@@ -151,4 +151,4 @@ def test_wallet_connect_refuses_secrets(srv):
 def test_no_live_switch_endpoint(srv):
     for p in ("/api/mode", "/api/live", "/api/mode/live", "/api/settings"):
         assert post(srv + p, {"mode": "LIVE"})[0] == 404
-    assert json.loads(get(srv + "/api/health")[1])["mode"] == "PAPER"
+    assert json.loads(get(srv + "/api/health")[1])["mode"] == "LIVE"

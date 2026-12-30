@@ -477,6 +477,16 @@ def execute_swap(
     return result
 
 
+def submit_signed_xdr(xdr_b64: str, base_url: str | None = None) -> dict[str, Any]:
+    """Broadcast a Stellar envelope the user's wallet already signed. Never accepts a seed or secret key."""
+    if not xdr_b64 or not isinstance(xdr_b64, str):
+        raise StellarExecutorError(400, "SIGNED_TX_REQUIRED", "signed Stellar XDR is required")
+    st, body, _ = _horizon_request("/transactions", "POST", form_data={"tx": xdr_b64.strip()}, base_url=base_url)
+    if st not in (200, 201) or not isinstance(body, dict) or not body.get("hash"):
+        raise StellarExecutorError(502, "HORIZON_SUBMIT_FAILED", f"Horizon POST /transactions HTTP {st}: {str(body)[:300]}")
+    return {"hash": str(body["hash"]), "ledger": body.get("ledger"), "successful": bool(body.get("successful", True))}
+
+
 def execute_transfer(
     *,
     asset: str | dict,
@@ -570,3 +580,13 @@ def execute_transfer(
         "preflight_audit_hash": preflight["audit_entry_hash"],
     })
     return result
+
+
+def submit_signed_xdr(xdr_b64: str, base_url: str | None = None) -> dict[str, Any]:
+    """Broadcast a Stellar envelope the user's wallet already signed. Never accepts a seed or secret key."""
+    if not xdr_b64 or not isinstance(xdr_b64, str):
+        raise StellarExecutorError(400, "SIGNED_TX_REQUIRED", "signed Stellar XDR is required")
+    st, body, _ = _horizon_request("/transactions", "POST", form_data={"tx": xdr_b64.strip()}, base_url=base_url)
+    if st not in (200, 201) or not isinstance(body, dict) or not body.get("hash"):
+        raise StellarExecutorError(502, "HORIZON_SUBMIT_FAILED", f"Horizon POST /transactions HTTP {st}: {str(body)[:300]}")
+    return {"hash": str(body["hash"]), "ledger": body.get("ledger"), "successful": bool(body.get("successful", True))}

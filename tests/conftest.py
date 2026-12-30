@@ -8,6 +8,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# Live actions in tests use the mock transport: no mainnet write, no real funds.
+os.environ["ENCREAZE_LIVE_TRANSPORT"] = "mock"
+os.environ["ENCREAZE_TEST_WALLET"] = "1"
+os.environ.setdefault("ENCREAZE_MODE", "LIVE")
+
 # t265u: tests always run with synthetic owner / treasury values (public addresses of well-known fixtures), regardless of the operator environment.
 # t288u: tests never read the operator's local .env.private (point the loader at a path that does not exist)
 os.environ["ENCREAZE_PRIVATE_ENV_FILE"] = str(Path(__file__).resolve().parent / "no-such-local-private-env")

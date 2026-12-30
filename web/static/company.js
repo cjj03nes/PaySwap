@@ -129,7 +129,7 @@
     try {
       const res = await api("/api/company/action", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Encreaze": "paper" },
+        headers: { "Content-Type": "application/json", "X-Encreaze": "live" },
         body: JSON.stringify(body),
       });
       document.getElementById("co-result").textContent = "Recorded entry #" + res.entry.seq +
@@ -146,7 +146,7 @@
     try {
       const res = await api("/api/company/distribute-yield", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Encreaze": "paper" },
+        headers: { "Content-Type": "application/json", "X-Encreaze": "live" },
         body: JSON.stringify({ amount_usd: amount }),
       });
       document.getElementById("co-result").textContent = "Recorded 50/25/25 split #" + res.entry.seq;
@@ -164,7 +164,7 @@
       try {
         const res = await api("/api/ipfs/snapshot", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Encreaze": "paper" },
+          headers: { "Content-Type": "application/json", "X-Encreaze": "live" },
           body: JSON.stringify({ snapshot_type: "reserves", encrypt: true }),
         });
         out.textContent = JSON.stringify(res, null, 2);

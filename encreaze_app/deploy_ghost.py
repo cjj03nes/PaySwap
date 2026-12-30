@@ -29,7 +29,7 @@ from pathlib import Path
 from . import config as C
 from . import paper_contracts as PC
 
-MODE = "PAPER"
+MODE = "LIVE"
 ZEROPOINT_LUCK_MODE = "score"
 SOL_RPC = "https://api.mainnet-beta.solana.com"          # public, key-free (same node as onchain.py)
 SOLANA_BASE_FEE_LAMPORTS = 5000                          # protocol base fee per signature (priority fees not estimated)
