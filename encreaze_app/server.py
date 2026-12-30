@@ -220,6 +220,7 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
         "/api/endpoints": lambda q, u: {"endpoints": A(u).endpoints(), "how_to_run": "./pbot-api serve --port <free port>   (from the pbot-api project folder; 127.0.0.1 only)"},
         "/api/health": lambda q, u: {
             "status": "ok", "mode": (os.environ.get("ENCREAZE_MODE", C.MODE) or C.MODE).strip().upper(), "bind": C.BIND_HOST, "site": C.SITE,
+            "actions_paused": bool(breaker.state().get("paused")),
             "paper_actions_paused": bool(breaker.state().get("paused")),
             "ipfs_multi_tier": True,
             "db_backend": ("combined" if hasattr(tdb, "pg") and hasattr(tdb, "sqlite") and hasattr(tdb, "ipfs_db") else ("ipfs" if hasattr(tdb, "ipfs_store") and hasattr(tdb, "mirror") else ("postgresql" if hasattr(tdb, "dsn_redacted") else "sqlite"))),
@@ -431,37 +432,37 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
         require_owner(u)
         payload = dict(b or {})
         addrs = auth.account_addresses(u)
-        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
-        keys = auth.unseal_account_keys(u) if want_sign else None
+        payload["noncustodial"] = True
+        payload["sign"] = False
         actor = acct_of(u) or "owner"
-        return _me(lambda: MEX.execute_mainnet_swap(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+        return _me(lambda: MEX.execute_mainnet_swap(payload, account_addresses=addrs, unsealed_keys=None, actor=actor, data_dir=_live_data_dir))
 
     def _mainnet_transfer(b, u):
         require_owner(u)
         payload = dict(b or {})
         addrs = auth.account_addresses(u)
-        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
-        keys = auth.unseal_account_keys(u) if want_sign else None
+        payload["noncustodial"] = True
+        payload["sign"] = False
         actor = acct_of(u) or "owner"
-        return _me(lambda: MEX.execute_mainnet_transfer(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+        return _me(lambda: MEX.execute_mainnet_transfer(payload, account_addresses=addrs, unsealed_keys=None, actor=actor, data_dir=_live_data_dir))
 
     def _mainnet_buy(b, u):
         require_owner(u)
         payload = dict(b or {})
         addrs = auth.account_addresses(u)
-        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
-        keys = auth.unseal_account_keys(u) if want_sign else None
+        payload["noncustodial"] = True
+        payload["sign"] = False
         actor = acct_of(u) or "owner"
-        return _me(lambda: MEX.execute_mainnet_buy(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+        return _me(lambda: MEX.execute_mainnet_buy(payload, account_addresses=addrs, unsealed_keys=None, actor=actor, data_dir=_live_data_dir))
 
     def _mainnet_sell(b, u):
         require_owner(u)
         payload = dict(b or {})
         addrs = auth.account_addresses(u)
-        want_sign = not bool(payload.get("noncustodial", False)) and (bool(payload.get("sign", False)) or (bool(payload.get("broadcast", False)) and not bool(payload.get("dry_run", True))))
-        keys = auth.unseal_account_keys(u) if want_sign else None
+        payload["noncustodial"] = True
+        payload["sign"] = False
         actor = acct_of(u) or "owner"
-        return _me(lambda: MEX.execute_mainnet_sell(payload, account_addresses=addrs, unsealed_keys=keys, actor=actor, data_dir=_live_data_dir))
+        return _me(lambda: MEX.execute_mainnet_sell(payload, account_addresses=addrs, unsealed_keys=None, actor=actor, data_dir=_live_data_dir))
 
     def _mainnet_mint_plan(b, u):
         require_owner(u)
@@ -483,7 +484,6 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
             addrs = auth.account_addresses(u)
             dry = bool(body.get("dry_run", True))
             bcast = bool(body.get("broadcast", False)) and not dry
-            keys = auth.unseal_account_keys(u) if (bcast or body.get("sign")) and not body.get("noncustodial") else None
             onchain = _me(lambda: MEX.execute_mainnet_transfer({
                 "chain": body.get("address_chain") or body.get("chain") or "solana",
                 "asset": body.get("asset") or body.get("address_asset") or "",
@@ -492,9 +492,9 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
                 "from_address": body.get("from_address"),
                 "notional_usd": body.get("amount_usd") or 0,
                 "dry_run": dry,
-                "broadcast": bcast,
-                "noncustodial": bool(body.get("noncustodial", False)),
-            }, account_addresses=addrs, unsealed_keys=keys, actor=acct_of(u) or "owner", data_dir=_live_data_dir))
+                "broadcast": False,
+                "noncustodial": True,
+            }, account_addresses=addrs, unsealed_keys=None, actor=acct_of(u) or "owner", data_dir=_live_data_dir))
             res = {**res, "onchain_execution": onchain}
         return res
 
@@ -978,8 +978,8 @@ def make_server(app, port: int = C.DEFAULT_PORT, host: str = C.BIND_HOST, auth: 
                 return
             p = urlparse(self.path).path
             self._zk = score_key("POST", p) if p.startswith("/api/") else None
-            if self.headers.get("X-Encreaze") != "paper" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
-                return self._json(403, {"error": {"code": "FORBIDDEN", "message": "POST needs Content-Type: application/json and X-Encreaze: paper"}})
+            if self.headers.get("X-Encreaze") not in ("live", "1") or not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                return self._json(403, {"error": {"code": "FORBIDDEN", "message": "POST needs Content-Type: application/json and X-Encreaze: live"}})
             try:
                 n = int(self.headers.get("Content-Length") or 0)
             except ValueError:

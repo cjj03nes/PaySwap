@@ -142,7 +142,7 @@ def main(argv=None) -> int:
     import os
     srv = make_server(AccountApps(a.ledger_dir), port, host=bind_host, auth=Auth(a.accounts) if a.accounts else None,
                       secure_cookies=bool(a.secure_cookies or os.environ.get("ENCREAZE_SECURE_COOKIES") == "1"), ops_dir=ops)
-    print(f"ENCREAZE (PAPER) on http://{bind_host}:{port}/  ledgers: {a.ledger_dir}", flush=True)
+    print(f"ENCREAZE (LIVE, noncustodial) on http://{bind_host}:{port}/  ledgers: {a.ledger_dir}", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

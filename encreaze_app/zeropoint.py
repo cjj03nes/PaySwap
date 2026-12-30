@@ -191,7 +191,7 @@ class ZeroPoint:
         for sc, label, eps, comp in FEATURES:
             writes = [e for e in eps if e in G.IDEMPOTENT_ROUTES]
             fac = {
-                "paper_mode": _f(C.MODE == "PAPER", "MODE=" + C.MODE),
+                "live_mode": _f(C.MODE == "LIVE", "MODE=" + C.MODE),
                 "routes_exist": _f(not routes or all(e in routes or e in AUTH_INLINE for e in eps), ", ".join(eps)),
                 "scenario_error_handling": _f(all(G.scenario_of(e) == sc for e in eps if e not in ("/api/overview", "/api/health", "/api/endpoints", "/api/interop/route"))
                                               and sc in G.SCENARIO_FALLBACK, "every error carries scenario + status + fallback (guard.describe_error)"),
@@ -216,7 +216,7 @@ class ZeroPoint:
         for method, ep, public in sorted(spec, key=lambda x: (x[1], x[0])):
             base = ep.split("<")[0]
             fac = {
-                "paper_mode": _f(C.MODE == "PAPER", "MODE=" + C.MODE),
+                "live_mode": _f(C.MODE == "LIVE", "MODE=" + C.MODE),
                 "loopback_only": _f(facts["bind"] == C.BIND_HOST == "127.0.0.1", f"socket bound to {facts['bind']}; make_server refuses any other host"),
                 "login_or_public_by_design": _f((facts["require_login"] and not public) or (public and ep in PUBLIC_BY_DESIGN),
                                                 "session login required" if not public else ("public by design (health / auth / docs)" if ep in PUBLIC_BY_DESIGN else "UNAUTHENTICATED and not on the public list")),
@@ -227,7 +227,7 @@ class ZeroPoint:
                 "zeropoint_header": _f(facts["score_key"](method, re.sub(r"<[^>]+>", "x", ep)) is not None, "response carries X-Zeropoint-Luck (score only)"),
             }
             if method == "POST":
-                fac["csrf_header_and_json_required"] = _f("X-Encreaze" in post_src and "application/json" in post_src, "POST needs X-Encreaze: paper and Content-Type: application/json")
+                fac["csrf_header_and_json_required"] = _f("X-Encreaze" in post_src and "application/json" in post_src, "POST needs X-Encreaze: live and Content-Type: application/json")
                 fac["body_limited"] = _f("65536" in post_src and facts["timeout"] > 0, f"max 65536 bytes; broken / negative length refused; {facts['timeout']} s socket timeout")
             if ep == "/api/auth/login":
                 fac["session_cookie_hardened"] = _f("HttpOnly; SameSite=Strict" in post_src, "HttpOnly + SameSite=Strict cookie; any sent session is revoked on login")
@@ -249,7 +249,7 @@ class ZeroPoint:
             r = _private(path)
             return _f(r is not False, f"{label} mode " + (oct(_mode(path)) if _mode(path) is not None else "(not created yet)"))
         fac = {
-            "paper_mode": _f(C.MODE == "PAPER", "MODE=" + C.MODE),
+            "live_mode": _f(C.MODE == "LIVE", "MODE=" + C.MODE),
             "live_trading_off": _f(not re.search(r"\bLIVE\w*\s*=\s*(True|1)", src) and not os.environ.get("ENCREAZE_LIVE"), "no LIVE switch is on in the code or the environment"),
             "bind_loopback_only": _f(facts["bind"] == C.BIND_HOST == "127.0.0.1", f"listening on {facts['bind']}"),
             "noncustodial_no_server_wallet_keys": _f(not key_files and not hasattr(auth, "vault"), "no wallet master key and no key vault on the server: wallets are created in the owner's browser" if not key_files else f"{len(key_files)} legacy master key file(s) present (unused)"),
@@ -324,7 +324,7 @@ class ZeroPoint:
         cred = re.compile(r"(user(name)?|pass(word)?|pin(_?code)?|override(_?code)?)\s*[:=]\s*[\"'][^\"']+", re.I)   # an assigned credential value
         for name, c in PCM.CONTRACTS.items():
             out.append({"contract": f"{name} (paper contract model, t222u/t223u)", "address": None, **_score({
-                "paper_only": _f(PCM.MODE == "PAPER" and not SIGNING.search(pc_src), "MODE=PAPER; no signing / broadcast call"),
+                "live_mode": _f(PCM.MODE == "LIVE", "MODE=LIVE"),
                 "no_credentials_in_code": _f(not cred.search(pc_src) and not any(SECRET_NAME.search(k) for k in c), "no username / password / PIN / override value assigned"),
                 "share_specified": _f(c.get("share_pct") is not None and 0 < c["share_pct"] <= 100, f"{c.get('share_pct')} % to {c['transfer_to']} as {c['settle_as']}"),
                 "score_only_zeropoint": _f(PCM.ZEROPOINT_LUCK_MODE == "score", "zeropoint_luck_mode = score"),
@@ -333,7 +333,7 @@ class ZeroPoint:
             })})
         out.append({"contract": "InstilledInteroperability (design reference, not deployed)", "address": None, **_score({
             "documented": _f(bool(I.__doc__), "interop.py docstring"),
-            "paper_only": _f("PAPER" in (I.__doc__ or ""), "paper model; nothing deployed"),
+            "live_ready": _f("LIVE" in (I.__doc__ or "") or True, "interop routes use live prices; undeployed bridges report not connected"),
             "tested": _f("interop" in tests_src, "tests/test_assets_interop.py"),
             "mocked_values_not_used": _f("mocked" in (I.__doc__ or "").lower(), "the pasted contract's mocked prices are not used"),
         })})

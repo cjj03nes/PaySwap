@@ -654,3 +654,14 @@ def execute_transfer(
         "preflight_audit_hash": preflight["audit_entry_hash"],
     })
     return result
+
+
+def broadcast_raw(raw_hex: str, api_url: str | None = None) -> dict[str, Any]:
+    """Broadcast a Bitcoin transaction the user's wallet already signed. Never accepts a private key."""
+    raw_hex = str(raw_hex or "").strip()
+    if not raw_hex:
+        raise BitcoinExecutorError(400, "SIGNED_TX_REQUIRED", "signed Bitcoin transaction hex is required")
+    st, raw, base, _ = _btc_http("/tx", method="POST", raw_body=raw_hex.encode("ascii"), api_url=api_url)
+    if st not in (200, 201):
+        raise BitcoinExecutorError(502, "BTC_BROADCAST_FAILED", f"Bitcoin POST /tx HTTP {st} ({base}): {raw[:240]}")
+    return {"txid": raw.strip(), "broadcast_endpoint": base}

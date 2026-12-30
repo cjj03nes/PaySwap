@@ -1,5 +1,9 @@
-"""The site's own PAPER wallet ledger (hash-chained JSONL, reusing pbot.ledger.Ledger read-only). Balances are rebuilt by replay.
-Nothing is ever received, sent, or swapped on-chain: every record says sent=false / onchain=false."""
+"""The site's live wallet transaction ledger (hash-chained JSONL, reusing pbot.ledger.Ledger read-only).
+
+Balances are rebuilt by replay of confirmed on-chain records. Every send / swap / receive stores the real
+signature or hash and an explorer link. Nothing is credited without a confirmed transaction (or, in tests,
+the mock live transport).
+"""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -23,7 +27,7 @@ def fmt(x: Decimal) -> str:
 class Wallet:
     def __init__(self, path, address: str | None = None):
         self.ledger = Ledger(path)
-        self.address = address or C.RECEIVE_ADDRESS     # t208u: a logged-in account's own personal Solana address (legacy single-app: the site address)
+        self.address = address or C.RECEIVE_ADDRESS
 
     def records(self) -> list[dict]:
         return self.ledger.records()
@@ -44,25 +48,38 @@ class Wallet:
     def require(self, asset: str, units: Decimal) -> None:
         have = self.balances().get(asset, ZERO)
         if units > have:
-            raise WalletError(f"insufficient paper {asset} balance: have {fmt(have)}, need {fmt(units)} (nothing recorded)")
+            raise WalletError(f"insufficient {asset} balance: have {fmt(have)}, need {fmt(units)} (nothing sent)")
 
-    def receive(self, asset: str, units: Decimal, note: str, to_address: str | None = None) -> dict:
-        return self.ledger.append("WALLET_RECEIVE", asset=asset, units=fmt(units), to_address=to_address or self.address, note=note or "", onchain=False,
-                                  basis="paper receipt entered by the dashboard user; nothing was received on-chain and no chain balance was read")
+    def receive(self, asset: str, units: Decimal, note: str, to_address: str | None = None, *,
+                signature: str = "", explorer: str = "", chain: str = "solana") -> dict:
+        return self.ledger.append(
+            "WALLET_RECEIVE", asset=asset, units=fmt(units), to_address=to_address or self.address, note=note or "",
+            onchain=True, signed=False, sent=False, signature=signature, hash=signature, explorer=explorer, chain=chain,
+            basis="confirmed on-chain deposit to this account's receive address",
+        )
 
-    def send(self, asset: str, units: Decimal, to: str, memo: str = "") -> dict:
+    def send(self, asset: str, units: Decimal, to: str, memo: str = "", *,
+             signature: str = "", explorer: str = "", chain: str = "solana", fee: str | None = None) -> dict:
         self.require(asset, units)
-        return self.ledger.append("WALLET_SEND", asset=asset, units=fmt(units), from_address=self.address, to_address=to, memo=memo, sent=False, signed=False,
-                                  note="paper transfer record only: no transaction was built, signed or sent")
+        return self.ledger.append(
+            "WALLET_SEND", asset=asset, units=fmt(units), from_address=self.address, to_address=to, memo=memo,
+            sent=True, signed=True, onchain=True, signature=signature, hash=signature, explorer=explorer, chain=chain,
+            network_fee=fee or "unavailable",
+            note="broadcast and confirmed on-chain from a transaction signed in the owner's browser wallet",
+        )
 
-    def swap(self, in_asset: str, in_units: Decimal, out_asset: str, out_units: Decimal, quote: dict) -> dict:
+    def swap(self, in_asset: str, in_units: Decimal, out_asset: str, out_units: Decimal, quote: dict, *,
+             signature: str = "", explorer: str = "", chain: str = "solana") -> dict:
         self.require(in_asset, in_units)
-        return self.ledger.append("WALLET_SWAP", in_asset=in_asset, in_units=fmt(in_units), out_asset=out_asset, out_units=fmt(out_units), quote=quote, sent=False,
-                                  note="paper swap at a real quote: nothing was swapped on-chain")
+        return self.ledger.append(
+            "WALLET_SWAP", in_asset=in_asset, in_units=fmt(in_units), out_asset=out_asset, out_units=fmt(out_units),
+            quote=quote, sent=True, signed=True, onchain=True, signature=signature, hash=signature, explorer=explorer,
+            chain=chain, note="swap executed on-chain from a transaction signed in the owner's browser wallet",
+        )
 
     def debit(self, asset: str, units: Decimal, reason: str, ref: dict) -> dict:
         self.require(asset, units)
-        return self.ledger.append("WALLET_DEBIT", asset=asset, units=fmt(units), reason=reason, ref=ref, sent=False)
+        return self.ledger.append("WALLET_DEBIT", asset=asset, units=fmt(units), reason=reason, ref=ref, sent=True, onchain=True)
 
     def credit(self, asset: str, units: Decimal, reason: str, ref: dict) -> dict:
-        return self.ledger.append("WALLET_CREDIT", asset=asset, units=fmt(units), reason=reason, ref=ref, sent=False)
+        return self.ledger.append("WALLET_CREDIT", asset=asset, units=fmt(units), reason=reason, ref=ref, sent=True, onchain=True)

@@ -357,14 +357,10 @@ def test_auth_unseal_keys_matches_all_4_public_addresses(monkeypatch, tmp_path):
     auth.signup("owner@example.com", "StrongPass123!")
     pub = auth.account_addresses("owner@example.com")
     keys = auth.unseal_account_keys("owner@example.com")
-    assert pub is not None and keys is not None
-
-    # Verify each unsealed private key derives the exact public address stored on the account
-    assert b58encode(ed25519_public(bytes.fromhex(keys["solana_seed_hex"]))) == pub["chains"]["solana"]
-    assert evm_address(EVM.secp_pub_from_priv(bytes.fromhex(keys["ethereum_priv_hex"]))) == pub["chains"]["ethereum"]
-    assert stellar_strkey_public(ed25519_public(bytes.fromhex(keys["stellar_seed_hex"]))) == pub["chains"]["stellar"]
-    btc_addr, _, _ = BTC.p2wpkh_address_from_priv(bytes.fromhex(keys["bitcoin_priv_hex"]))
-    assert btc_addr == pub["chains"]["bitcoin"]
+    assert pub is not None and keys is None
+    assert pub.get("keys_held_by_server") is False
+    raw = (tmp_path / "accounts" / "users.json").read_text()
+    assert "account_keys_zpe" not in raw and "priv_hex" not in raw and "seed_hex" not in raw
 
 
 def test_server_mainnet_routes_wired_and_owner_gated(monkeypatch, tmp_path):
@@ -389,7 +385,7 @@ def test_server_mainnet_routes_wired_and_owner_gated(monkeypatch, tmp_path):
         req_anon = urllib.request.Request(
             f"{base}/api/mainnet/quote",
             data=json.dumps({"chain": "solana"}).encode(),
-            headers={"Content-Type": "application/json", "X-Encreaze": "paper"},
+            headers={"Content-Type": "application/json", "X-Encreaze": "live"},
             method="POST",
         )
         with pytest.raises(urllib.error.HTTPError) as e_anon:

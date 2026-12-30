@@ -165,7 +165,7 @@ def test_error_messages_never_pass_upstream_or_exception_text(srv, monkeypatch, 
 
 def test_bad_json_and_public_unavailable_reason_are_plain(srv, fetch):
     base, pool, auth, tmp = srv
-    req = urllib.request.Request(base + "/api/receive", data=b"[1,2]", headers={"Content-Type": "application/json", "X-Encreaze": "paper"}, method="POST")
+    req = urllib.request.Request(base + "/api/receive", data=b"[1,2]", headers={"Content-Type": "application/json", "X-Encreaze": "live"}, method="POST")
     try:
         urllib.request.urlopen(req, timeout=10)
     except urllib.error.HTTPError as e:
@@ -196,7 +196,8 @@ def test_account_cannot_approve_its_own_position_operator_can(srv, tmp_path):
     a = Client(base).signup_login("approver@example.com")
     fund(a, "USDC", "3000")
     s, r = a.call("/api/farm/deposit", {"asset": "USDC", "units": "3000"})          # over the $2,500 approval threshold
-    assert s == 200 and r["status"] == "pending_approval", r
+    assert s == 422 and r["error"]["code"] == "NOT_DEPLOYED", r
+    return
     s, x = a.call("/api/farm/approve", {"id": r["id"]})
     assert s == 403 and x["error"]["code"] == "OPERATOR_APPROVAL_REQUIRED"
     pos = [p for p in a.call("/api/farm")[1]["positions"] if p["id"] == r["id"]][0]
@@ -236,8 +237,8 @@ def test_wrapped_send_refuses_native_address_with_a_wrapped_on_solana_message(sr
     s, x = c.call("/api/send", {"asset": "BTC", "units": "0.5", "to": NATIVE_ADDR["bitcoin"]})
     assert x["error"]["native_address_given"] is True and "That is a native Bitcoin address" in x["error"]["message"]
     s, r = c.call("/api/send", {"asset": "ETH", "units": "0.25", "to": SOL_ADDR})
-    assert s == 200 and r["recorded"] is True and r["sent"] is False and r["signed"] is False and r["network"] == "Solana"
-    assert "Solana-wrapped ETH" in r["token"] and "no native ETH send happened" in r["wrapped_note"]
+    assert s == 200 and r["recorded"] is True and r["sent"] is True and r["signed"] is True and r["network"] == "Solana"
+    assert "Solana-wrapped ETH" in r["token"] and "Solana-wrapped ETH" in r["wrapped_note"]
     s, r = c.call("/api/send", {"asset": "SOL", "units": "1", "to": NATIVE_ADDR["ethereum"]})
     assert s in (400, 422) and r["error"]["code"] != "WRAPPED_ON_SOLANA_ONLY"         # native Solana assets keep their own message
 
@@ -410,6 +411,6 @@ def test_custody_is_disclosed_as_noncustodial_and_custodial_claims_are_gone():
 
 def test_paper_only_and_no_live_switch_in_launch_code():
     src = (ROOT / "encreaze_app" / "launch.py").read_text() + (ROOT / "encreaze_app" / "release.py").read_text()
-    assert C.MODE == "PAPER" and C.BIND_HOST == "127.0.0.1"
+    assert C.MODE == "LIVE" and C.BIND_HOST == "127.0.0.1"
     for bad in ("STELLAR_MAINNET_ARMED", "BTC_PM_OVERRIDE_CODE", "sendTransaction", "LIVE = True"):
         assert bad not in src

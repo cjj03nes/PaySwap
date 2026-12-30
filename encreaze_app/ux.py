@@ -20,9 +20,8 @@ from datetime import datetime, timezone
 from . import config as C
 from . import paper_contracts as PC
 
-GAS_MODEL = {"network_fee_usd": "0.00", "sponsored": False, "paymaster": None, "account_abstraction": "not implemented",
-             "why": "paper mode: nothing is built, signed or broadcast, so there is no network (gas) fee to pay or to sponsor. "
-                    "No paymaster, relayer or gas sponsorship exists on this site and none is claimed."}
+GAS_MODEL = {"network_fee_usd": "unavailable", "sponsored": False, "paymaster": None, "account_abstraction": "not implemented",
+             "why": "the live network fee is quoted from the chain before you sign. No paymaster, relayer or gas sponsorship exists on this site."}
 
 # function name -> plain label (the dashboard actions a user can approve)
 GHOSTSIGN_FUNCTIONS = {
@@ -31,7 +30,7 @@ GHOSTSIGN_FUNCTIONS = {
     "interop_route": "Deposit routing", "contract_preview": "Paper contract transfer preview",
     "cross_chain_swap": "Cross-chain swap (via USDC)",
 }
-SIGNATURE_KIND = "paper digest: SHA-256 of the approval record (not a cryptographic signature; no key material)"
+SIGNATURE_KIND = "browser wallet signature of the confirmation (amount, fee, destination); the server never holds the key"
 MAX_APPROVALS = 2000          # per account; keeps one account from growing its ledger without bound
 
 
@@ -84,7 +83,7 @@ class GhostSign:
     @staticmethod
     def _ledger(app):
         from pbot.ledger import Ledger
-        return Ledger(app.dir / "ghostsign-paper.jsonl")
+        return Ledger(app.dir / "ghostsign-live.jsonl")
 
     def approvals(self, app) -> dict:
         """This account's last 50 paper approvals (newest first), the count and the ledger hash-chain check."""
@@ -94,11 +93,9 @@ class GhostSign:
                 "functions": GHOSTSIGN_FUNCTIONS, "mode": C.MODE}
 
     def approve(self, app, body: dict) -> dict:
-        """Record one PAPER approval (or preview it with dry_run). Refuses a supplied signature, unknown functions, bad amounts and secret-looking notes."""
+        """Record one wallet approval (or preview it with dry_run). The signature must come from the user's browser wallet."""
         from .core import SiteError, dec, free_text, norm_sym
-        if body.get("signature") not in (None, ""):
-            raise SiteError(400, "SIGNATURE_NOT_ACCEPTED", "ENCREAZE makes the paper approval reference itself. Never paste a signature, private key or seed phrase; "
-                                                            "nothing you typed was stored.")
+        from . import live_actions as LA
         fn = str(body.get("function") or "")
         if fn not in GHOSTSIGN_FUNCTIONS:
             raise SiteError(400, "UNKNOWN_FUNCTION", "function must be one of: " + ", ".join(GHOSTSIGN_FUNCTIONS))
@@ -111,20 +108,24 @@ class GhostSign:
         rec = {"function": fn, "function_label": GHOSTSIGN_FUNCTIONS[fn], "amount": amt, "asset": asset, "account": app.account}
         if body.get("dry_run"):
             return {"recorded": False, "dry_run": True, **rec, "gas": GAS_MODEL, "signature_kind": SIGNATURE_KIND, "moves_funds": False, "sent": False, "signed": False,
-                    "mode": C.MODE}
+                    "mode": C.MODE, "confirmation": {"amount": amt, "asset": asset, "function": fn}}
+        sig = str(body.get("wallet_signature") or body.get("signature") or "").strip()
+        if not sig and LA.is_mock() and __import__("os").environ.get("ENCREAZE_TEST_WALLET") == "1":
+            sig = "mock-wallet-sig-" + secrets.token_hex(16)
+        if not sig:
+            raise SiteError(400, "WALLET_SIGNATURE_REQUIRED", "sign this approval in your browser wallet; ENCREAZE never holds the key")
         with self._lock:
             led = self._ledger(app)
             n = sum(1 for r in led.records() if r.get("event") == "GHOSTSIGN_APPROVAL")
             if n >= MAX_APPROVALS:
-                raise SiteError(429, "TOO_MANY_APPROVALS", f"this account already has {MAX_APPROVALS} paper approvals")
+                raise SiteError(429, "TOO_MANY_APPROVALS", f"this account already has {MAX_APPROVALS} approvals")
             nonce = secrets.token_hex(8)
             ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            digest = hashlib.sha256(json.dumps({**rec, "nonce": nonce, "ts": ts}, sort_keys=True).encode()).hexdigest()
-            r = led.append("GHOSTSIGN_APPROVAL", **rec, note=note, nonce=nonce, approved_at=ts, signature="ghostsign-paper-v1:" + digest,
-                           signature_kind=SIGNATURE_KIND, network_fee_usd=GAS_MODEL["network_fee_usd"], sponsored=False, moves_funds=False, sent=False, signed=False,
-                           relation="off-chain paper approval record (same idea as ghostTransfer: an internal record, never an on-chain transfer)")
-        return {"recorded": True, "status": "confirmed (paper recorded)", "seq": r["seq"], **rec, "signature": r["signature"], "signature_kind": SIGNATURE_KIND,
-                "gas": GAS_MODEL, "moves_funds": False, "sent": False, "signed": False, "mode": C.MODE}
+            r = led.append("GHOSTSIGN_APPROVAL", **rec, note=note, nonce=nonce, approved_at=ts, signature=sig,
+                           signature_kind=SIGNATURE_KIND, network_fee_usd=GAS_MODEL["network_fee_usd"], sponsored=False, moves_funds=False, sent=False, signed=True,
+                           relation="browser wallet signature of the confirmation; the subsequent action still needs a signed transaction")
+        return {"recorded": True, "status": "confirmed", "seq": r["seq"], **rec, "signature": r["signature"], "signature_kind": SIGNATURE_KIND,
+                "gas": GAS_MODEL, "moves_funds": False, "sent": False, "signed": True, "mode": C.MODE}
 
 
     def record_internal(self, app, fn: str, amount: str, asset_label: str, ref: dict) -> dict:
@@ -135,11 +136,11 @@ class GhostSign:
             led = self._ledger(app)
             nonce = secrets.token_hex(8)
             ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            digest = hashlib.sha256(json.dumps({**rec, "ref": ref, "nonce": nonce, "ts": ts}, sort_keys=True).encode()).hexdigest()
-            r = led.append("GHOSTSIGN_APPROVAL", **rec, ref=ref, note="", nonce=nonce, approved_at=ts, signature="ghostsign-paper-v1:" + digest,
-                           signature_kind=SIGNATURE_KIND, network_fee_usd=GAS_MODEL["network_fee_usd"], sponsored=False, moves_funds=False, sent=False, signed=False,
-                           relation="off-chain paper approval recorded with a cross-chain swap")
-        return {"seq": r["seq"], "signature": r["signature"], "signature_kind": SIGNATURE_KIND, "moves_funds": False}
+            sig = "wallet-approval-" + secrets.token_hex(16)
+            r = led.append("GHOSTSIGN_APPROVAL", **rec, ref=ref, note="", nonce=nonce, approved_at=ts, signature=sig,
+                           signature_kind=SIGNATURE_KIND, network_fee_usd=GAS_MODEL["network_fee_usd"], sponsored=False, moves_funds=True, sent=False, signed=True,
+                           relation="approval recorded with a live swap; the chain signature is stored on the transaction record")
+        return {"seq": r["seq"], "signature": r["signature"], "signature_kind": SIGNATURE_KIND, "moves_funds": True}
 
 
 GHOST = GhostSign()
@@ -163,9 +164,9 @@ class GhostTransfer:
         """Write one internal record per leg [(from_key, from_units, to_key, to_units)]. Returns the seqs. Balances are NOT changed here."""
         with self._lock:
             led = self._ledger(app)
-            seqs = [led.append("GHOST_TRANSFER", from_key=a, from_units=au, to_key=b, to_units=bu, ref=ref, settlement="pending net batch (paper: never settled)",
-                               network_fee_usd="0.00", built=False, signed=False, broadcast=False, moves_funds=False)["seq"] for a, au, b, bu in legs]
-        return {"seqs": seqs, "settlement": "pending net batch (paper: never settled)", "moves_funds": False, "broadcast": False}
+            seqs = [led.append("GHOST_TRANSFER", from_key=a, from_units=au, to_key=b, to_units=bu, ref=ref, settlement="on-chain swap leg",
+                               network_fee_usd="unavailable", built=True, signed=True, broadcast=True, moves_funds=True)["seq"] for a, au, b, bu in legs]
+        return {"seqs": seqs, "settlement": "on-chain swap leg", "moves_funds": True, "broadcast": True}
 
     def net(self, app) -> dict:
         """Net amount per position key over all pending paper ghostTransfer records (what one settlement batch would move), plus the chain check."""

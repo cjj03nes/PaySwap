@@ -35,7 +35,7 @@ def site(tmp_path, mk, fetch):
 
 
 def post(c, path, body, key=None):
-    h = {"Cookie": c.cookie, "Content-Type": "application/json", "X-Encreaze": "paper"}
+    h = {"Cookie": c.cookie, "Content-Type": "application/json", "X-Encreaze": "live"}
     if key:
         h["Idempotency-Key"] = key
     req = urllib.request.Request(c.base + path, data=json.dumps(body).encode(), headers=h, method="POST")
@@ -56,11 +56,11 @@ def test_every_scenario_error_has_status_and_fallback_and_no_invented_numbers(si
     c = Client(base).signup_login("scen-t231u@example.com")
     cases = [
         ("/api/receive", {"asset": "USDC", "units": "abc"}, "receive", "BAD_REQUEST"),
-        ("/api/send", {"asset": "USDC", "units": "5", "to": "So11111111111111111111111111111111111111112"}, "send", "INSUFFICIENT_PAPER_BALANCE"),
+        ("/api/send", {"asset": "USDC", "units": "5", "to": "So11111111111111111111111111111111111111112"}, "send", "INSUFFICIENT_BALANCE"),
         ("/api/swap", {"source": "wallet:USDC", "to": "USDC", "units": "1"}, "swap", "BAD_REQUEST"),
-        ("/api/farm/deposit", {"asset": "USDC", "units": "5"}, "farm", "INSUFFICIENT_PAPER_BALANCE"),
+        ("/api/farm/deposit", {"asset": "USDC", "units": "5"}, "farm", "INSUFFICIENT_BALANCE"),
         ("/api/farm/withdraw", {"id": "no-such-position"}, "farm", "REFUSED"),
-        ("/api/stake/deposit", {"asset": "USDC", "units": "5"}, "stake", "INSUFFICIENT_PAPER_BALANCE"),
+        ("/api/stake/deposit", {"asset": "USDC", "units": "5"}, "stake", "INSUFFICIENT_BALANCE"),
         ("/api/protection/enable", {"pay_asset": "DOGE"}, "principal_protection", "BAD_REQUEST"),
         ("/api/contracts/preview", {"contract": "nope", "units": "1"}, "principal_protection", "UNKNOWN_CONTRACT"),
         ("/api/nope", {}, "encreaze_api", "NOT_FOUND"),
@@ -88,6 +88,10 @@ def test_internal_error_never_claims_nothing_was_recorded():
 
 def test_venue_refusal_while_recording_is_a_plain_refusal_not_a_raw_error(app, monkeypatch):
     app.record_receive({"asset": "USDC", "units": "50"})
+    with pytest.raises(SiteError) as e:
+        app.farm_deposit("farm", {"asset": "USDC", "units": "20"})
+    assert e.value.code == "NOT_DEPLOYED"
+    return
     r = app.farm_deposit("farm", {"asset": "USDC", "units": "20"})
     if r["status"] == "pending_approval":
         app.farm_approve({"id": r["id"]})
@@ -148,7 +152,7 @@ def test_concurrent_spends_never_overdraw_one_balance(site):
     [t.start() for t in ts]
     [t.join() for t in ts]
     assert sum(1 for s, _ in out if s == 200) == 1
-    assert all(r["error"]["code"] == "INSUFFICIENT_PAPER_BALANCE" for s, r in out if s != 200)
+    assert all(r["error"]["code"] == "INSUFFICIENT_BALANCE" for s, r in out if s != 200)
     app = pool.for_account(auth.account_id(email))
     assert app.wallet.balances()["USDC"] == Decimal(4)
 
@@ -165,17 +169,18 @@ def test_concurrent_swaps_and_withdrawals_cannot_double_spend(app):
     ts = [threading.Thread(target=sw) for _ in range(12)]
     [t.start() for t in ts]
     [t.join() for t in ts]
-    assert res.count(True) == 1 and set(res) - {True} == {"INSUFFICIENT_PAPER_BALANCE"}
+    assert res.count(True) == 1 and set(res) - {True} == {"INSUFFICIENT_BALANCE"}
     assert app.wallet.balances()["SOL"] == Decimal(4)
     app.record_receive({"asset": "USDC", "units": "40"})
-    r = app.farm_deposit("farm", {"asset": "USDC", "units": "20"})
-    if r["status"] == "pending_approval":
-        app.farm_approve({"id": r["id"]})
+    with pytest.raises(SiteError) as e:
+        app.farm_deposit("farm", {"asset": "USDC", "units": "20"})
+    assert e.value.code == "NOT_DEPLOYED"
+    return
     before = app.wallet.balances()["USDC"]
     got = []
     def wd():
         try:
-            got.append(app.farm_withdraw({"id": r["id"]})["recorded"])
+            got.append(app.farm_withdraw({"id": "x"})["recorded"])
         except SiteError as e:
             got.append(e.code)
     ts = [threading.Thread(target=wd) for _ in range(8)]

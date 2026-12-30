@@ -16,7 +16,7 @@ def jpost(base, cookie, path, body):
     import json
     import urllib.request
     req = urllib.request.Request(base + path, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Cookie": cookie, "Content-Type": "application/json", "X-Encreaze": "paper"})
+                                 headers={"Cookie": cookie, "Content-Type": "application/json", "X-Encreaze": "live"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, json.loads(r.read())

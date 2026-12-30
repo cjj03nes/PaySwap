@@ -138,14 +138,14 @@ def test_auth_durable_accounts_and_sessions_survive_ephemeral_file_wipe(tmp_path
     assert info["email"] == "alice@example.com"
     assert auth1.user_for(tok) == "alice@example.com"
     addrs1 = auth1.account_addresses("alice@example.com")
-    assert addrs1 and "solana" in addrs1["chains"]
+    assert addrs1 and addrs1.get("keys_held_by_server") is False
 
     # Simulate container restart: brand-new empty accounts dir, same durable DB + ENCREAZE_ZPE_KEY
     dir2 = tmp_path / "ephemeral2_after_restart"
     auth2 = Auth(dir2 / "users.json", iterations=10_000, db=db)
     assert auth2.user_for(tok) == "alice@example.com"
-    assert auth2.account_addresses("alice@example.com")["chains"] == addrs1["chains"]
-    assert auth2.unseal_account_keys("alice@example.com") is not None
+    assert auth2.account_addresses("alice@example.com")["keys_held_by_server"] is False
+    assert auth2.unseal_account_keys("alice@example.com") is None
 
     # Password change revokes sessions in DB too
     auth2.change_password("alice@example.com", "StrongPass!2026#A", "NewStrongPass!2026#B")
@@ -230,7 +230,7 @@ def test_live_combined_postgres_sqlite_ipfs_and_restart_survival(tmp_path, monke
         auth2 = Auth(ephem2 / "accounts" / "users.json", iterations=10_000, db=cdb2)
         assert auth2.user_for(tok) == "launchtest@example.com"
         assert auth2.account_addresses("launchtest@example.com")["chains"] == addrs["chains"]
-        assert auth2.unseal_account_keys("launchtest@example.com") is not None
+        assert auth2.unseal_account_keys("launchtest@example.com") is None
 
         # Logout revokes session in Postgres too
         assert auth2.logout(tok) is True

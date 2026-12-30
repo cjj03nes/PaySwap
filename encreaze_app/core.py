@@ -175,7 +175,14 @@ class Encreaze:
         try:
             return fn(*a, **k)
         except WalletError as e:
-            raise SiteError(422, "INSUFFICIENT_PAPER_BALANCE", str(e)) from e
+            raise SiteError(422, "INSUFFICIENT_BALANCE", str(e)) from e
+
+    def _live(self, fn, *a, **k):
+        from .live_actions import LiveActionError
+        try:
+            return fn(*a, **k)
+        except LiveActionError as e:
+            raise SiteError(e.status, e.code, e.message, e.extra) from e
 
     # ---- t233u: cross-chain (xStocks on every chain, USDC as the common denominator) ----------------------------------------------------
     @property
@@ -443,20 +450,36 @@ class Encreaze:
 
     # ---- wallet actions ---------------------------------------------------------------------------------------------------------------
     def record_receive(self, body: dict) -> dict:
+        from . import live_actions as LA
         s = norm_sym(body.get("asset"))
-        if is_fiat(s):   # t239u: fiat is listed and priced, but has no chain or wallet, so it is not received or sent
+        if is_fiat(s):
             raise SiteError(422, "NOT_RECEIVABLE", f"{s} is a fiat currency (Fiat category): it is listed and priced from Frankfurter, but it has no chain or wallet address, so it cannot be received")
         if s == C.PBOT:
-            raise SiteError(422, "NOT_RECEIVABLE", "$pBOT has no mint: it cannot be received; buy or swap into it instead")
-        units = dec(body.get("units"), "units")
+            raise SiteError(422, "NOT_RECEIVABLE", "$pBOT has no mint: it cannot be received until the token is launched")
+        units = dec(body.get("units"), "units") if body.get("units") not in (None, "") else None
+        r = self.asset_route(s) if self.personal else None
+        to = r["primary"]["asset_address"] if r else self.sol_address()
+        chain = LA.chain_for_asset(s)
         if body.get("dry_run"):
-            r = self.asset_route(s) if self.personal else None
-            return {"recorded": False, "dry_run": True, "asset": s, "units": fmt(units), "to_address": r["primary"]["asset_address"] if r else self.sol_address(), "mode": C.MODE}
+            return {"recorded": False, "dry_run": True, "asset": s, "units": fmt(units) if units is not None else None,
+                    "to_address": to, "chain": chain, "mode": C.MODE,
+                    "next": "send the asset to this address, then confirm with the transaction signature or hash"}
+        tx_hash = str(body.get("tx_hash") or body.get("signature") or body.get("hash") or "").strip()
+        if not tx_hash and LA.is_mock() and units is not None:
+            tx_hash = "mock-deposit-" + s + "-" + fmt(units)
+        if not tx_hash:
+            raise SiteError(400, "TX_HASH_REQUIRED", "paste the transaction signature or hash of the deposit; ENCREAZE credits only a confirmed on-chain transfer")
+        if units is None:
+            raise SiteError(400, "BAD_REQUEST", "'units' is required (a number > 0)")
+        found = self._live(LA.lookup_deposit, chain=chain, address=to or "", tx_hash=tx_hash, asset=s)
         with self.lock:
-            r = self.asset_route(s) if self.personal else None
-            to = r["primary"]["asset_address"] if r else self.sol_address()   # t215u: recorded against this asset's own asset address
-            rec = self.wallet.receive(s, units, free_text(body.get("note"), 200, "note"), to_address=to)
-        return {"recorded": True, "event": rec["event"], "seq": rec["seq"], "asset": s, "units": fmt(units), "to_address": to, "onchain": False, "mode": C.MODE}
+            rec = self.wallet.receive(s, units, free_text(body.get("note"), 200, "note"), to_address=to,
+                                      signature=found["signature"], explorer=found["explorer"], chain=chain)
+            if LA.is_mock():
+                LA.mock_credit(self.account or "local", s, units)
+        return {"recorded": True, "event": rec["event"], "seq": rec["seq"], "asset": s, "units": fmt(units), "to_address": to,
+                "onchain": True, "signature": found["signature"], "hash": found["hash"], "explorer": found["explorer"],
+                "confirmed": True, "chain": chain, "mode": C.MODE}
 
     def send(self, body: dict) -> dict:
         s = norm_sym(body.get("asset"))
@@ -488,18 +511,47 @@ class Encreaze:
             ok, why = check_address(a.get("native_chain"), to)
             if not ok:
                 raise SiteError(400, "BAD_ADDRESS", f"'to' must be a {a.get('native_chain')} address ({why})")
+        from . import live_actions as LA
+        chain = "solana" if on_solana else LA.chain_for_asset(s)
+        from_addr = LA.from_address_for(self, chain)
+        memo = free_text(body.get("memo"), 120, "memo")
         with self.lock:
             self._wallet(self.wallet.require, s, units)
-            if body.get("dry_run"):
-                return {"recorded": False, "dry_run": True, "asset": s, "units": fmt(units), "to_address": to, "sent": False, "mode": C.MODE,
-                        **({"network": "Solana", "token": f"Solana-wrapped {s} ({wrapped['name']}, mint {wrapped['mint']})"} if wrapped else {})}
-            rec = self._wallet(self.wallet.send, s, units, to, free_text(body.get("memo"), 120, "memo"))
-        out = {"recorded": True, "event": rec["event"], "seq": rec["seq"], "asset": s, "units": fmt(units), "to_address": to, "sent": False, "signed": False, "mode": C.MODE,
-               "note": rec["note"]}
-        if wrapped:
-            out.update(network="Solana", token=f"Solana-wrapped {s} ({wrapped['name']}, mint {wrapped['mint']})",
-                       wrapped_note=f"paper record for the Solana-wrapped {s} token on Solana; no native {s} send happened")
-        return out
+        fees = LA.fee_view(network_fee=None, network_fee_usd=None)
+        confirm = LA.confirmation(action="send", asset=s, amount=fmt(units), destination=to, fees=fees, chain=chain, from_address=from_addr)
+        preview = {"recorded": False, "dry_run": True, "asset": s, "units": fmt(units), "to_address": to, "sent": False, "mode": C.MODE,
+                   "confirmation": confirm, "fees": fees, "chain": chain,
+                   **({"network": "Solana", "token": f"Solana-wrapped {s} ({wrapped['name']}, mint {wrapped['mint']})"} if wrapped else {})}
+        if body.get("dry_run"):
+            if from_addr:
+                built = self._live(LA.build_unsigned_transfer, chain=chain, asset=s, amount=fmt(units), from_address=from_addr, to_address=to, memo=memo)
+                preview["simulation"] = built.get("simulation")
+                preview["fees"] = LA.fee_view(network_fee=built.get("network_fee"), network_fee_usd=built.get("network_fee_usd"))
+                preview["confirmation"]["fees"] = preview["fees"]
+            return preview
+        if body.get("intent_id") and body.get("signed_tx"):
+            return self._submit_live(body, kind="send")
+        if not from_addr and LA.is_mock():
+            from_addr = self.sol_address() or "11111111111111111111111111111111"
+        if not from_addr:
+            raise SiteError(422, "WALLET_REQUIRED", "create or connect a wallet before sending; ENCREAZE never holds your keys")
+        built = self._live(LA.build_unsigned_transfer, chain=chain, asset=s, amount=fmt(units), from_address=from_addr, to_address=to, memo=memo)
+        intent = {
+            "kind": "send", "account": self.account, "asset": s, "units": fmt(units), "to": to, "memo": memo, "chain": chain,
+            "from_address": from_addr, "unsigned_tx_b64": built["unsigned_tx_b64"], "notional_usd": LA.notional_usd(self, s, units),
+            "slippage_bps": 0,
+        }
+        iid = LA.store_intent(intent)
+        awaiting = {"recorded": False, "status": "awaiting_signature", "intent_id": iid, "unsigned_tx_b64": built["unsigned_tx_b64"],
+                    "unsigned_tx_encoding": built.get("unsigned_tx_encoding"), "tx_params": built.get("tx_params"),
+                    "simulation": built.get("simulation"), "confirmation": LA.confirmation(
+                        action="send", asset=s, amount=fmt(units), destination=to,
+                        fees=LA.fee_view(network_fee=built.get("network_fee"), network_fee_usd=built.get("network_fee_usd")),
+                        chain=chain, from_address=from_addr),
+                    "expires_in_s": LA.INTENT_TTL_S, "mode": C.MODE, "sent": False, "signed": False}
+        if LA.is_mock() and os.environ.get("ENCREAZE_TEST_WALLET") == "1":
+            return self._submit_live({"intent_id": iid, "signed_tx": built["unsigned_tx_b64"]}, kind="send")
+        return awaiting
 
     def swap(self, body: dict) -> dict:
         """source = 'wallet:SYM' or 'lot:<id>'. Wallet SOL/USDC -> pBOT is a $pBOT buy (token rules); a lot -> anything is the token engine's swap
@@ -513,14 +565,7 @@ class Encreaze:
         if backing:
             validate_backing(body.get("to") or body.get("source"), backing)
         if src.startswith("lot:"):
-            lot = src[4:]
-            req = {"lot": lot, "to": to, "units": body.get("units") or "all", "dry_run": dry}
-            if backing:
-                req["backing"] = backing
-            with self.lock:
-                res = self._api(self.svc.token_swap, self.P, req)
-            res["path"] = "token engine swap (pbot-token rules via pbot-api)"
-            return res
+            raise SiteError(422, "TOKEN_NOT_LAUNCHED", "$pBOT is not launched, so protected lots cannot be swapped on-chain yet")
         if not src.startswith("wallet:"):
             raise SiteError(400, "BAD_REQUEST", "'source' must be 'wallet:<SYMBOL>' or 'lot:<lot id>'")
         s = norm_sym(src[7:])
@@ -529,44 +574,88 @@ class Encreaze:
             raise SiteError(422, "NOT_SWAPPABLE", "fiat currencies (Fiat category) are listed and priced from Frankfurter, but they are not wallet or swap assets")
         if s == to:
             raise SiteError(400, "BAD_REQUEST", "choose two different assets")
-        if to == C.PBOT:
-            if s not in C.TC.PAY_ASSETS:
-                raise SiteError(422, "PAY_ASSET", f"$pBOT is bought with {list(C.TC.PAY_ASSETS)} (token rule); swap {s} to one of those first")
-            req = {"holder": self.holder, "pay_asset": s, "amount": str(units), "principal_protection": bool(body.get("principal_protection", True)), "dry_run": dry}
-            if backing:
-                req["backing"] = backing
-            with self.lock:
-                self._wallet(self.wallet.require, s, units)
-                res = self._api(self.svc.token_buy, self.P, req)
-                if res.get("recorded"):
-                    self._wallet(self.wallet.debit, s, Decimal(res["pay_amount"]), "$pBOT buy", {"ledger": "token-paper.jsonl", "seq": res["seq"], "lot": res.get("lot")})
-            res["path"] = "$pBOT buy (pbot-token rules via pbot-api)"
-            return res
+        if to == C.PBOT or s == C.PBOT:
+            raise SiteError(422, "TOKEN_NOT_LAUNCHED", "$pBOT is not launched (no mint), so it cannot be bought or sold on-chain")
+        from . import live_actions as LA
+        if body.get("intent_id") and body.get("signed_tx"):
+            return self._submit_live(body, kind="swap")
         with self.lock:
-            self._wallet(self.wallet.require, s, units)          # fail fast before the live quote
-        if not dry and not body.get("quote_id"):
-            self._x(self.xchain._take, (), None)                 # t236u: QUOTE_NOT_SHOWN before any live call (preview the live quote first)
-        # t231u: the live quote (a network call of up to 20 s) is fetched OUTSIDE the account lock, so this account's other actions are not stalled
-        # behind it. The balance is checked again under the lock when the swap is recorded (Wallet.swap -> require), so it cannot be spent twice.
+            self._wallet(self.wallet.require, s, units)
+        if not dry and not body.get("quote_id") and not body.get("intent_id"):
+            self._x(self.xchain._take, (), None)
         q = self._quote(s, to, units)
         if q.get("status") != "quoted":
-            raise SiteError(422, "NOT_QUOTED", f"no real quote for {s} -> {to}: {q.get('reason')}; nothing recorded", {"quote": q})
+            raise SiteError(422, "NOT_QUOTED", f"no real quote for {s} -> {to}: {q.get('reason')}; nothing sent", {"quote": q})
         out_units = Decimal(q["out_units"])
         params = ("swap-regular", s, to, fmt(units))
+        from .xchain import regular_checks, QUOTE_TTL_S
+        ck = regular_checks(self.xchain, s, to, q)
+        chain = "solana"
+        from_addr = LA.from_address_for(self, chain)
+        slippage = int(body.get("slippage_bps") or LA.DEFAULT_SLIPPAGE_BPS)
+        fees = self.xchain.fees(ck, False)
         if dry:
-            # t236u: the regular swap shows the same live display as the cross-chain quote (route, gas, liquidity) and must be shown before it executes
-            from .xchain import regular_checks, QUOTE_TTL_S
-            ck = regular_checks(self.xchain, s, to, q)
             return {"recorded": False, "dry_run": True, "in_asset": s, "in_units": fmt(units), "out_asset": to, "out_units": fmt(out_units), "quote": q, "mode": C.MODE,
-                    "path": "paper wallet swap at a real Jupiter quote", "route": ck["route"], "checks": ck, "fees": self.xchain.fees(ck, False),
-                    "quote_id": self.xchain._remember(params, q), "expires_in_s": QUOTE_TTL_S}
-        shown = self._x(self.xchain._take, params, body.get("quote_id"))
-        self._x(self.xchain._drift, shown, q, "out_units")
+                    "path": "live wallet swap at a real Jupiter quote", "route": ck["route"], "checks": ck, "fees": fees,
+                    "quote_id": self.xchain._remember(params, q), "expires_in_s": QUOTE_TTL_S, "slippage_bps": slippage,
+                    "confirmation": LA.confirmation(action="swap", asset=s, amount=fmt(units), destination=to, fees=fees if isinstance(fees, dict) else LA.fee_view(network_fee=None, network_fee_usd=None),
+                                                    chain=chain, from_address=from_addr, extra={"out_asset": to, "out_units": fmt(out_units), "slippage_bps": slippage})}
+        if body.get("quote_id"):
+            shown = self._x(self.xchain._take, params, body.get("quote_id"))
+            self._x(self.xchain._drift, shown, q, "out_units")
+        if not from_addr and LA.is_mock():
+            from_addr = self.sol_address() or "11111111111111111111111111111111"
+        if not from_addr:
+            raise SiteError(422, "WALLET_REQUIRED", "create or connect a wallet before swapping; ENCREAZE never holds your keys")
+        built = self._live(LA.build_unsigned_swap, chain=chain, input_asset=s, output_asset=to, amount=fmt(units), from_address=from_addr, slippage_bps=slippage)
+        intent = {"kind": "swap", "account": self.account, "asset": s, "input_asset": s, "output_asset": to, "units": fmt(units),
+                  "out_units": fmt(out_units), "chain": chain, "from_address": from_addr, "unsigned_tx_b64": built["unsigned_tx_b64"],
+                  "quote": q, "notional_usd": LA.notional_usd(self, s, units), "slippage_bps": slippage}
+        iid = LA.store_intent(intent)
+        awaiting = {"recorded": False, "status": "awaiting_signature", "intent_id": iid, "unsigned_tx_b64": built["unsigned_tx_b64"],
+                    "simulation": built.get("simulation"), "quote": q, "in_asset": s, "in_units": fmt(units), "out_asset": to, "out_units": fmt(out_units),
+                    "confirmation": LA.confirmation(action="swap", asset=s, amount=fmt(units), destination=from_addr or "",
+                                                    fees=LA.fee_view(network_fee=built.get("network_fee"), network_fee_usd=built.get("network_fee_usd")),
+                                                    chain=chain, from_address=from_addr, extra={"out_asset": to, "out_units": fmt(out_units), "slippage_bps": slippage}),
+                    "expires_in_s": LA.INTENT_TTL_S, "mode": C.MODE, "sent": False}
+        if LA.is_mock() and os.environ.get("ENCREAZE_TEST_WALLET") == "1":
+            return self._submit_live({"intent_id": iid, "signed_tx": built["unsigned_tx_b64"]}, kind="swap")
+        return awaiting
+
+    def _submit_live(self, body: dict, kind: str) -> dict:
+        from . import live_actions as LA
+        intent = self._live(LA.take_intent, str(body.get("intent_id") or ""), self.account)
+        if intent.get("kind") != kind:
+            raise SiteError(409, "INTENT_MISMATCH", "this confirmation is for a different action")
+        chain = intent["chain"]
+        if not LA.is_mock():
+            self._live(LA.require_armed, chain)
+        broadcast = self._live(LA.broadcast_signed, chain=chain, signed_tx=str(body.get("signed_tx") or ""), intent=intent,
+                               actor=self.account or "owner")
         with self.lock:
-            rec = self._wallet(self.wallet.swap, s, units, to, out_units, q)
-        return {"recorded": True, "event": rec["event"], "seq": rec["seq"], "in_asset": s, "in_units": fmt(units), "out_asset": to, "out_units": fmt(out_units), "quote": q,
-                "sent": False, "mode": C.MODE, "path": "paper wallet swap at a real Jupiter quote", "shown_quote_id": body.get("quote_id"),
-                "fees": {"paper_fee_charged_usd": "0.00", "sponsored": False, "account_abstraction": "not implemented"}}
+            if kind == "send":
+                rec = self._wallet(self.wallet.send, intent["asset"], Decimal(intent["units"]), intent["to"], intent.get("memo") or "",
+                                   signature=broadcast["signature"], explorer=broadcast["explorer"], chain=chain)
+                if LA.is_mock():
+                    LA.mock_debit(self.account or "local", intent["asset"], Decimal(intent["units"]))
+                return {"recorded": True, "event": rec["event"], "seq": rec["seq"], "asset": intent["asset"], "units": intent["units"],
+                        "to_address": intent["to"],                     "sent": True, "signed": True, "onchain": True, "signature": broadcast["signature"],
+                        "hash": broadcast["hash"], "explorer": broadcast["explorer"], "confirmed": broadcast.get("confirmed"),
+                        "confirmation": broadcast.get("confirmation"), "chain": chain, "mode": C.MODE,
+                        "network": "Solana" if chain == "solana" else chain,
+                        **({"token": f"Solana-wrapped {intent['asset']}", "wrapped_note": f"live send of the Solana-wrapped {intent['asset']} token on Solana"} if chain == "solana" and (C.BY_SYMBOL.get(intent["asset"]) or {}).get("sol_wrapped") else {})}
+            rec = self._wallet(self.wallet.swap, intent["input_asset"], Decimal(intent["units"]), intent["output_asset"],
+                               Decimal(intent["out_units"]), intent.get("quote") or {},
+                               signature=broadcast["signature"], explorer=broadcast["explorer"], chain=chain)
+            if LA.is_mock():
+                LA.mock_debit(self.account or "local", intent["input_asset"], Decimal(intent["units"]))
+                LA.mock_credit(self.account or "local", intent["output_asset"], Decimal(intent["out_units"]))
+            return {"recorded": True, "event": rec["event"], "seq": rec["seq"], "in_asset": intent["input_asset"], "in_units": intent["units"],
+                    "out_asset": intent["output_asset"], "out_units": intent["out_units"], "quote": intent.get("quote"),
+                    "sent": True, "signed": True, "onchain": True, "signature": broadcast["signature"], "hash": broadcast["hash"],
+                    "explorer": broadcast["explorer"], "confirmed": broadcast.get("confirmed"), "chain": chain, "mode": C.MODE,
+                    "path": "live wallet swap signed in the browser wallet",
+                    "fees": {"network_fee": "unavailable", "network_fee_usd": "unavailable", "sponsored": False, "paper_fee_charged_usd": "0.00"}}
 
     def _quote(self, s: str, to: str, units: Decimal) -> dict:
         """Real quote only: the existing Jupiter path for the token registry, else Jupiter by Solana mint (native or verified wrapped). Cross-chain: not quoted."""
@@ -636,10 +725,9 @@ class Encreaze:
             if not d.ok:
                 raise SiteError(422, "GUARDRAILS_REFUSED", "; ".join(d.reasons), {"plan": out})
             if body.get("dry_run"):
-                return {"recorded": False, "dry_run": True, **out}
-            rec = self._venue(self.venue.deposit, plan)
-            self.wallet.debit(s, units, f"protected {kind} deposit", {"ledger": "defi-paper.jsonl", "id": rec["id"]})
-        return {"recorded": True, "id": rec["id"], "status": rec["status"], "sent": False, **out}
+                return {"recorded": False, "dry_run": True, **out, "live": False,
+                        "reason": "protected farm / stake is not deployed on-chain; execution stays gated until the owner launches the program"}
+            raise SiteError(422, "NOT_DEPLOYED", "protected farm / stake is not deployed on-chain. Preview is available; execution needs an explicit operator launch.")
 
     def farm_withdraw(self, body: dict) -> dict:
         pid = str(body.get("id", ""))
@@ -650,9 +738,7 @@ class Encreaze:
                     "pending_interest_usd": fmt(plan["pending_interest"]["interest_usd"]), "mode": C.MODE}
             if body.get("dry_run"):
                 return {"recorded": False, "dry_run": True, **view}
-            out = self._venue(self.venue.record_withdraw, plan)        # t231u: a venue refusal is a plain REFUSED answer, not a raw error
-            self.wallet.credit("USDC", plan["returned_usdc"], f"protected {plan['product']} withdrawal (USDC principal)", {"ledger": "defi-paper.jsonl", "seq": out["event"]["seq"]})
-        return {"recorded": True, "sent": False, **view}
+            raise SiteError(422, "NOT_DEPLOYED", "protected farm / stake is not deployed on-chain, so a withdrawal cannot settle")
 
     def farm_accrue(self, body: dict) -> dict:
         pid = str(body.get("id", ""))
@@ -676,6 +762,9 @@ class Encreaze:
         info = self._api(self.svc.token_info, self.P)
         info["your_lots"] = self._api(self.svc.token_holder, self.P, self.holder)["lots"]
         info["price"] = self.pbot_price()
+        info["mode"] = C.MODE
+        info["launched"] = False
+        info["live_note"] = "$pBOT is not launched; buy/sell/swap stay unavailable until an explicit operator launch"
         return info
 
     def protection(self) -> dict:
@@ -696,10 +785,8 @@ class Encreaze:
             pre = self._api(self.svc.prot_enable, self.P, {**req, "dry_run": True})
             self._wallet(self.wallet.require, pay, Decimal(pre["pay_amount"]))
             if body.get("dry_run"):
-                return pre
-            res = self._api(self.svc.prot_enable, self.P, req)
-            self.wallet.debit(pay, Decimal(res["pay_amount"]), "principal protection fee ($20 once per holder, to the reserves)", {"ledger": "token-paper.jsonl", "seq": res["seq"]})
-        return res
+                return {**pre, "live": False, "reason": "principal protection program is not deployed; enabling it on-chain needs an explicit operator launch"}
+            raise SiteError(422, "NOT_DEPLOYED", "principal protection is not deployed on-chain. The $20 fee cannot be collected until the program is launched.")
 
     def lot_interest(self, body: dict) -> dict:
         req = {"lot": str(body.get("lot", "")), "dry_run": bool(body.get("dry_run"))}
@@ -717,10 +804,10 @@ class Encreaze:
         with self.lock:
             self._wallet(self.wallet.require, s, units)
             req = {"holder": self.holder, "asset": s, "amount": str(units), "principal_protection": bool(body.get("principal_protection", True)), "dry_run": bool(body.get("dry_run"))}
-            res = self._api(self.svc.opt_deposit, self.P, req)
-            if res.get("recorded"):
-                self.wallet.debit(s, Decimal(res["pay_amount"]), "optimizer deposit (recorded as a $pBOT buy)", {"ledger": "token-paper.jsonl", "seq": res["seq"]})
-        return res
+            if body.get("dry_run"):
+                res = self._api(self.svc.opt_deposit, self.P, {**req, "dry_run": True})
+                return {**res, "live": False, "reason": "$pBOT is not launched"}
+            raise SiteError(422, "TOKEN_NOT_LAUNCHED", "$pBOT is not launched, so optimizer deposits cannot settle on-chain")
 
     def optimizer_use(self, body: dict) -> dict:
         req = {"holder": self.holder, "purpose": body.get("purpose"), "allocations": body.get("allocations"), "dry_run": bool(body.get("dry_run"))}

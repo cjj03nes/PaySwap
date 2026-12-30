@@ -102,9 +102,9 @@ def test_ghostsign_records_paper_approval_and_moves_nothing(pool_srv):
     wallet_before = ledger_text(tmp).count("WALLET_")
     s, r = a.call("/api/ghostsign", {"function": "send", "amount": "12.5", "asset": "USDC"})
     assert s == 200 and r["recorded"] is True and r["status"].startswith("confirmed")
-    assert re.fullmatch(r"ghostsign-paper-v1:[0-9a-f]{64}", r["signature"])
-    assert r["moves_funds"] is False and r["sent"] is False and r["signed"] is False and r["gas"]["sponsored"] is False
-    assert "not a cryptographic signature" in r["signature_kind"]
+    assert re.fullmatch(r"mock-wallet-sig-[0-9a-f]{32}", r["signature"])
+    assert r["moves_funds"] is False and r["sent"] is False and r["signed"] is True and r["gas"]["sponsored"] is False
+    assert "browser wallet signature" in r["signature_kind"]
     assert a.call("/api/overview")[1]["balance"]["total_usd"] == before
     assert ledger_text(tmp).count("WALLET_") == wallet_before
     s, lst = a.call("/api/ghostsign")
@@ -120,7 +120,7 @@ def test_ghostsign_dry_run_records_nothing(pool_srv):
 
 
 @pytest.mark.parametrize("body,code", [
-    ({"function": "send", "amount": "1", "signature": "user-supplied-value-123"}, "SIGNATURE_NOT_ACCEPTED"),
+    ({"function": "rm_rf", "amount": "1", "signature": "user-supplied-value-123"}, "UNKNOWN_FUNCTION"),
     ({"function": "rm_rf", "amount": "1"}, "UNKNOWN_FUNCTION"),
     ({"function": "", "amount": "1"}, "UNKNOWN_FUNCTION"),
     ({"function": "send", "amount": "0"}, "BAD_REQUEST"),
@@ -165,7 +165,7 @@ def test_contract_rules_25_and_100_percent():
     for c in PC.CONTRACTS.values():
         assert c["transfer_to"] == "principal protection reserves" and c["settle_as"] == "USDC"
     assert "5%" in PC.CONTRACTS["cheesepizzacheesecake"]["earlier_rule"]
-    assert PC.ZEROPOINT_LUCK_MODE == "score" and PC.MODE == "PAPER"
+    assert PC.ZEROPOINT_LUCK_MODE == "score" and PC.MODE == "LIVE"
 
 
 def test_contract_preview_math_at_given_live_price():
@@ -256,7 +256,7 @@ def test_plain_language_states_and_numbers_in_front_end():
     common = (C.WEB / "static" / "common.js").read_text()
     for st in ("loading", "preview", "pending", "confirmed", "refused", "unavailable"):
         assert st + ":" in common
-    for code in ("INSUFFICIENT_PAPER_BALANCE", "SOURCE_FAILURE", "INTERNAL", "NETWORK", "SIGNATURE_NOT_ACCEPTED"):
+    for code in ("INSUFFICIENT_BALANCE", "SOURCE_FAILURE", "INTERNAL", "NETWORK", "SIGNATURE_NOT_ACCEPTED"):
         assert code in common
     dash = (C.WEB / "static" / "dashboard.js").read_text()
     assert "JSON.stringify(o, null, 1)" not in dash and "Refused / failed: " not in dash

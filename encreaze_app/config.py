@@ -98,7 +98,7 @@ def __getattr__(name: str):
     if name == "DESK_USDC_ADDRESS":
         return treasury_usdc_address()
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-MODE = "PAPER"
+MODE = "LIVE"
 BIND_HOST = "127.0.0.1"
 DEFAULT_PORT = 8795
 

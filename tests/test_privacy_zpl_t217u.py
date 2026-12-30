@@ -86,4 +86,4 @@ def test_zeropointluck_is_not_key_material_and_optimizer_mode_unchanged():
     cfg = C.OPTIMIZER_DIR / "src" / "pbot" / "config.py"
     if cfg.exists():
         assert 'zeropoint_luck_mode: str = "score"' in cfg.read_text()
-    assert C.MODE == "PAPER"
+    assert C.MODE == "LIVE"

@@ -71,7 +71,7 @@ def _arm_all(monkeypatch, chain="solana"):
 def test_default_closed_mainnet_live_and_visa(tmp_path):
     ms = MN.mainnet_arm_status(data_dir=tmp_path)
     assert ms["armed"] is False and ms["mainnet_writes_blocked"] is True
-    assert ms["mode"] == "PAPER" and ms["testnet_guard_intact"] is True
+    assert ms["mode"] == "LIVE" and ms["testnet_guard_intact"] is True
     for ch in MN.SUPPORTED_CHAINS:
         with pytest.raises(MN.MainnetError) as e:
             MN.require_mainnet_armed(ch, data_dir=tmp_path)
@@ -278,7 +278,7 @@ def _http(url: str, method: str = "GET", body=None, cookie: str | None = None, c
         data = json.dumps(body).encode("utf-8")
         headers["Content-Type"] = "application/json"
         if csrf:
-            headers["X-Encreaze"] = "paper"
+            headers["X-Encreaze"] = "live"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     opener = urllib.request.build_opener(_NoRedirect)
     try:

@@ -14,7 +14,7 @@ from .math_util import fmt_wide, parse_wide, wide_context
 ZEROPOINT_LUCK_MODE = "score"          # import zeropointLuck (score only)
 ZEROPOINT_ENCRYPTION = "AES-256-GCM"   # zeropointEncryption at rest for local account metadata
 PRINCIPAL_PROTECTION = True
-MODE = "PAPER"
+MODE = "LIVE"
 DESTINATION = "principal protection reserves"
 SETTLE_AS = "USDC"
 

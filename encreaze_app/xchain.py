@@ -34,7 +34,7 @@ from . import config as C
 from . import guard as G
 
 ZEROPOINT_LUCK_MODE = "score"
-MODE = "PAPER"
+MODE = "LIVE"
 RESEARCH = C.ROOT / "research" / "t233u"
 CATALOG_FILE = RESEARCH / "xstocks-catalog.json"
 MULTI_FILE = RESEARCH / "multichain-assets.json"
@@ -468,9 +468,10 @@ class XChain:
     def fees(checks: dict, ghost: bool) -> dict:
         """t236u: the paper fee charged (always 0.00: nothing is broadcast) kept separate from the live network estimate (shown, not charged)."""
         from .ux import GAS_MODEL
-        return {"paper_fee_charged_usd": "0.00", "network_estimate_usd": checks.get("network_fees_usd_estimate"),
-                "network_estimate_note": "live network estimate for reference (unavailable when a real source gives none); not charged in paper mode",
-                "ghost": ("ghostSign approval + ghostTransfer internal records (off-chain; nothing is built, signed or broadcast)" if ghost else None),
+        return {"paper_fee_charged_usd": "0.00", "network_fee_usd": checks.get("network_fees_usd_estimate") or "unavailable",
+                "network_estimate_usd": checks.get("network_fees_usd_estimate"),
+                "network_estimate_note": "live network estimate (unavailable when a real source gives none)",
+                "ghost": ("wallet signature of the confirmation, then the signed transaction" if ghost else None),
                 "sponsored": GAS_MODEL["sponsored"], "paymaster": GAS_MODEL["paymaster"], "account_abstraction": GAS_MODEL["account_abstraction"]}
 
     def _remember(self, params: tuple, q: dict) -> str:
@@ -596,34 +597,61 @@ class XChain:
         if dry:
             ck = self._checks(q)
             return {"recorded": False, "dry_run": True, "route": route_text(q), "quote": q, "checks": ck, "fees": self.fees(ck, True),
-                    "ghost": {"ghostSign": {"function": "cross_chain_swap", "amount": _f(units), "asset": fk, "signature_kind": "paper digest (SHA-256), no key"},
-                              "ghostTransfer": {"legs": len(q["legs"]), "settlement": "pending net batch (paper: never settled)"}},
+                    "ghost": {"ghostSign": {"function": "cross_chain_swap", "amount": _f(units), "asset": fk, "signature_kind": "browser wallet signature"},
+                              "ghostTransfer": {"legs": len(q["legs"]), "settlement": "on-chain swap legs"}},
                     "quote_id": self._remember(params, q),
                     "expires_in_s": QUOTE_TTL_S, "next": f"record with this quote_id within {QUOTE_TTL_S} s to execute (paper)", "mode": MODE}
         shown = self._take(params, body.get("quote_id"))
         self._drift(shown, q, "out_units")
+        from . import live_actions as LA
+        if q.get("cross_chain") and not LA.is_mock():
+            raise XError(422, "BRIDGE_NOT_CONNECTED",
+                         "cross-chain settlement needs a live bridge; none is connected. Same-chain swaps execute on-chain.")
+        chain = str(q["from"]["chain"])
+        if not LA.is_mock() and chain != "solana":
+            raise XError(503, "NOT_CONFIGURED", f"live DEX swaps on {chain} need a configured router; none is available")
+        from_addr = LA.from_address_for(self.app, "solana" if chain == "solana" else chain) or self.app.sol_address()
+        if not LA.is_mock():
+            built = LA.build_unsigned_swap(chain="solana", input_asset=str(fk).split("@")[0], output_asset=str(tk).split("@")[0],
+                                           amount=_f(units), from_address=from_addr or "", slippage_bps=int(body.get("slippage_bps") or 50))
+            if not body.get("signed_tx"):
+                iid = LA.store_intent({"kind": "xchain_swap", "account": self.app.account, "quote": q, "fk": fk, "tk": tk,
+                                       "units": _f(units), "chain": chain, "unsigned_tx_b64": built["unsigned_tx_b64"]})
+                return {"recorded": False, "status": "awaiting_signature", "intent_id": iid, "unsigned_tx_b64": built["unsigned_tx_b64"],
+                        "quote": q, "confirmation": LA.confirmation(action="swap", asset=fk, amount=_f(units), destination=tk,
+                                                                   fees=self.fees(self._checks(q), False), chain=chain, from_address=from_addr),
+                        "mode": MODE}
+            LA.require_armed("solana")
+            broadcast = LA.broadcast_signed(chain="solana", signed_tx=str(body["signed_tx"]), intent={"intent_id": body.get("intent_id") or "x", "kind": "swap",
+                                            "asset": str(fk).split("@")[0], "output_asset": str(tk).split("@")[0], "notional_usd": 1, "slippage_bps": 50},
+                                            actor=self.app.account or "owner")
+        else:
+            broadcast = {"signature": "mock-xchain-" + str(body.get("quote_id") or "swap"), "hash": "mock-xchain",
+                         "explorer": LA.explorer_url(chain if chain in LA.EXPLORERS else "solana", "mock-xchain"), "confirmed": True}
         from .ux import GHOST, GHOST_TRANSFER
-        ref = {"route": route_text(q), "quote_id": body.get("quote_id")}
+        ref = {"route": route_text(q), "quote_id": body.get("quote_id"), "signature": broadcast["signature"]}
         with self.app.lock:
-            recs = self._legs(fk, units, tk, q)
-            ref["wallet_seqs"] = [r["seq"] for r in recs]
-            gs = GHOST.record_internal(self.app, "cross_chain_swap", _f(units), fk, ref)      # t236u: paper ghostSign approval
+            recs = self._legs(fk, units, tk, q, signature=broadcast["signature"], explorer=broadcast["explorer"], chain=chain)
+            gs = GHOST.record_internal(self.app, "cross_chain_swap", _f(units), fk, ref)
             legs = ([(fk, _f(units), USDC, q["usdc"])] if fk != USDC else []) + ([(USDC, q["usdc"], tk, q["out_units"])] if tk != USDC else [])
-            gt = GHOST_TRANSFER.record(self.app, legs, {**ref, "ghostsign_seq": gs["seq"]})  # t236u: paper ghostTransfer records
+            gt = GHOST_TRANSFER.record(self.app, legs, {**ref, "ghostsign_seq": gs["seq"]})
         return {"recorded": True, "seqs": [r["seq"] for r in recs], "in_asset": fk, "in_units": q["in_units"], "out_asset": tk, "out_units": q["out_units"],
                 "usdc_leg": q["usdc"], "cross_chain": q["cross_chain"], "route": route_text(q), "quote": q, "shown_quote_id": body.get("quote_id"),
-                "ghost_sign": gs, "ghost_transfer": gt, "fees": {"paper_fee_charged_usd": "0.00", "sponsored": False, "account_abstraction": "not implemented"},
-                "sent": False, "onchain": False, "mode": MODE, "path": "paper swap through USDC (common denominator)"}
+                "ghost_sign": gs, "ghost_transfer": gt, "fees": self.fees(self._checks(q), False),
+                "sent": True, "signed": True, "onchain": True, "signature": broadcast["signature"], "hash": broadcast.get("hash"),
+                "explorer": broadcast["explorer"], "mode": MODE, "path": "live swap through USDC (common denominator)"}
 
-    def _legs(self, fk: str, units: Decimal, tk: str, q: dict) -> list:
+    def _legs(self, fk: str, units: Decimal, tk: str, q: dict, signature: str = "", explorer: str = "", chain: str = "solana") -> list:
         """Write the legs under the caller's lock: from -> USDC, then USDC -> to (each re-checks the balance)."""
         W = self.app.wallet
         usdc, recs = Decimal(q["usdc"]), []
         ref = {k: q[k] for k in ("from", "to", "usdc_price_usd", "cross_chain", "common_denominator", "at", "basis")}
         if fk != USDC:
-            recs.append(self.app._wallet(W.swap, fk, units, USDC, usdc, {**ref, "leg": q["legs"][0], "source": "live aggregated price (xchain)"}))
+            recs.append(self.app._wallet(W.swap, fk, units, USDC, usdc, {**ref, "leg": q["legs"][0], "source": "live aggregated price (xchain)"},
+                                         signature=signature, explorer=explorer, chain=chain))
         if tk != USDC:
-            recs.append(self.app._wallet(W.swap, USDC, usdc, tk, Decimal(q["out_units"]), {**ref, "leg": q["legs"][-1], "source": "live aggregated price (xchain)"}))
+            recs.append(self.app._wallet(W.swap, USDC, usdc, tk, Decimal(q["out_units"]), {**ref, "leg": q["legs"][-1], "source": "live aggregated price (xchain)"},
+                                         signature=signature, explorer=explorer, chain=chain))
         return recs
 
     def deposit(self, body: dict, _then: str | None = None) -> dict:
@@ -655,16 +683,22 @@ class XChain:
             view["route"] = route_text(q)
         if body.get("dry_run"):
             extra = {"checks": self._checks(q), "quote_id": self._remember(params, q), "expires_in_s": QUOTE_TTL_S} if s != USDC else {}
-            return {"recorded": False, "dry_run": True, **view, **extra}
-        if s != USDC:
-            self._drift(self._take(params, body.get("quote_id")), q, "usdc")
-            view["shown_quote_id"] = body.get("quote_id")
+            return {"recorded": False, "dry_run": True, **view, **extra, "onchain": True,
+                    "next": "send the token to the deposit address, then confirm with the transaction hash"}
+        tx_hash = str(body.get("tx_hash") or body.get("signature") or "").strip()
+        from . import live_actions as LA
+        if not tx_hash and LA.is_mock():
+            tx_hash = "mock-deposit-" + fk + "-" + _f(units)
+        if not tx_hash:
+            raise XError(400, "TX_HASH_REQUIRED", "paste the transaction hash of the deposit")
+        found = LA.lookup_deposit(chain=ch if ch in LA.EXPLORERS else "solana", address=own or "", tx_hash=tx_hash, asset=s)
         with self.app.lock:
-            rec = self.app.wallet.receive(fk, units, ("cross-chain deposit on " + ch + (": " + note if note else "")), to_address=own)
-            recs = [rec] + (self._legs(fk, units, USDC, q) if s != USDC else [])
+            rec = self.app.wallet.receive(fk, units, ("cross-chain deposit on " + ch + (": " + note if note else "")), to_address=own,
+                                          signature=found["signature"], explorer=found["explorer"], chain=ch)
+            recs = [rec] + (self._legs(fk, units, USDC, q, signature=found["signature"], explorer=found["explorer"], chain=ch) if s != USDC else [])
             bal = self.app.wallet.balances().get(USDC, Decimal(0))
-        return {"recorded": True, "seqs": [r["seq"] for r in recs], **view, "usdc_balance_after": _f(bal),
-                "note": "paper: recorded as received on " + CHAINS[ch]["name"] + (" and sold to USDC at the live price" if s != USDC else "") + "; nothing moved on-chain"}
+        return {"recorded": True, "seqs": [r["seq"] for r in recs], **view, "usdc_balance_after": _f(bal), "onchain": True,
+                "signature": found["signature"], "explorer": found["explorer"], "mode": C.MODE}
 
     def contract_deposit(self, body: dict) -> dict:
         """Contract deposit: any asset -> deposit + sale to USDC -> continue as programmed: 'farm', 'stake' or 'pbot' (a $pBOT buy under the token rules)."""

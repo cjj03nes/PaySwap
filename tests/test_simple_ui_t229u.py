@@ -43,7 +43,7 @@ def test_main_screen_has_little_explanatory_text():
 
 
 def test_live_status_strip_is_driven_by_real_prices_and_says_unavailable():
-    assert 'id="live-status"' in DASH and "LIVE TRADING OFF" in DASH and "PAPER" in DASH
+    assert 'id="live-status"' in DASH and "NONCUSTODIAL" in DASH and "LIVE" in DASH
     fn = JS[JS.index("function renderStatus"):JS.index("async function liveTick")]
     assert '"Live data unavailable"' in fn and 'x === "ok"' in fn and "unavailable" in fn
     assert "setInterval(liveTick, 60000)" in JS                                               # 60 s refresh (well inside the account live-price limit)

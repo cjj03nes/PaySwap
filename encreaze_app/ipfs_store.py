@@ -71,6 +71,7 @@ HEX64_RE = re.compile(r"^(?:0x)?[0-9a-fA-F]{64}$")
 SEED_PHRASE_RE = re.compile(r"^[a-z]{3,12}(?:\s+[a-z]{3,12}){11,23}$")
 SAFE_HASH_KEYS = frozenset({
     "sha256", "manifest_sha256", "tip", "entry_hash", "prev_hash", "tx_hash", "block_hash", "hash", "digest",
+    "prev_cid", "cid", "head_cid", "ipfs_cid",
 })
 SECRET_KEY_NAME_RE = re.compile(
     r"(private_?key|privkey|secret_?key|seed_?phrase|mnemonic|password|passwd|passphrase|pin_code|api_?secret|jwt_?secret|desk_?secret|webhook_?secret|^secret$|^seed$|^wif$)",
@@ -199,9 +200,10 @@ def _scan_secrets_extra(obj: Any, depth: int = 0, key_name: str = "", key_forms:
         if SEED_PHRASE_RE.match(s_):
             return "looks like a seed / recovery phrase"
         whole_hex = bool(HEX64_RE.match(s_))
+        local_cid = s_.startswith("local-sha256-") and bool(HEX64_RE.match(s_[len("local-sha256-"):]))
         if whole_hex and key_name not in SAFE_HASH_KEYS:
             return "looks like a 32-byte private key (64 hex characters)"
-        if not whole_hex:
+        if not whole_hex and not (local_cid and key_name in SAFE_HASH_KEYS):
             # Embedded 64-hex private keys inside longer free text are refused everywhere (allowlisted hash fields
             # are exempt only when the WHOLE value is exactly the checksum).
             if EMBEDDED_HEX64_RE.search(obj):

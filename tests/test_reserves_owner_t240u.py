@@ -37,7 +37,7 @@ def _http(url: str, method: str = "GET", body=None, cookie: str | None = None):
     if body is not None:
         data = json.dumps(body).encode("utf-8")
         headers["Content-Type"] = "application/json"
-        headers["X-Encreaze"] = "paper"
+        headers["X-Encreaze"] = "live"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     opener = urllib.request.build_opener(_NoRedirect)
     try:

@@ -111,8 +111,9 @@ def _kill_switch_engaged(kill_switch_active: bool | None = None, data_dir: Path 
 
 def mainnet_arm_status(kill_switch_active: bool | None = None, data_dir: Path | None = None) -> dict:
     """Return full non-secret status of the 5-factor mainnet arming gate."""
-    mode = (os.environ.get("ENCREAZE_MODE", C.MODE) or C.MODE).strip().upper()
-    mode_live = (mode == "LIVE")
+    env_mode = (os.environ.get("ENCREAZE_MODE") or "").strip().upper()
+    mode = env_mode or C.MODE
+    mode_live = env_mode == "LIVE"
     global_arm = _env_flag_one("ENCREAZE_MAINNET_ARMED")
     ks_active = _kill_switch_engaged(kill_switch_active=kill_switch_active, data_dir=data_dir)
     unlimited_caps = _is_unlimited_caps()

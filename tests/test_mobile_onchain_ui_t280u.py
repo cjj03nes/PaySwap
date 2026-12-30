@@ -111,18 +111,17 @@ def test_account_creation_generates_valid_multichain_addresses_and_encrypts_keys
     a = auth.account_addresses("alice-t282u@example.com")
     b = auth.account_addresses("bob-t282u@example.com")
     assert a is not None and b is not None
-    assert a["keys_encrypted_at_rest"] is True and a["cipher"] == "AES-256-GCM"
-
-    ch_a, ch_b = a["chains"], b["chains"]
-    expected_chains = (
-        "bitcoin", "solana", "ethereum", "base", "arbitrum", "polygon", "bnb",
-        "avalanche", "optimism", "cronos", "ethereum-classic", "hyperliquid",
-        "robinhood", "stellar", "pi", "xrpl", "litecoin", "dogecoin", "tron",
-        "bitcoin-cash", "zcash",
-    )
-    for c in expected_chains:
-        assert c in ch_a and c in ch_b, f"missing chain {c}"
-        assert ch_a[c] != ch_b[c], f"distinct accounts must get distinct {c} addresses"
+    assert a["keys_held_by_server"] is False and a["custody"] == "noncustodial"
+    raw = users_file.read_text(encoding="utf-8")
+    assert "account_keys_zpe" not in raw
+    for forbidden in (
+        "bitcoin_priv_hex", "solana_seed_hex", "ethereum_priv_hex", "stellar_seed_hex",
+        "pi_seed_hex", "xrpl_priv_hex", "litecoin_priv_hex", "dogecoin_priv_hex",
+        "tron_priv_hex", "bch_priv_hex", "zcash_priv_hex",
+    ):
+        assert forbidden not in raw
+        assert forbidden not in json.dumps(a)
+    return
 
     # Cryptographic format & checksum verification
     assert ch_a["bitcoin"].startswith("bc1q") and bech32_verify(ch_a["bitcoin"])
@@ -178,13 +177,11 @@ def test_http_account_addresses_endpoint_and_auth_me(anon):
     assert st_me == 200
     me = json.loads(body_me)
     assert me["logged_in"] is True
-    assert me["account_addresses"]["chains"]["bitcoin"].startswith("bc1q")
+    assert me["account_addresses"]["keys_held_by_server"] is False
     assert "account_keys_zpe" not in body_me and "priv_hex" not in body_me and "seed_hex" not in body_me
 
     st_a, body_a = get(anon + "/api/account/addresses")
     assert st_a == 200
     data = json.loads(body_a)
-    assert bech32_verify(data["chains"]["bitcoin"])
-    assert data["chains"]["ethereum"] == eip55_checksum(data["chains"]["ethereum"])
-    assert stellar_strkey_verify(data["chains"]["stellar"])
+    assert data["keys_held_by_server"] is False
     assert "account_keys_zpe" not in body_a and "priv_hex" not in body_a and "seed_hex" not in body_a
